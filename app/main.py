@@ -9,20 +9,21 @@ from fastapi.responses import HTMLResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from dotenv import load_dotenv
+
+ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT.parent / ".env")
 
 from app.database import (
     initialize_database, list_schemes, get_scheme,
-    set_verification_status, list_audit,
+    list_audit,
 )
 from app.schemas import MatchRequest, ReadinessRequest, AssistantRequest, VerificationUpdate
 from app.services.eligibility import evaluate
 from app.services.assistant import answer_question
 from app.services.scheme_catalog import applicable_to_profile
 from app.services.application_readiness import build_readiness
-from dotenv import load_dotenv
-
-ROOT = Path(__file__).resolve().parent
-load_dotenv(ROOT.parent / ".env")
+from app.services.scheme_verification import update_scheme_verification
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
 
@@ -157,7 +158,7 @@ async def update_verification(
     actor: str = Depends(require_admin),
 ):
     try:
-        updated = set_verification_status(
+        updated = update_scheme_verification(
             scheme_id=scheme_id,
             status=payload.status,
             actor=actor,
