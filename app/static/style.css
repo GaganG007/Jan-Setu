@@ -370,3 +370,28 @@ body.dark .scheme-json-editor summary{color:#aabaff}
 .national-card-sources a{font-size:9px;color:var(--teal)}
 @media(max-width:1050px){.national-catalog-form{grid-template-columns:1fr 1fr 1fr}.national-catalog-form .national-query{grid-column:1/-1}.national-catalog-form .button{grid-column:1/-1;justify-content:center}}
 @media(max-width:650px){.national-catalog-form{grid-template-columns:1fr}.national-catalog-form .national-query,.national-catalog-form .button{grid-column:auto}}
+
+
+/* National catalogue coverage and paging */
+.national-coverage-details{grid-column:1/-1;margin-top:15px;border-top:1px solid var(--line);padding-top:12px}
+.national-coverage-details summary{cursor:pointer;font-size:10px;font-weight:700;color:var(--teal)}
+.national-coverage-by-region{margin-top:10px}
+.national-coverage-scroll{max-height:300px;overflow:auto;border:1px solid var(--line);border-radius:8px}
+.national-coverage-scroll table{width:100%;border-collapse:collapse;font-size:10px;background:var(--bg)}
+.national-coverage-scroll th,.national-coverage-scroll td{padding:8px 10px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+.national-coverage-scroll thead th{position:sticky;top:0;background:var(--paper);font-size:9px;color:var(--muted)}
+.national-coverage-scroll tbody th{font-weight:600}
+.national-pagination{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:14px 0 8px}
+.national-pagination p{font-size:10px;color:var(--muted);margin:0}
+.national-pagination button{padding:9px 13px;border:1px solid var(--line);border-radius:8px}
+.national-pagination button[hidden]{display:none}
+.assistant-suggestions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:0 0 12px}
+.assistant-suggestions span{font-size:9px;color:var(--muted);font-weight:700}
+.assistant-suggestions button{border:1px solid var(--line);border-radius:999px;padding:7px 10px;background:var(--bg);color:var(--ink);font:500 10px 'DM Sans';cursor:pointer}
+.assistant-suggestions button:hover,.assistant-suggestions button:focus-visible{border-color:var(--teal);color:var(--teal)}
+@media(max-width:650px){
+  .national-coverage-scroll table{font-size:9px}
+  .national-coverage-scroll th,.national-coverage-scroll td{padding:7px}
+  .national-pagination{align-items:flex-start;flex-direction:column}
+  .assistant-suggestions{align-items:flex-start}
+}
