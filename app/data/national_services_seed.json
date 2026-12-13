@@ -1,0 +1,64 @@
+[
+  {
+    "id": "service-income-certificate-tumakuru",
+    "record_type": "service",
+    "scope": "district",
+    "region_id": "karnataka",
+    "district_id": "tumakuru",
+    "district_name": "Tumakuru",
+    "category": "certificates",
+    "title": "Income Certificate — Tumakuru, Karnataka",
+    "summary": "District-specific instructions for applying online or in person for an income certificate through Karnataka's Nadakacheri process.",
+    "department": "Tumakuru District Administration, Government of Karnataka",
+    "eligibility": [
+      "The Tumakuru District Administration page states that an employed person who needs an income certificate is eligible to apply. The page does not detail every case-specific eligibility check; confirm your circumstances with the issuing authority."
+    ],
+    "documents": [
+      "Income proof such as salary slip or bank statement.",
+      "Age proof such as school leaving certificate or birth certificate.",
+      "Address proof such as ration card, bank passbook or passport.",
+      "Identity proof such as voter ID, driving licence or Aadhaar.",
+      "Passport-size photographs for the application form.",
+      "Caste certificate if the applicant belongs to a minority community, as stated on the district page.",
+      "Aadhaar card."
+    ],
+    "steps": [
+      "Online: Open the official Nadakacheri portal and choose the required certificate service.",
+      "Submit the online application and upload the documents requested by the portal.",
+      "The Tumakuru district page states an online payment of ₹15 for the application.",
+      "The local Nadakacheri operator forwards the uploaded documents to the Village Accountant (VA) or Revenue Inspector (RI).",
+      "The VA/RI carries out physical verification and submits a report.",
+      "The case worker updates the application based on the report and forwards it to the signing authority. The district page identifies the Deputy Tahsildar (DT) and Tahsildar (TAH) as certificate signing authorities, and notes that income/residence certificates are signed by the DT.",
+      "The signing authority digitally signs and approves or rejects the certificate. If approved, use the official portal's certificate-print option.",
+      "Offline alternative: download and print Form F, complete it and submit it at the Tahsildar office. The district page states that this route provides the certificate after 21 days."
+    ],
+    "benefits": "Official proof of income for purposes that request an income certificate.",
+    "fees": "The Tumakuru district page states an online application payment of ₹15. Confirm the current fee on the portal before paying.",
+    "processing_time": "For the offline route, the district page states 21 days. It does not specify an online service-level timeline.",
+    "validity": "The district page states validity up to 12 months from the date of issue.",
+    "official_url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+    "application_url": "https://nadakacheri.karnataka.gov.in/",
+    "sources": [
+      {
+        "title": "Apply For Income Certificate",
+        "publisher": "Tumakuru District Administration, Government of Karnataka",
+        "url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+        "checked_on": "2026-12-13",
+        "source_date": "District page last updated 10 August 2026; checked 13 December 2026"
+      }
+    ],
+    "tags": [
+      "income certificate",
+      "certificate",
+      "karnataka",
+      "tumakuru",
+      "nadakacheri"
+    ],
+    "languages": [
+      "en"
+    ],
+    "verification_note": "The official Tumakuru District Administration page was checked on 13 December 2026. Eligibility wording, listed documents, online fee and validity are transcribed from that page; it states 21 days for the offline route only. Re-check the portal before applying.",
+    "last_verified": "2026-12-13",
+    "status": "verified"
+  }
+]
