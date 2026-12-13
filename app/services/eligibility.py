@@ -51,6 +51,18 @@ def _condition_status(profile: dict[str, Any], condition: dict[str, Any]) -> str
         if op == "between":
             low, high = expected
             return MATCHED if float(low) <= float(actual) <= float(high) else NOT_MATCHED
+        if op == "lte_if":
+            amount = float(actual)
+            base_limit = float(expected)
+            alternate_limit = float(condition.get("alternate_value", expected))
+            if amount <= base_limit:
+                return MATCHED
+            flag = profile.get(condition.get("if_field"))
+            if flag is True or _normalise(flag) in {"yes", "true", 1}:
+                return MATCHED if amount <= alternate_limit else NOT_MATCHED
+            if flag is False or _normalise(flag) in {"no", "false", 0}:
+                return NOT_MATCHED
+            return UNKNOWN if amount <= alternate_limit else NOT_MATCHED
     except (TypeError, ValueError, ZeroDivisionError):
         return UNKNOWN
     return UNKNOWN
