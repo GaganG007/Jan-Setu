@@ -226,6 +226,138 @@
       card.append(message);button.disabled=false;
     }
   });
+  let lgdPreview = null;
+  let lgdPreviewFingerprint = null;
+
+  function buildLgdPayload(dryRun) {
+    const sourceUrl = $("lgd-source-url").value.trim();
+    let parsed;
+    try { parsed = new URL(sourceUrl); } catch { throw new Error("Enter a valid official LGD dataset URL."); }
+    if (parsed.protocol !== "https:" || !parsed.hostname.endsWith(".gov.in")) {
+      throw new Error("LGD datasets must come from an official HTTPS Government of India source.");
+    }
+    return {
+      source_id: $("lgd-source-id").value.trim() || "lgd-official-import",
+      format: $("lgd-import-format").value,
+      content: $("lgd-import-content").value,
+      source: {
+        title: $("lgd-source-title").value.trim(),
+        publisher: $("lgd-source-publisher").value.trim(),
+        url: sourceUrl
+      },
+      mapping: parseJsonField("lgd-import-mapping","LGD field mapping"),
+      defaults: parseJsonField("lgd-import-defaults","LGD default values"),
+      dry_run: dryRun
+    };
+  }
+  function renderLgdImportReport(data) {
+    const duplicates=data.duplicates||[], errors=data.errors||[], preview=data.preview||[];
+    $("lgd-import-result").innerHTML =
+      "<div class='national-import-stats'><span><b>"+esc(data.total||0)+"</b>Total</span><span><b>"+esc(data.valid||0)+"</b>Valid</span><span><b>"+esc(duplicates.length)+"</b>Duplicates</span><span><b>"+esc(errors.length)+"</b>Errors</span></div>"+
+      "<p><b>LGD import run #"+esc(data.run_id||"—")+"</b> · "+esc(data.status||"preview")+
+      (data.dry_run?" · Preview only":" · Commit submitted")+"</p>"+
+      "<p class='field-hint'>"+esc(data.notice||"LGD location units require independent review before public lookup.")+"</p>"+
+      (preview.length?"<h4>First valid location rows</h4><div class='import-preview-list'>"+
+        preview.slice(0,30).map(item=>"<article><b>"+esc(item.name_english)+"</b><small>"+esc(item.unit_type)+" · "+esc(item.region_id)+" · LGD "+esc(item.lgd_code)+"</small></article>").join("")+
+        "</div>":"")+
+      (duplicates.length?"<details><summary>Duplicates ("+duplicates.length+")</summary><ul>"+
+        duplicates.slice(0,100).map(item=>"<li>Row "+esc(item.row)+": "+esc(item.name||item.lgd_code)+" — "+esc(item.reason)+"</li>").join("")+"</ul></details>":"")+
+      (errors.length?"<details open><summary>Validation errors ("+errors.length+")</summary><ul>"+
+        errors.slice(0,100).map(item=>"<li>Row "+esc(item.row||"—")+": "+esc(item.error)+"</li>").join("")+"</ul></details>":"");
+    $("lgd-import-commit").disabled=!(data.dry_run&&data.valid>0);
+  }
+  async function previewLgdImport() {
+    const button=$("lgd-import-preview");
+    button.disabled=true;
+    $("lgd-import-result").textContent="Validating LGD codes and parent hierarchy…";
+    try{
+      const payload=buildLgdPayload(true);
+      lgdPreview=payload;
+      lgdPreviewFingerprint=JSON.stringify(payload);
+      const result=await requestJson("/api/admin/v3/locations/ingest","POST",payload);
+      renderLgdImportReport(result);
+      await loadRuns();
+    }catch(error){
+      $("lgd-import-result").innerHTML="<p class='admin-error'>"+esc(error.message)+"</p>";
+      $("lgd-import-commit").disabled=true;
+    }finally{button.disabled=false;}
+  }
+  async function commitLgdImport() {
+    const button=$("lgd-import-commit");
+    if(!lgdPreview)return;
+    button.disabled=true;
+    try{
+      const current=buildLgdPayload(true);
+      if(JSON.stringify(current)!==lgdPreviewFingerprint){
+        throw new Error("The LGD dataset or mapping changed after preview. Preview it again before committing.");
+      }
+      const result=await requestJson("/api/admin/v3/locations/ingest","POST",{...lgdPreview,dry_run:false});
+      lgdPreview=null;lgdPreviewFingerprint=null;
+      renderLgdImportReport(result);
+      await Promise.all([loadRuns(),loadLgdQueue(),loadNationalAudit()]);
+    }catch(error){
+      $("lgd-import-result").innerHTML+="<p class='admin-error'>"+esc(error.message)+"</p>";
+      button.disabled=false;
+    }
+  }
+  function lgdReviewCard(record) {
+    return "<article class='national-review-card' data-lgd-code='"+esc(record.lgd_code)+"'>"+
+      "<div class='national-record-meta'><span class='pill'>"+esc(record.unit_type)+"</span><span class='pill warn'>"+esc(record.status.replaceAll("_"," "))+"</span></div>"+
+      "<h3>"+esc(record.name_english)+"</h3><p>"+esc(record.region_id)+" · LGD "+esc(record.lgd_code)+
+      (record.district_name?" · "+esc(record.district_name):"")+"</p>"+
+      "<p><a class='source' target='_blank' rel='noopener noreferrer' href='"+esc(record.source_url)+"'>Open official LGD dataset ↗</a></p>"+
+      "<label>Review status<select class='lgd-status'>"+
+      ["needs_review","verified","outdated","archived"].map(value=>"<option value='"+value+"'>"+value.replaceAll("_"," ")+"</option>").join("")+
+      "</select></label>"+
+      "<label>Evidence URL<input class='lgd-evidence' type='url' value='"+esc(record.source_url)+"'></label>"+
+      "<label>Reviewer note<textarea class='lgd-note' rows='3' maxlength='2000' placeholder='Check the LGD code, English/local name, parent hierarchy and current dataset date.'></textarea></label>"+
+      "<button type='button' class='button lgd-save-review'>Save LGD review</button></article>";
+  }
+  async function loadLgdQueue() {
+    const box=$("lgd-review-list");
+    const params=new URLSearchParams({status:"needs_review",limit:"300"});
+    if($("lgd-review-type").value)params.set("type",$("lgd-review-type").value);
+    try{
+      const data=await requestJson("/api/admin/v3/locations?"+params.toString());
+      const rows=data.records||[];
+      box.innerHTML=rows.length?rows.map(lgdReviewCard).join(""):"<p>No LGD units are waiting for review.</p>";
+    }catch(error){box.innerHTML="<p class='admin-error'>"+esc(error.message)+"</p>";}
+  }
+  $("lgd-review-list").addEventListener("click",async event=>{
+    const button=event.target.closest(".lgd-save-review");
+    if(!button)return;
+    const card=button.closest("[data-lgd-code]");
+    button.disabled=true;
+    try{
+      await requestJson("/api/admin/v3/locations/"+encodeURIComponent(card.dataset.lgdCode)+"/verification","POST",{
+        status:card.querySelector(".lgd-status").value,
+        evidence_url:card.querySelector(".lgd-evidence").value.trim()||null,
+        reviewer_note:card.querySelector(".lgd-note").value
+      });
+      await Promise.all([loadLgdQueue(),loadNationalAudit()]);
+    }catch(error){
+      const message=document.createElement("p");
+      message.className="admin-error";message.textContent=error.message;
+      card.append(message);button.disabled=false;
+    }
+  });
+  const invalidateLgdPreview=()=>{
+    if(!lgdPreview)return;
+    lgdPreview=null;lgdPreviewFingerprint=null;
+    $("lgd-import-commit").disabled=true;
+    $("lgd-import-result").insertAdjacentHTML("afterbegin","<p class='field-hint'>LGD import inputs changed. Preview again before committing.</p>");
+  };
+  [
+    "lgd-source-id","lgd-source-title","lgd-source-publisher","lgd-source-url",
+    "lgd-import-format","lgd-import-content","lgd-import-mapping","lgd-import-defaults"
+  ].forEach(id=>{
+    $(id).addEventListener("input",invalidateLgdPreview);
+    $(id).addEventListener("change",invalidateLgdPreview);
+  });
+  $("lgd-import-preview").addEventListener("click",previewLgdImport);
+  $("lgd-import-commit").addEventListener("click",commitLgdImport);
+  $("lgd-review-type").addEventListener("change",loadLgdQueue);
+
   const invalidatePreview = () => {
     if (!lastPreview) return;
     lastPreview = null;
@@ -247,5 +379,5 @@
   $("national-review-refresh").addEventListener("click",()=>Promise.all([loadQueue(),loadNationalAudit()]));
   $("national-review-type").addEventListener("change",loadQueue);
   $("national-review-status").addEventListener("change",loadQueue);
-  loadRuns();loadQueue();loadNationalAudit();
+  loadRuns();loadQueue();loadNationalAudit();loadLgdQueue();
 })();
