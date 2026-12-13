@@ -181,6 +181,75 @@ def _public_page(request: Request, page_type: str, title: str, description: str,
         },
     )
 
+def _legacy_scheme_public_record(scheme: dict[str, Any]) -> dict[str, Any]:
+    """Adapt a fresh, already-verified legacy scheme into the public directory shape."""
+    state = str(scheme.get("state") or "All India")
+    is_central = state.casefold() in {"all india", "india", "central"}
+    region_id = "india" if is_central else re.sub(r"[^a-z0-9]+", "-", state.casefold()).strip("-")
+    category_map = {
+        "student": "education", "farmer": "agriculture",
+        "self_employed": "employment", "unemployed": "employment",
+        "employed": "employment", "senior_citizen": "welfare",
+    }
+    sources = scheme.get("sources", [])
+    first_source = sources[0] if sources else {}
+    return {
+        "id": scheme["id"], "record_type": "scheme",
+        "scope": "central" if is_central else "state", "region_id": region_id,
+        "category": category_map.get(scheme.get("category"), scheme.get("category", "public-support")),
+        "title": scheme.get("name", "Government scheme"),
+        "summary": scheme.get("description", ""),
+        "benefits": scheme.get("benefits", ""),
+        "department": first_source.get("publisher", "See official source"),
+        "eligibility": [
+            item.get("label", item.get("field", "Eligibility condition"))
+            if isinstance(item, dict) else str(item)
+            for item in scheme.get("criteria", [])
+        ],
+        "documents": scheme.get("documents", []), "steps": scheme.get("steps", []),
+        "sources": sources, "official_url": first_source.get("url"),
+        "application_url": scheme.get("application_url"),
+        "last_verified": scheme.get("last_verified"),
+        "status": "verified",
+    }
+
+
+def _public_catalogue_search(record_type: str | None, region: str | None,
+                             category: str | None, query: str | None,
+                             limit: int, offset: int) -> dict[str, Any]:
+    result = search_national_catalog(
+        record_type=record_type, region_id=region, category=category,
+        query=query, limit=100, offset=0,
+    )
+    records = list(result.get("records", []))
+    if record_type in (None, "scheme"):
+        term = (query or "").strip().casefold()
+        for scheme in list_schemes():
+            if scheme.get("verification_status") != "verified" or not scheme.get("last_verified"):
+                continue
+            item = _legacy_scheme_public_record(scheme)
+            if region:
+                if region == "india" and item["region_id"] != "india":
+                    continue
+                if region != "india" and item["region_id"] not in {"india", region}:
+                    continue
+            if category and item["category"] != category:
+                continue
+            if term and term not in " ".join([
+                item["title"], item["summary"], item["department"], item["category"],
+            ]).casefold():
+                continue
+            if not any(existing.get("id") == item["id"] for existing in records):
+                records.append(item)
+    records.sort(key=lambda item: str(item.get("title", "")).casefold())
+    safe_limit = max(1, min(int(limit), 100))
+    safe_offset = max(0, int(offset))
+    return {
+        "total": len(records), "limit": safe_limit, "offset": safe_offset,
+        "records": records[safe_offset:safe_offset + safe_limit],
+    }
+
+
 @app.get("/search", response_class=HTMLResponse)
 async def search_page(request: Request, q: str = ""):
     query = q.strip()[:160]
@@ -208,6 +277,10 @@ async def documents_page(request: Request):
 @app.get("/scheme/{record_id}", response_class=HTMLResponse)
 async def scheme_detail_page(request: Request, record_id: str):
     record = get_national_record(record_id)
+    if not record:
+        legacy = get_scheme(record_id)
+        if legacy and legacy.get("verification_status") == "verified" and legacy.get("last_verified"):
+            record = _legacy_scheme_public_record(legacy)
     if not record or record.get("record_type") != "scheme":
         raise HTTPException(status_code=404, detail="Published scheme not found")
     title = str(record.get("title") or "Scheme details")
@@ -417,6 +490,10 @@ async def sitemap_xml(request: Request):
         if record_id:
             from xml.sax.saxutils import escape
             urls.append(f"<url><loc>{escape(base + prefix + record_id)}</loc></url>")
+    for scheme in list_schemes():
+        if scheme.get("verification_status") == "verified" and scheme.get("last_verified"):
+            from xml.sax.saxutils import escape
+            urls.append(f"<url><loc>{escape(base + '/scheme/' + str(scheme['id']))}</loc></url>")
     xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>"
     return PlainTextResponse(xml, media_type="application/xml")
 
@@ -457,8 +534,8 @@ async def national_catalog(
     offset: int = 0,
 ):
     try:
-        return search_national_catalog(
-            record_type=type, region_id=region, category=category,
+        return _public_catalogue_search(
+            record_type=type, region=region, category=category,
             query=q, limit=limit, offset=offset,
         )
     except ValueError as error:
@@ -467,6 +544,10 @@ async def national_catalog(
 @app.get("/api/v3/catalog/{record_id}")
 async def national_catalog_record(record_id: str):
     record = get_national_record(record_id)
+    if not record:
+        legacy = get_scheme(record_id)
+        if legacy and legacy.get("verification_status") == "verified" and legacy.get("last_verified"):
+            record = _legacy_scheme_public_record(legacy)
     if not record:
         raise HTTPException(status_code=404, detail="Verified catalogue record not found")
     return record
