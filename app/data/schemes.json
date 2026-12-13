@@ -1,0 +1,123 @@
+[
+  {
+    "id": "central-pmss",
+    "name": "Post-Matric Scholarship (illustrative catalogue entry)",
+    "state": "All India",
+    "category": "Education",
+    "description": "Scholarship catalogue entry. Check the current official notification for the applicable community, income, course and academic-year rules.",
+    "benefits": "As specified in the current official notification.",
+    "criteria": [
+      {
+        "field": "occupation",
+        "op": "eq",
+        "value": "student",
+        "label": "Applicant is a student"
+      }
+    ],
+    "documents": [
+      "Current academic records",
+      "Income certificate if required by the scheme",
+      "Category certificate if required",
+      "Bank details only through the official application portal"
+    ],
+    "steps": [
+      "Read the current official notification",
+      "Confirm the applicable category and income conditions",
+      "Apply through the official portal if the scheme is open"
+    ],
+    "source": "https://scholarships.gov.in/",
+    "source_name": "National Scholarship Portal",
+    "verification": "Catalogue entry; current detailed criteria require verification"
+  },
+  {
+    "id": "kar-ssp",
+    "name": "Karnataka State Scholarship Portal",
+    "state": "Karnataka",
+    "category": "Education",
+    "description": "Karnataka scholarship service discovery. Specific scheme eligibility varies by department and notification.",
+    "benefits": "Varies by department and scheme.",
+    "criteria": [
+      {
+        "field": "state",
+        "op": "eq",
+        "value": "Karnataka",
+        "label": "Karnataka domicile"
+      },
+      {
+        "field": "occupation",
+        "op": "eq",
+        "value": "student",
+        "label": "Applicant is a student"
+      }
+    ],
+    "documents": [
+      "Aadhaar or other identity proof only where officially required",
+      "Income/caste certificate where applicable",
+      "Academic records"
+    ],
+    "steps": [
+      "Visit the Karnataka State Scholarship Portal",
+      "Select the applicable department scheme",
+      "Check the current notification and submit through the official process"
+    ],
+    "source": "https://ssp.postmatric.karnataka.gov.in/",
+    "source_name": "Karnataka SSP",
+    "verification": "Verify current scheme and department rules"
+  },
+  {
+    "id": "mah-mahadbt",
+    "name": "MahaDBT Post-Matric Scholarships",
+    "state": "Maharashtra",
+    "category": "Education",
+    "description": "Maharashtra's scholarship portal lists multiple department-specific post-matric schemes.",
+    "benefits": "Depends on the selected scheme.",
+    "criteria": [
+      {
+        "field": "state",
+        "op": "eq",
+        "value": "Maharashtra",
+        "label": "Maharashtra domicile"
+      },
+      {
+        "field": "occupation",
+        "op": "eq",
+        "value": "student",
+        "label": "Applicant is a student"
+      }
+    ],
+    "documents": [
+      "Domicile proof where required",
+      "Income certificate where required",
+      "Academic records",
+      "Category certificate where applicable"
+    ],
+    "steps": [
+      "Open MahaDBT",
+      "Choose the relevant department and scheme",
+      "Read its current eligibility rules before applying"
+    ],
+    "source": "https://mahadbt.maharashtra.gov.in/",
+    "source_name": "MahaDBT",
+    "verification": "Verify scheme-specific rules"
+  },
+  {
+    "id": "hp-nsp",
+    "name": "Himachal Pradesh Scholarships",
+    "state": "Himachal Pradesh",
+    "category": "Education",
+    "description": "Catalogue pointer to scholarship listings. Individual scheme criteria must be checked on the official portal.",
+    "benefits": "Varies by scheme.",
+    "criteria": [],
+    "documents": [
+      "Check the selected scheme notification"
+    ],
+    "steps": [
+      "Search current Himachal Pradesh schemes on NSP",
+      "Open the relevant notification",
+      "Confirm eligibility and dates"
+    ],
+    "source": "https://scholarships.gov.in/",
+    "source_name": "National Scholarship Portal",
+    "verification": "Catalogue only; manual verification required"
+  }
+]
