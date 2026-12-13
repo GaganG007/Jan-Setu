@@ -77,3 +77,21 @@ body:not(.dark) .fields input,body:not(.dark) .fields select{background:#fff;bor
 body.dark .nav,body.dark footer,body.dark .steps article,body.dark .finder form,body.dark .results,body.dark .passport{background:#101016}
 body:not(.dark) .nav,body:not(.dark) footer,body:not(.dark) .steps article,body:not(.dark) .finder form,body:not(.dark) .results,body:not(.dark) .passport{background:#fff}
 @media(max-width:600px){.language-select{min-width:88px;padding:9px 5px}}
+
+
+/* Widget accents: green + deep brown in light mode; blue + purple in dark mode. */
+body:not(.dark) .passport{border-top:3px solid var(--brown)}
+body:not(.dark) .finder form{border-top:3px solid var(--teal)}
+body:not(.dark) .results{border-top:3px solid var(--brown)}
+body:not(.dark) .steps article{border-bottom:2px solid var(--teal)}
+body:not(.dark) .result-card{border-left:3px solid var(--brown);padding-left:14px;margin-left:1px}
+body:not(.dark) .result-card summary{color:var(--brown)}
+body:not(.dark) .ghost:hover{border-color:var(--brown);color:var(--brown)}
+body.dark .passport{border-top:3px solid #a78bfa}
+body.dark .finder form{border-top:3px solid #4f83ff}
+body.dark .results{border-top:3px solid #a78bfa}
+body.dark .steps article{border-bottom:2px solid #4f83ff}
+body.dark .result-card{border-left:3px solid #a78bfa;padding-left:14px;margin-left:1px}
+body.dark .result-card summary{color:#aabaff}
+body.dark .ghost:hover{border-color:#a78bfa;color:#c7bcff}
+.field-hint{display:block;color:var(--muted);font-size:10px;line-height:1.5;margin-top:7px;font-weight:400}
