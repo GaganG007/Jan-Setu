@@ -45,6 +45,29 @@ The importer:
 
 If inputs change after the preview, the UI invalidates that preview and requires another validation run.
 
+### LGD administrative geography imports
+
+The Ministry of Panchayati Raj Local Government Directory assigns unique LGD codes to State, district, sub-district, village, block, Panchayat, municipality, local-body and ward units. The OGD Platform exposes separate LGD resources, including districts, sub-districts, States, villages and local bodies; the catalogue describes the datasets as monthly-updated.
+
+Start with the official [LGD Districts dataset](https://data.gov.in/resource/local-government-directory-lgd-districts). The admin panel's default mapping matches its English field names such as stateCode, stateNameEnglish, districtCode and districtNameEnglish. For another LGD export (sub-district, village, Panchayat, urban local body or ward), select its dataset, adjust the mapping to its exact column names and set the correct unit_type and parent-code mapping.
+
+The location importer:
+1. accepts official JSON/CSV exports in manageable batches (maximum 5 MB / 5,000 rows per import);
+2. validates numeric LGD codes, State/UT identity, unit type, English name and parent hierarchy;
+3. checks the full location table for existing LGD codes;
+4. provides a dry-run preview with duplicates and validation errors;
+5. commits valid rows to the location review queue, not the public site;
+6. requires human verification against the official LGD dataset before public lookup.
+
+A district record's internal district slug is derived from its official English name, so it can join district-scoped service records when names are consistent. Keep the numeric LGD code as the authoritative location identifier.
+
+LGD codes establish administrative identity and parentage. They do not prove the rules, benefits, eligibility or application process of a scheme or service. Those must be sourced independently from the issuing department.
+
+Official references:
+- [LGD official directory](https://lgdirectory.gov.in/)
+- [OGD LGD catalogue](https://data.gov.in/catalog/local-government-directory-lgd)
+- [OGD LGD Districts](https://data.gov.in/resource/local-government-directory-lgd-districts)
+
 ### myScheme connector
 
 myScheme documents separate Search API and Scheme Details API families. The connector requires the specific API endpoint and schema associated with an authorised subscription.
