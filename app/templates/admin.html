@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="en">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JanSethu — Scheme Verification</title><link rel="stylesheet" href="/static/style.css"></head>
+<body>
+<header class="nav"><a class="brand" href="/"><span class="brand-mark">J</span><span>JanSethu<small>SCHEME VERIFICATION DESK</small></span></a><nav><a href="/">Public website</a></nav><div class="nav-actions"><span class="verified-label">Signed in as {{ admin_name }}</span></div></header>
+<main class="admin-page">
+  <div class="admin-head"><div><div class="eyebrow">DATA QUALITY & AUDIT</div><h1>Scheme verification desk</h1><p class="lead">Review official evidence before marking a scheme as verified. Every status change is recorded in the audit log.</p></div><button class="button small" id="refresh-admin">Refresh records ↻</button></div>
+  <div id="admin-error" aria-live="polite"></div>
+  <div class="admin-summary"><div class="admin-stat"><b id="count-total">—</b><span>Total scheme records</span></div><div class="admin-stat"><b id="count-verified">—</b><span>Verified records</span></div><div class="admin-stat"><b id="count-review">—</b><span>Needs review / outdated</span></div></div>
+  <h2>Scheme catalogue</h2><div id="scheme-list" class="admin-list"><p>Loading scheme records…</p></div>
+  <h2 style="margin-top:34px">Recent audit history</h2><div id="audit-list" class="audit-list"><p>Loading audit history…</p></div>
+</main>
+<footer><a class="brand" href="/"><span class="brand-mark">J</span><span>JanSethu<small>PUBLIC BENEFITS, MADE CLEAR</small></span></a><p>Admin access is protected by HTTP Basic authentication. Use HTTPS when deployed.</p><span>© 2026 JanSethu</span></footer>
+<script src="/static/admin.js"></script>
+</body></html>
