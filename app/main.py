@@ -43,7 +43,7 @@ initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
 SCHEMES = list_schemes()
 
-app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")
+app = FastAPI(title="JanSetu", version="3.0.0-alpha.1")
 @app.exception_handler(404)
 async def not_found_page(request: Request, exc: HTTPException):
     if request.url.path.startswith("/api/"):
