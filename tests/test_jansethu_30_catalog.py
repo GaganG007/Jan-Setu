@@ -46,6 +46,7 @@ def test_regions_directory_covers_28_states_and_8_union_territories():
 
 
 def test_public_catalog_only_returns_human_verified_records(monkeypatch, tmp_path):
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
     _isolate_catalog_db(monkeypatch, tmp_path)
     auth = ("catalog-admin", "a-long-test-password")
     monkeypatch.setenv("JANSETHU_ADMIN_USERNAME", auth[0])
