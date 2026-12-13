@@ -103,6 +103,22 @@
       <button id="national-load-more" class="ghost" type="button" hidden>Load more records ↓</button>
     </div>
     <div id="national-source-directory" class="national-source-directory"></div>
+    <section class="locality-directory" aria-labelledby="locality-directory-title">
+      <div class="eyebrow">OFFICIAL ADMINISTRATIVE HIERARCHY / LGD</div>
+      <h4 id="locality-directory-title">Explore districts and local government bodies.</h4>
+      <p>Browse verified LGD-coded administrative units. This directory fills as official LGD datasets are imported and checked.</p>
+      <form id="locality-form" class="locality-form">
+        <label>State / UT<select id="locality-region"><option value="">Select State / UT</option></select></label>
+        <label>Administrative level<select id="locality-type"><option value="">All available levels</option><option value="district">District</option><option value="subdistrict">Sub-district / Taluk</option><option value="block">Block</option><option value="village">Village</option><option value="panchayat">Panchayat</option><option value="rural_local_body">Rural local body</option><option value="urban_local_body">Urban local body / Municipality</option><option value="ward">Ward</option></select></label>
+        <label>Search<input id="locality-query" type="search" placeholder="Search name or LGD code" maxlength="100"></label>
+        <button class="button" type="submit">Find localities ↗</button>
+      </form>
+      <div id="locality-results" class="locality-results" aria-live="polite"><p>Select a State/UT to browse verified LGD records.</p></div>
+      <div class="national-pagination">
+        <p id="locality-result-count" aria-live="polite"></p>
+        <button id="locality-load-more" class="ghost" type="button" hidden>Load more locations ↓</button>
+      </div>
+    </section>
   </section>
 
   <div class="assistant-panel" id="assistant">
