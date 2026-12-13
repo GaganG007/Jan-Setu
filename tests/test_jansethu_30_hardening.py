@@ -232,3 +232,37 @@ def test_assistant_can_infer_region_from_named_verified_district(monkeypatch, tm
     result = answer_national_question("How do I apply in Tumakuru for an income certificate?")
     assert result["needs_clarification"] is False
     assert "Tumakuru" in result["answer"]
+
+
+
+def test_bootstrapped_karnataka_demo_services_are_public_and_district_scoped():
+    coverage = client.get("/api/v3/coverage")
+    assert coverage.status_code == 200
+    assert coverage.json()["states_total"] == 28
+    assert coverage.json()["union_territories_total"] == 8
+    assert coverage.json()["records_total"] >= 21
+
+    tumakuru = client.get(
+        "/api/v3/catalog",
+        params={"type": "service", "region": "karnataka", "district": "tumakuru", "q": "income"},
+    )
+    assert tumakuru.status_code == 200
+    assert any(record["id"] == "service-income-certificate-tumakuru" for record in tumakuru.json()["records"])
+
+    bidar = client.get(
+        "/api/v3/catalog",
+        params={"type": "service", "region": "karnataka", "district": "bidar", "q": "income"},
+    )
+    assert bidar.status_code == 200
+    assert any(record["id"] == "service-income-certificate-bidar" for record in bidar.json()["records"])
+
+    from app.services.national_assistant import answer_national_question
+    answer = answer_national_question(
+        "How do I apply for an income certificate?",
+        language="en",
+        region_id="karnataka",
+        district_id="tumakuru",
+    )
+    assert answer["needs_clarification"] is False
+    assert any(record["id"] == "service-income-certificate-tumakuru" for record in answer["records"])
+    assert all("tumkur.nic.in" in source["url"] for source in answer["sources"])
