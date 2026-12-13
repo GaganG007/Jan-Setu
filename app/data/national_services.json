@@ -1,0 +1,105 @@
+[
+  {
+    "id": "karnataka-tumakuru-income-certificate",
+    "record_type": "service",
+    "scope": "district",
+    "region_id": "karnataka",
+    "district_id": "tumakuru",
+    "district_name": "Tumakuru",
+    "category": "certificates",
+    "title": "Income Certificate Application — Tumakuru, Karnataka",
+    "summary": "District Administration guidance for applying for an income certificate in Tumakuru. The district page describes online and in-person routes, a document list, a listed fee and validity information.",
+    "department": "District Administration, Tumakuru — Government of Karnataka",
+    "eligibility": [
+      "The district page states that a person who is employed and needs an income certificate may apply. Confirm the exact requirements for the purpose of your application with the issuing authority."
+    ],
+    "documents": [
+      "Income proof such as salary slip or bank statement.",
+      "Age proof such as school leaving certificate or birth certificate.",
+      "Address proof such as ration card, bank passbook or passport.",
+      "Identity proof such as voter ID, driving licence or Aadhaar.",
+      "Passport-size photograph for the application form.",
+      "Caste certificate if the applicant belongs to a minority community, as stated by the district page.",
+      "Aadhaar card, as listed separately by the district page."
+    ],
+    "steps": [
+      "Online: open the official Nadakacheri portal and choose the required certificate service.",
+      "Complete the application and upload the requested documents. The Tumakuru district page lists an online payment of ₹15.",
+      "The application is routed to the local Nadakacheri operator, who forwards the uploaded documents for revenue verification.",
+      "The Village Accountant / Revenue Inspector conducts the physical verification and submits a report to the case worker.",
+      "The case worker forwards the file to the designated signing authority, such as the Deputy Tahsildar or Tahsildar, for a decision.",
+      "After approval and digital signature, download or print the certificate from the Nadakacheri portal. If rejected, review the endorsement and contact the issuing office about the appropriate next step.",
+      "Offline route: contact the Taluk / Tahsildar office for the currently applicable prescribed form and submission process. The district page mentions a Form F route; confirm that this form applies to your case before using it."
+    ],
+    "fees": "₹15, as listed on the Tumakuru district page. Confirm the current fee shown on the official portal before payment.",
+    "processing_time": "The district page states 21 days for its in-person route. It does not specify an online processing timeline on that page; use the acknowledgement / Sakala status for the current service timeline.",
+    "validity": "The district page states validity of 12 months from the date of issue. Confirm whether the organisation requesting the certificate accepts it for your purpose.",
+    "official_url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+    "application_url": "https://nadakacheri.karnataka.gov.in/",
+    "sources": [
+      {
+        "title": "Apply For Income Certificate — Tumakuru District",
+        "publisher": "District Administration, Tumakuru, Government of Karnataka",
+        "url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+        "source_date": "Last updated 10 August 2026",
+        "checked_on": "2026-12-13"
+      }
+    ],
+    "aliases": [
+      "income certificate",
+      "income certificate Tumakuru",
+      "Tumkur income certificate",
+      "Tumakuru income proof"
+    ],
+    "languages": ["en"],
+    "tags": ["income certificate", "revenue", "certificate", "tumakuru"]
+  },
+  {
+    "id": "karnataka-bidar-income-certificate",
+    "record_type": "service",
+    "scope": "district",
+    "region_id": "karnataka",
+    "district_id": "bidar",
+    "district_name": "Bidar",
+    "category": "certificates",
+    "title": "Income Certificate — Bidar, Karnataka",
+    "summary": "Bidar District Administration guidance says an income-certificate application with required documents and the prescribed fee should be submitted at the nearest Atalji Janasnehi Kendra (AJSK) centre.",
+    "department": "District Administration, Bidar — Government of Karnataka",
+    "eligibility": [
+      "The Bidar district page does not specify a separate eligibility test. Confirm the conditions for the purpose of your application with the nearest AJSK centre or Tahsildar office."
+    ],
+    "documents": [
+      "Prescribed application form stating the applicant family's total income and the sources of that income.",
+      "Government and private employees should enclose the original salary certificate or a copy attested by a Gazetted Officer.",
+      "Ration card or voter identity card.",
+      "Attested copy of PAN card or driving licence."
+    ],
+    "steps": [
+      "Prepare the prescribed application form and record the family's total income and sources.",
+      "Collect the listed supporting documents.",
+      "Submit the application and documents, with the prescribed fee, at the nearest AJSK centre.",
+      "Use the official Nadakacheri portal for the service link and follow the instructions provided by the issuing office."
+    ],
+    "fees": "Not specified on the Bidar district service page. Confirm the current prescribed fee at the AJSK centre before payment.",
+    "processing_time": "Not specified on the Bidar district service page. Check the acknowledgement or ask the AJSK centre for the current Sakala timeline.",
+    "validity": "Not specified on the Bidar district service page. Confirm the validity printed on the issued certificate and the requirement of the organisation asking for it.",
+    "official_url": "https://bidar.nic.in/en/service/income-certificate/",
+    "application_url": "https://nadakacheri.karnataka.gov.in/",
+    "sources": [
+      {
+        "title": "Income Certificate — Bidar District",
+        "publisher": "Bidar District Administration, Government of Karnataka",
+        "url": "https://bidar.nic.in/en/service/income-certificate/",
+        "source_date": "Last updated 6 August 2026",
+        "checked_on": "2026-12-13"
+      }
+    ],
+    "aliases": [
+      "income certificate",
+      "income certificate Bidar",
+      "Bidar income proof"
+    ],
+    "languages": ["en"],
+    "tags": ["income certificate", "revenue", "certificate", "bidar"]
+  }
+]
