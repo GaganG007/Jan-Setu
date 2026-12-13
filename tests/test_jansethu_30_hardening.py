@@ -80,7 +80,7 @@ def test_import_normalises_human_state_names_and_never_preserves_verified_status
     raw["region_id"] = "Karnataka"
     raw["status"] = "verified"
     record = normalize_import_record(
-        raw_records if False else raw,
+        raw,
         mapping={},
         defaults={},
         source={
@@ -159,15 +159,8 @@ def test_verification_rejects_unrelated_evidence_domain(monkeypatch, tmp_path):
     isolate_db(monkeypatch, tmp_path)
     record = district_service(record_id="untrusted-evidence-test")
     saved = save_national_record(validate_national_record(record), "admin", "Added record for evidence validation.")
-    result = verify_national_record(
-        saved["id"],
-        "verified",
-        "admin",
-        "Reviewed the official page but evidence link was changed for this negative test.",
-        "https://not-government.example/evidence",
-    )
-    assert result is None or result.get("status") != "verified"
-    # The validation raises before changing the row; exercise it directly so the test asserts the trust gate.
+    # The validation raises before changing the row; assert that unlisted, non-government
+    # evidence cannot be used to publish an imported record.
     from pytest import raises
     with raises(ValueError, match="official government domain"):
         verify_national_record(
