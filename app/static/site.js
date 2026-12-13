@@ -22,7 +22,8 @@
     else location.href = "/schemes";
   });
   const page = document.body.dataset.page;
-  if (page === "schemes" || page === "documents") loadDirectory(page);\n  if (page === "search") loadSearch();
+  if (page === "schemes" || page === "documents") loadDirectory(page);
+  if (page === "search") loadSearch();
   if (page === "record") loadRecord();
   if (page === "contact") setupContactForm();
   if (page === "guides") loadGuides();
