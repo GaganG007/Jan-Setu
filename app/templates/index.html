@@ -85,6 +85,10 @@
       <div><div class="eyebrow">JANSETHU 3.0 / INDIA-WIDE DIRECTORY</div><h3 id="national-directory-title">Explore schemes and government services <em>across India.</em></h3>
       <p>Search the verified JanSethu catalogue. Coverage expands as official records are imported and reviewed.</p></div>
       <div class="national-coverage" id="national-coverage" aria-live="polite"><b>Loading coverage…</b></div>
+      <details class="national-coverage-details">
+        <summary>View indexed coverage by State / UT</summary>
+        <div id="national-coverage-by-region" class="national-coverage-by-region"><p>Loading regional coverage…</p></div>
+      </details>
     </div>
     <form id="national-catalog-form" class="national-catalog-form">
       <label>Record type<select id="national-type"><option value="">Schemes and services</option><option value="scheme">Government schemes</option><option value="service">Citizen services</option></select></label>
@@ -94,6 +98,10 @@
       <button class="button" type="submit">Search directory ↗</button>
     </form>
     <div id="national-records" class="national-records" aria-live="polite"><p>Search the catalogue to explore verified records.</p></div>
+    <div class="national-pagination">
+      <p id="national-result-count" aria-live="polite"></p>
+      <button id="national-load-more" class="ghost" type="button" hidden>Load more records ↓</button>
+    </div>
     <div id="national-source-directory" class="national-source-directory"></div>
   </section>
 
@@ -109,6 +117,12 @@
       <select id="assistant-region" class="assistant-region-select"><option value="">Ask me when location is needed</option></select>
       <label class="assistant-region-label" for="assistant-district">District <span>(when applicable)</span></label>
       <select id="assistant-district" class="assistant-region-select" disabled><option value="">Select your State/UT first</option></select>
+      <div class="assistant-suggestions" aria-label="Example questions">
+        <span>Try asking</span>
+        <button type="button" data-assistant-query="How do I apply for an income certificate?">Income certificate</button>
+        <button type="button" data-assistant-query="What is the eligibility for PM-KISAN?">PM-KISAN eligibility</button>
+        <button type="button" data-assistant-query="What documents are needed for a scholarship?">Scholarship documents</button>
+      </div>
       <form id="assistant-form" class="assistant-form">
         <input id="assistant-query" type="text" maxlength="1500" placeholder="How do I apply for an income certificate?" data-i18n-placeholder="assistantPlaceholder" required>
         <button class="button" type="submit" data-i18n="askButton">Ask</button>
