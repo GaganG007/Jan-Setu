@@ -89,6 +89,15 @@ def answer_national_question(
 ) -> dict[str, Any]:
     language = language if language in LANGUAGE_NAMES else "en"
     query_tokens = _tokens(query)
+    # Recognise an explicitly named State/UT so state-specific procedures are not mixed.
+    if not region_id:
+        folded_query = query.casefold()
+        for candidate in sorted(REGION_BY_ID.items(), key=lambda item: len(item[1]["name"]), reverse=True):
+            region_key, region_value = candidate
+            aliases = {region_value["name"].casefold(), region_key.replace("-", " ")}
+            if any(re.search(r"(?<![a-z])" + re.escape(alias) + r"(?![a-z])", folded_query) for alias in aliases):
+                region_id = region_key
+                break
     if not query_tokens:
         return {
             "answer": "Please describe the scheme or government service you need help with.",
