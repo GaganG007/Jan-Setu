@@ -607,6 +607,8 @@ def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> dict[str, 
             "legacy_scheme_id": record_id,
             "legacy_verification_status": old.get("verification_status", "manual_review"),
             "legacy_last_verified": old.get("last_verified"),
+            "translations": old.get("translations", {}),
+            "aliases": old.get("aliases", []),
         }
         try:
             validated = validate_national_record(record)
