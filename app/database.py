@@ -183,13 +183,19 @@ def save_scheme_record(scheme: dict[str, Any], actor: str, reviewer_note: str = 
                 "name": previous.get("name"),
                 "status": row["verification_status"],
                 "last_verified": row["last_verified"],
+                "sources": previous.get("sources", []),
             }
             db.execute(
                 """UPDATE schemes SET data_json=?, verification_status='manual_review',
                    last_verified=NULL, updated_at=? WHERE scheme_id=?""",
                 (json.dumps(record, ensure_ascii=False), now, scheme_id),
             )
-            new_summary = {"name": record.get("name"), "status": "manual_review", "changed_fields": changed_fields}
+            new_summary = {
+                "name": record.get("name"),
+                "status": "manual_review",
+                "changed_fields": changed_fields,
+                "sources": record.get("sources", []),
+            }
             action = "scheme_record_updated_reverification_required"
         else:
             db.execute(
