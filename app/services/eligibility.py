@@ -63,6 +63,16 @@ def _condition_status(profile: dict[str, Any], condition: dict[str, Any]) -> str
             if flag is False or _normalise(flag) in {"no", "false", 0}:
                 return NOT_MATCHED
             return UNKNOWN if amount <= alternate_limit else NOT_MATCHED
+        if op == "lte_or_true":
+            amount = float(actual)
+            alternative = profile.get(condition.get("alternative_field"))
+            if alternative is True or _normalise(alternative) in {"yes", "true", 1}:
+                return MATCHED
+            if amount <= float(expected):
+                return MATCHED
+            if alternative is False or _normalise(alternative) in {"no", "false", 0}:
+                return NOT_MATCHED
+            return UNKNOWN
     except (TypeError, ValueError, ZeroDivisionError):
         return UNKNOWN
     return UNKNOWN
