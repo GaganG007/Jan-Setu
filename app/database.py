@@ -2,7 +2,7 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import date, datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from typing import Any
@@ -121,23 +121,29 @@ def _decorate_scheme(row: sqlite3.Row) -> dict[str, Any]:
     scheme = json.loads(row["data_json"])
     stored_status = row["verification_status"]
     last_verified = row["last_verified"] or scheme.get("last_verified")
-    review_due = stored_status != "verified" or not last_verified
-    due_reason = "Not yet verified" if stored_status != "verified" else ""
+    review_due = stored_status not in {"verified", "archived"} or not last_verified
+    due_reason = "Not yet verified" if stored_status not in {"verified", "archived"} else ""
+    next_review_date = None
     if stored_status == "verified" and last_verified:
         try:
-            age_days = (date.today() - date.fromisoformat(str(last_verified)[:10])).days
+            verified_date = date.fromisoformat(str(last_verified)[:10])
+            next_review_date = (verified_date + timedelta(days=90)).isoformat()
+            age_days = (date.today() - verified_date).days
             review_due = age_days > 90
             if review_due:
                 due_reason = "Verification is more than 90 days old"
         except ValueError:
             review_due = True
             due_reason = "Verification date could not be interpreted"
+    if stored_status == "archived":
+        review_due = False
     scheme["stored_verification_status"] = stored_status
     scheme["verification_status"] = "manual_review" if review_due and stored_status == "verified" else stored_status
     scheme["last_verified"] = last_verified
     scheme["updated_at"] = row["updated_at"]
     scheme["review_due"] = review_due
     scheme["review_due_reason"] = due_reason
+    scheme["next_review_date"] = next_review_date
     return scheme
 
 def list_schemes(include_archived: bool = False) -> list[dict[str, Any]]:
