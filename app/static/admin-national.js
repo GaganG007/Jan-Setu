@@ -34,10 +34,13 @@
     metrics.innerHTML =
       "<div><b>" + escapeHtml(data.states_total) + "</b><span>States</span></div>" +
       "<div><b>" + escapeHtml(data.union_territories_total) + "</b><span>Union Territories</span></div>" +
-      "<div><b>" + escapeHtml(data.records_total) + "</b><span>Records indexed</span></div>" +
-      "<div><b>" + escapeHtml(verified) + "</b><span>Verified</span></div>" +
+      "<div><b>" + escapeHtml(data.records_total) + "</b><span>Scheme/service records</span></div>" +
+      "<div><b>" + escapeHtml(verified) + "</b><span>Verified scheme/service</span></div>" +
       "<div><b>" + escapeHtml(review) + "</b><span>Needs review</span></div>" +
-      "<div><b>" + escapeHtml(outdated) + "</b><span>Outdated</span></div>";
+      "<div><b>" + escapeHtml(outdated) + "</b><span>Outdated records</span></div>" +
+      "<div><b>" + escapeHtml(data.location_units_total || 0) + "</b><span>LGD location units</span></div>" +
+      "<div><b>" + escapeHtml(data.verified_location_units || 0) + "</b><span>Verified location codes</span></div>" +
+      "<div><b>" + escapeHtml(data.needs_review_location_units || 0) + "</b><span>LGD units in review</span></div>";
   }
   function renderQueue(records) {
     if (!records.length) {
