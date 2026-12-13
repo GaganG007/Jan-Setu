@@ -12,7 +12,7 @@
 - Explainable Eligibility Passport outcomes: potential match, needs information, manual verification and not matched, with explicit matched/missing/failed condition summaries.
 - Expandable visibility into relevant schemes that were checked but did not match.
 - Rule operators for equality, inequality, allowed values, numeric bounds and ranges.
-- English, Kannada and Hindi website strings and translated scheme summaries where supplied.
+- English, Kannada and Hindi website strings, scheme summaries, and document/application-step checklists for all 18 scheme records.
 - Optional browser voice input and spoken answers, with a typed-chat fallback.
 - Scheme-specific document and step checklists with browser-local progress tracking.
 - Searchable admin review queue, complete JSON record creation/editing, source-change audit snapshots and 90-day verification freshness checks.
@@ -132,5 +132,5 @@ CI additionally checks JavaScript syntax for the public app, voice module and ad
 - Readiness responses retain the original `documents` and `steps` arrays and add `document_items` and `step_items` with stable IDs for local checklist state.
 - Checklist progress is device/browser-local only. It is not an application submission tracker and does not communicate with government portals.
 - The admin review queue flags verified records after 90 days. This is a JanSethu review policy, not a government scheme expiry rule.
-- Scheme record create/edit requires a complete JSON record with at least one criterion, documents, steps and HTTPS source URLs. Every edit clears the previous verification date/evidence and resets the record to `manual_review`.
+- Scheme record create/edit requires a complete JSON record with at least one criterion, documents, steps and HTTPS source URLs. Every edit clears the previous verification date/evidence and resets the record to `manual_review`. Translation-only catalogue refreshes are migrated without invalidating a verified eligibility record; changes to scheme rules or sources still require re-verification.
 - The public UI adds a skip link, keyboard focus states, reduced-motion support and improved mobile navigation. The assistant feature has not been expanded in this release.
