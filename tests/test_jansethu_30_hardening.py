@@ -266,3 +266,96 @@ def test_bootstrapped_karnataka_demo_services_are_public_and_district_scoped():
     assert answer["needs_clarification"] is False
     assert any(record["id"] == "service-income-certificate-tumakuru" for record in answer["records"])
     assert all("tumkur.nic.in" in source["url"] for source in answer["sources"])
+
+
+
+def test_lgd_district_import_requires_review_before_public_location_lookup(monkeypatch, tmp_path):
+    isolate_db(monkeypatch, tmp_path)
+    auth = ("catalog-admin", "test-only-long-password")
+    monkeypatch.setenv("JANSETHU_ADMIN_USERNAME", auth[0])
+    monkeypatch.setenv("JANSETHU_ADMIN_PASSWORD", auth[1])
+
+    source = {
+        "title": "Local Government Directory (LGD) — Districts",
+        "publisher": "Ministry of Panchayati Raj, Government of India",
+        "url": "https://data.gov.in/resource/local-government-directory-lgd-districts",
+        "source_updated_on": "2026-12-02",
+    }
+    mapping = {
+        "lgd_code": ["districtCode", "district_code"],
+        "region_id": ["stateNameEnglish", "state_name_english"],
+        "unit_type": "unit_type",
+        "name_english": ["districtNameEnglish", "district_name_english"],
+        "district_name": ["districtNameEnglish", "district_name_english"],
+        "state_code": ["stateCode", "state_code"],
+    }
+    defaults = {"unit_type": "district"}
+    row = {
+        "stateCode": "29",
+        "stateNameEnglish": "Karnataka",
+        "districtCode": "571",
+        "districtNameEnglish": "Tumakuru",
+    }
+    payload = {
+        "source_id": "lgd-karnataka-districts",
+        "format": "json",
+        "records": [row],
+        "source": source,
+        "mapping": mapping,
+        "defaults": defaults,
+        "dry_run": True,
+    }
+    preview = client.post("/api/admin/v3/locations/ingest", auth=auth, json=payload)
+    assert preview.status_code == 200
+    assert preview.json()["valid"] == 1
+    assert preview.json()["committed"] == 0
+
+    hidden = client.get(
+        "/api/v3/locations",
+        params={"region": "karnataka", "type": "district", "q": "Tumakuru"},
+    )
+    assert hidden.status_code == 200
+    assert hidden.json()["total"] == 0
+
+    payload["dry_run"] = False
+    committed = client.post("/api/admin/v3/locations/ingest", auth=auth, json=payload)
+    assert committed.status_code == 200
+    assert committed.json()["committed"] == 1
+
+    still_hidden = client.get(
+        "/api/v3/locations",
+        params={"region": "karnataka", "type": "district", "q": "Tumakuru"},
+    )
+    assert still_hidden.status_code == 200
+    assert still_hidden.json()["total"] == 0
+
+    queue = client.get(
+        "/api/admin/v3/locations?region=karnataka&type=district&status=needs_review",
+        auth=auth,
+    )
+    assert queue.status_code == 200
+    assert queue.json()["records"][0]["lgd_code"] == "571"
+
+    verified = client.post(
+        "/api/admin/v3/locations/571/verification",
+        auth=auth,
+        json={
+            "status": "verified",
+            "evidence_url": source["url"],
+            "reviewer_note": "Compared the LGD code and State/district hierarchy with the latest official OGD export.",
+        },
+    )
+    assert verified.status_code == 200
+    assert verified.json()["record"]["status"] == "verified"
+
+    visible = client.get(
+        "/api/v3/locations",
+        params={"region": "karnataka", "type": "district", "q": "Tumakuru"},
+    )
+    assert visible.status_code == 200
+    assert visible.json()["total"] == 1
+    assert visible.json()["records"][0]["lgd_code"] == "571"
+
+    districts = client.get("/api/v3/districts", params={"region": "karnataka"})
+    assert districts.status_code == 200
+    assert any(item["id"] == "tumakuru" for item in districts.json()["districts"])
