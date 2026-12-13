@@ -350,6 +350,7 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
     all_records: list[dict[str, Any]] = []
     total_bytes = 0
     pages_read = 0
+    page_signatures: set[str] = set()
     for page_index in range(max_pages if page_param else 1):
         page_url = endpoint
         if page_param:
@@ -376,6 +377,12 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
         pages_read += 1
         if not records:
             break
+        page_signature = hashlib.sha256(
+            json.dumps(records, sort_keys=True, ensure_ascii=False).encode("utf-8")
+        ).hexdigest()
+        if page_signature in page_signatures:
+            raise ValueError("myScheme API returned the same page twice; check the configured pagination parameter.")
+        page_signatures.add(page_signature)
         if len(all_records) + len(records) > MAX_IMPORT_RECORDS:
             raise ValueError(f"myScheme API import exceeds the {MAX_IMPORT_RECORDS} record limit")
         all_records.extend(records)
@@ -395,7 +402,7 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
             except (TypeError, ValueError) as error:
                 raise ValueError("MYSCHEME_NEXT_PAGE_PATH must point to a numeric next-page value") from error
             continue
-        if len(records) < page_size:
+        if page_size_param and len(records) < page_size:
             break
         page += 1
 
