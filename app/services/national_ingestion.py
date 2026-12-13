@@ -22,6 +22,9 @@ from app.services.national_catalog import (
     list_admin_national_records,
     save_national_record,
     validate_national_record,
+    validate_lgd_location,
+    save_lgd_location,
+    list_admin_lgd_locations,
 )
 
 MAX_IMPORT_BYTES = 5 * 1024 * 1024
@@ -486,3 +489,136 @@ def sync_myscheme(dry_run: bool = True, actor: str = "admin") -> dict[str, Any]:
         source_id="myscheme-api-setu", import_format="json",
         dry_run=dry_run, actor=actor,
     )
+
+
+def normalize_lgd_location(
+    raw: dict[str, Any],
+    mapping: dict[str, Any],
+    defaults: dict[str, Any],
+    source: dict[str, str],
+) -> dict[str, Any]:
+    if not isinstance(raw, dict) or not isinstance(mapping, dict) or not isinstance(defaults, dict):
+        raise ValueError("LGD row, mapping and defaults must be JSON objects")
+
+    unit_type = _get_path(raw, mapping.get("unit_type")) or defaults.get("unit_type", "district")
+    region_value = _get_path(raw, mapping.get("region_id")) or defaults.get("region_id")
+    region_id = _normalise_region(region_value)
+    district_name = _get_path(raw, mapping.get("district_name")) or defaults.get("district_name")
+    district_code = _get_path(raw, mapping.get("district_code")) or defaults.get("district_code")
+    name = _get_path(raw, mapping.get("name_english")) or _get_path(raw, mapping.get("district_name"))
+    if not name:
+        name = _get_path(raw, mapping.get("subdistrict_name")) or _get_path(raw, mapping.get("village_name"))
+    if not name:
+        name = _get_path(raw, mapping.get("local_body_name"))
+    code = _get_path(raw, mapping.get("lgd_code"))
+    if not code:
+        type_fields = {
+            "state": "state_code",
+            "district": "district_code",
+            "subdistrict": "subdistrict_code",
+            "block": "block_code",
+            "village": "village_code",
+            "panchayat": "panchayat_code",
+            "rural_local_body": "local_body_code",
+            "urban_local_body": "local_body_code",
+            "ward": "ward_code",
+        }
+        field = type_fields.get(str(unit_type).casefold(), "lgd_code")
+        code = _get_path(raw, mapping.get(field)) or _get_path(raw, mapping.get("external_id"))
+    parent_code = _get_path(raw, mapping.get("parent_lgd_code")) or defaults.get("parent_lgd_code")
+    if not parent_code and str(unit_type).casefold() == "district":
+        parent_code = _get_path(raw, mapping.get("state_code"))
+    if not parent_code and str(unit_type).casefold() in {"subdistrict", "block"}:
+        parent_code = district_code
+    if not parent_code and str(unit_type).casefold() in {"village", "panchayat", "rural_local_body", "urban_local_body"}:
+        parent_code = _get_path(raw, mapping.get("subdistrict_code")) or _get_path(raw, mapping.get("block_code"))
+    source_title = source.get("title") or source.get("name") or "Local Government Directory"
+    record = {
+        "lgd_code": code,
+        "unit_type": unit_type,
+        "region_id": region_id,
+        "name_english": name,
+        "name_local": _get_path(raw, mapping.get("name_local")),
+        "district_id": defaults.get("district_id") or (
+            _slug(district_name) if district_name else _slug(name) if str(unit_type).casefold() == "district" else None
+        ),
+        "district_name": district_name or (name if str(unit_type).casefold() == "district" else None),
+        "parent_lgd_code": parent_code,
+        "source_dataset_title": source_title,
+        "source_url": source.get("url") or "",
+        "source_updated_on": source.get("source_updated_on") or "",
+    }
+    return validate_lgd_location(record)
+
+
+def ingest_lgd_locations(
+    raw_records: list[dict[str, Any]],
+    source: dict[str, str],
+    mapping: dict[str, Any] | None = None,
+    defaults: dict[str, Any] | None = None,
+    source_id: str = "lgd-official-import",
+    import_format: str = "csv",
+    dry_run: bool = True,
+    actor: str = "admin",
+) -> dict[str, Any]:
+    if not isinstance(source, dict) or not source.get("url") or not source.get("publisher"):
+        raise ValueError("Official LGD dataset publisher and HTTPS URL are required")
+    parsed = urlparse(source["url"])
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("LGD source URL must be valid HTTPS")
+    if not parsed.hostname.casefold().endswith((".gov.in", ".nic.in", ".gov")):
+        raise ValueError("LGD location datasets must be sourced from an official government host")
+    if len(raw_records) > MAX_IMPORT_RECORDS:
+        raise ValueError(f"Import contains more than {MAX_IMPORT_RECORDS} records")
+    mapping = mapping or {}
+    defaults = defaults or {}
+    with connect() as db:
+        known = {
+            str(row["lgd_code"])
+            for row in db.execute("SELECT lgd_code FROM national_location_units").fetchall()
+        }
+    preview: list[dict[str, Any]] = []
+    duplicates: list[dict[str, Any]] = []
+    errors: list[dict[str, Any]] = []
+    for index, raw in enumerate(raw_records, 1):
+        try:
+            record = normalize_lgd_location(raw, mapping, defaults, source)
+            if record["lgd_code"] in known:
+                duplicates.append({
+                    "row": index, "lgd_code": record["lgd_code"],
+                    "name": record["name_english"], "reason": "LGD code already exists",
+                })
+                continue
+            preview.append(record)
+            known.add(record["lgd_code"])
+        except (ValueError, TypeError) as error:
+            errors.append({"row": index, "error": str(error)})
+    committed = 0
+    if not dry_run:
+        for record in preview:
+            try:
+                save_lgd_location(
+                    record, actor,
+                    f"Imported from official LGD dataset {source.get('title') or source_id}; pending human verification.",
+                )
+                committed += 1
+            except ValueError as error:
+                errors.append({"row": None, "lgd_code": record.get("lgd_code"), "error": str(error)})
+    report = {
+        "source_id": source_id,
+        "dry_run": dry_run,
+        "total": len(raw_records),
+        "valid": len(preview),
+        "duplicates": duplicates,
+        "errors": errors,
+        "preview": preview[:100],
+        "committed": committed,
+        "notice": "LGD units are stored as needs_review. Verify the current official dataset and hierarchy before public lookup.",
+    }
+    status = "preview" if dry_run else ("committed" if committed and not errors else "committed_with_errors" if committed else "failed")
+    run_id = _record_import_run(
+        source_id, source.get("title") or "Local Government Directory",
+        "lgd-" + import_format, status, len(raw_records), len(preview),
+        len(duplicates), len(errors), committed, report, actor,
+    )
+    return {"run_id": run_id, **report, "status": status}
