@@ -57,6 +57,7 @@ class CitizenProfile(BaseModel):
     job_role_eligible: bool | None = None
     unemployed: bool | None = None
     establishment_covered: bool | None = None
+    existing_epf_member: bool | None = None
     establishment_covered_esic: bool | None = None
     monthly_wages: float | None = Field(default=None, ge=0)
     disability: bool | None = None
