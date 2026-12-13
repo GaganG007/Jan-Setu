@@ -377,7 +377,7 @@ async def admin_page(request: Request, actor: str = Depends(require_admin)):
 @app.get("/robots.txt", response_class=PlainTextResponse)
 async def robots_txt(request: Request):
     base = str(request.base_url).rstrip("/")
-    return PlainTextResponse(f"User-agent: *\\nAllow: /\\nDisallow: /admin\\nSitemap: {base}/sitemap.xml\\n")
+    return PlainTextResponse(f"User-agent: *\nAllow: /\nDisallow: /admin\nSitemap: {base}/sitemap.xml\n")
 
 @app.get("/sitemap.xml", response_class=PlainTextResponse)
 async def sitemap_xml(request: Request):
@@ -391,7 +391,7 @@ async def sitemap_xml(request: Request):
         if record_id:
             from xml.sax.saxutils import escape
             urls.append(f"<url><loc>{escape(base + prefix + record_id)}</loc></url>")
-    xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>"
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\n' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>"
     return PlainTextResponse(xml, media_type="application/xml")
 
 @app.get("/health")
