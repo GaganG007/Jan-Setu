@@ -25,9 +25,9 @@ The catalogue contains **18 individually documented scheme records**, exactly th
 The initial list covers:
 - Students: PM-USP CSSS, Top Class Education for SC Students, Maharashtra Rajarshi Chhatrapati Shahu Maharaj fee scholarship.
 - Farmers: PM-KISAN, PMFBY, Telangana Rythu Bharosa.
-- Self-employed: PMEGP, PM MUDRA Yojana, PM-SVANidhi.
+- Self-employed: PMEGP (manual review), PM MUDRA Yojana, PM-SVANidhi.
 - Job-seekers: DDU-GKY 2.0, PMKVY 4.0, Maharashtra Mukhyamantri Yuva Karya Prashikshan.
-- Employed workers: EPF, ESIC and PM-SYM (manual review).
+- Employed workers: EPF, ESIC and PM-SYM (manual review for current contribution/operational terms).
 - Senior citizens: Ayushman Vay Vandana, Rashtriya Vayoshri Yojana and Karnataka Sandhya Suraksha.
 
 Each record includes an official-source URL, source publisher, checked date, documents, steps, geographic scope and a verification state. Check source pages for current benefit amounts, exclusions, deadlines, state notifications and application windows.
