@@ -111,6 +111,10 @@ def evaluate(profile: dict[str, Any], scheme: dict[str, Any]) -> dict[str, Any]:
     unknown = any(item["status"] == UNKNOWN for item in checks)
     score = round(100 * sum(item["status"] == MATCHED for item in checks) / len(checks)) if checks else 0
 
+    matched_checks = [item for item in checks if item["status"] == MATCHED]
+    failed_checks = [item for item in checks if item["status"] == NOT_MATCHED]
+    missing_checks = [item for item in checks if item["status"] == UNKNOWN]
+
     if failed:
         status, summary = "not_matched", "At least one mandatory condition does not match the profile."
     elif scheme.get("verification_status", "verified") != "verified":
@@ -120,4 +124,18 @@ def evaluate(profile: dict[str, Any], scheme: dict[str, Any]) -> dict[str, Any]:
     else:
         status, summary = "potential_match", "All configured checks match. This is a preliminary match, not an official eligibility decision."
 
-    return {"status": status, "score": score, "checks": checks, "summary": summary}
+    explanation = {
+        "matched_count": len(matched_checks),
+        "failed_count": len(failed_checks),
+        "missing_count": len(missing_checks),
+        "matched": [item["label"] for item in matched_checks],
+        "failed": [item["label"] for item in failed_checks],
+        "missing": [item["label"] for item in missing_checks],
+    }
+    return {
+        "status": status,
+        "score": score,
+        "checks": checks,
+        "summary": summary,
+        "explanation": explanation,
+    }
