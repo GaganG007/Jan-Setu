@@ -4,6 +4,12 @@
 
 > JanSethu is not a government portal and does not make official eligibility or approval decisions. A "potential match" is a preliminary result against the rules recorded here. Verify the latest official notification and exclusions before applying.
 
+## Premium JanSetu public website
+
+The citizen-facing website now includes a redesigned homepage, cross-catalogue search, schemes and public-service directories, server-rendered detail pages, FAQ, about/how-it-works/contact pages, policy pages, accessibility information, robots.txt and a dynamic sitemap. The frontend uses HTML, CSS and vanilla JavaScript. See [DEPLOYMENT_JANSETU_WEBSITE.md](DEPLOYMENT_JANSETU_WEBSITE.md) for Hostinger deployment and SMTP configuration.
+
+The new directories intentionally show only national catalogue records that have passed human verification. They do not reuse the legacy demo seed records as if they were verified national services.
+
 ## Included in this build
 
 - Six citizen categories: student, farmer, self-employed, unemployed/job-seeker, employed/worker and senior citizen.
