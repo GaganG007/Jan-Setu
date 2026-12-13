@@ -31,6 +31,8 @@
     const items = (data.regions || []).filter(item => item.kind === "state" || item.kind === "union_territory");
     regionNames = Object.fromEntries(items.map(item => [item.id, item.name]));
     setOptions(region, items, "All India");
+    const localityRegion = $("locality-region");
+    if (localityRegion) setOptions(localityRegion, items, "Select State / UT");
 
     // The legacy eligibility finder also covers every State/UT, not just the
     // handful that happened to be present in its original static HTML.
@@ -56,17 +58,26 @@
     const schemes = rows.reduce((sum, row) => sum + (row.schemes || 0), 0);
     const services = rows.reduce((sum, row) => sum + (row.services || 0), 0);
     const verified = rows.reduce((sum, row) => sum + (row.verified || 0), 0);
+    const local = data.local_government_directory || {};
+    const localVerified = local.verified_total || 0;
+    const localUnits = local.units_total || 0;
     coverageBox.innerHTML =
       "<div class='coverage-stat'><b>" + esc(data.states_total || 0) + "</b><span>States</span></div>" +
       "<div class='coverage-stat'><b>" + esc(data.union_territories_total || 0) + "</b><span>Union Territories</span></div>" +
-      "<div class='coverage-stat'><b>" + esc(schemes + services) + "</b><span>Indexed records</span></div>" +
-      "<div class='coverage-stat'><b>" + esc(verified) + "</b><span>Verified and public</span></div>" +
-      "<p class='coverage-note'>" + esc(schemes) + " schemes · " + esc(services) +
-      " services. Empty regions are not yet populated; this is not a claim of exhaustive coverage.</p>";
-    coverageTable.innerHTML = "<div class='national-coverage-scroll'><table><thead><tr><th>State / UT</th><th>Schemes</th><th>Services</th><th>Verified</th><th>Review</th></tr></thead><tbody>" +
-      rows.filter(row => row.id !== "india").map(row => "<tr><th scope='row'>" + esc(row.name) + "</th><td>" +
-      esc(row.schemes || 0) + "</td><td>" + esc(row.services || 0) + "</td><td>" + esc(row.verified || 0) +
-      "</td><td>" + esc(row.needs_review || 0) + "</td></tr>").join("") + "</tbody></table></div>";
+      "<div class='coverage-stat'><b>" + esc(schemes + services) + "</b><span>Scheme & service records</span></div>" +
+      "<div class='coverage-stat'><b>" + esc(verified) + "</b><span>Verified schemes & services</span></div>" +
+      "<div class='coverage-stat'><b>" + esc(localUnits) + "</b><span>LGD-coded locality units</span></div>" +
+      "<div class='coverage-stat'><b>" + esc(localVerified) + "</b><span>Verified locality units</span></div>" +
+      "<p class='coverage-note'>" + esc(schemes) + " schemes · " + esc(services) + " services · " +
+      esc(localUnits) + " LGD locality codes indexed. Empty regions are not yet populated; this is not a claim of exhaustive coverage.</p>";
+    const localityByRegion = Object.fromEntries((local.by_region || []).map(row => [row.id,row]));
+    coverageTable.innerHTML = "<div class='national-coverage-scroll'><table><thead><tr><th>State / UT</th><th>Schemes</th><th>Services</th><th>Verified</th><th>LGD districts</th><th>LGD villages</th></tr></thead><tbody>" +
+      rows.filter(row => row.id !== "india").map(row => {
+        const place = localityByRegion[row.id] || {};
+        return "<tr><th scope='row'>" + esc(row.name) + "</th><td>" + esc(row.schemes || 0) +
+          "</td><td>" + esc(row.services || 0) + "</td><td>" + esc(row.verified || 0) +
+          "</td><td>" + esc(place.districts || 0) + "</td><td>" + esc(place.villages || 0) + "</td></tr>";
+      }).join("") + "</tbody></table></div>";
   }
   function renderSources(sources) {
     sourceBox.innerHTML = "<h4>Official discovery sources</h4><div class='source-directory-grid'>" +
@@ -137,6 +148,75 @@
   district.addEventListener("change", () => search(false));
   type.addEventListener("change", () => search(false));
   more.addEventListener("click", () => { offset = records.length; search(true); });
+  const localityForm = $("locality-form");
+  const localityRegion = $("locality-region");
+  const localityType = $("locality-type");
+  const localityDistrict = $("locality-district");
+  const localityQuery = $("locality-query");
+  const localityResults = $("locality-results");
+  const localityCount = $("locality-result-count");
+  const localityMore = $("locality-load-more");
+  let localityOffset = 0, localityTotal = 0, localityRows = [];
+
+  async function loadLocalityDistricts() {
+    localityDistrict.disabled = true;
+    setOptions(localityDistrict, [], localityRegion.value ? "Loading districts…" : "Choose State/UT first");
+    if (!localityRegion.value) return;
+    const data = await getJson("/api/v3/districts?region=" + encodeURIComponent(localityRegion.value));
+    const items = data.districts || [];
+    setOptions(localityDistrict, items, items.length ? "All districts" : "No verified districts yet");
+    localityDistrict.disabled = items.length === 0;
+  }
+  function localityCard(record) {
+    const level = (record.unit_type || "locality").replaceAll("_"," ");
+    return "<article class='locality-card'><div class='national-record-meta'><span class='pill'>" +
+      esc(level) + "</span><span class='verified-label'>✓ LGD verified</span></div><h5>" +
+      esc(record.name_english) + "</h5><p><b>LGD code:</b> " + esc(record.lgd_code) +
+      "<br><b>State / UT:</b> " + esc(regionNames[record.region_id] || record.region_id) +
+      (record.district_name ? "<br><b>District:</b> " + esc(record.district_name) : "") +
+      (record.name_local ? "<br><b>Local name:</b> " + esc(record.name_local) : "") +
+      (record.parent_lgd_code ? "<br><b>Parent LGD code:</b> " + esc(record.parent_lgd_code) : "") +
+      "</p></article>";
+  }
+  async function searchLocalities(append = false) {
+    const thisOffset = append ? localityOffset : 0;
+    if (!append) {
+      localityOffset = 0;
+      localityRows = [];
+      localityResults.innerHTML = "<p>Searching verified LGD locations…</p>";
+    }
+    const params = new URLSearchParams({limit:"30",offset:String(thisOffset)});
+    if (localityRegion.value) params.set("region",localityRegion.value);
+    if (localityType.value) params.set("type",localityType.value);
+    if (localityDistrict.value) params.set("district",localityDistrict.value);
+    if (localityQuery.value.trim()) params.set("q",localityQuery.value.trim());
+    try {
+      const data = await getJson("/api/v3/locations?" + params.toString());
+      localityTotal = data.total || 0;
+      localityRows = append ? localityRows.concat(data.records || []) : (data.records || []);
+      localityResults.innerHTML = localityRows.length
+        ? localityRows.map(localityCard).join("")
+        : "<div class='empty-icon'>⌖</div><h4>No verified LGD units indexed for these filters.</h4><p>Ask the administrator to import and review the matching official LGD dataset.</p>";
+      localityCount.textContent = "Showing " + localityRows.length + " of " + localityTotal + " verified locality units.";
+      localityMore.hidden = localityRows.length >= localityTotal;
+    } catch (error) {
+      localityResults.innerHTML = "<p class='admin-error'>" + esc(error.message) + "</p>";
+      localityCount.textContent = "";
+      localityMore.hidden = true;
+    }
+  }
+  localityForm?.addEventListener("submit", event => { event.preventDefault(); searchLocalities(false); });
+  localityRegion?.addEventListener("change", async () => {
+    try { await loadLocalityDistricts(); } catch { localityDistrict.disabled = true; setOptions(localityDistrict,[], "District list unavailable"); }
+    searchLocalities(false);
+  });
+  localityDistrict?.addEventListener("change", () => searchLocalities(false));
+  localityType?.addEventListener("change", () => searchLocalities(false));
+  localityMore?.addEventListener("click", () => {
+    localityOffset = localityRows.length;
+    searchLocalities(true);
+  });
+
   async function init() {
     try {
       const [coverage, sources] = await Promise.all([getJson("/api/v3/coverage"),getJson("/api/v3/sources"),loadRegions()]);
