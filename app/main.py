@@ -267,6 +267,13 @@ async def admin_import_national_catalog(
     source_id = str(payload.get("source_id") or "manual-import").strip()
     if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", source_id):
         raise HTTPException(status_code=422, detail="source_id must be a lowercase slug")
+    mapping = payload.get("mapping")
+    if mapping is not None and (
+        not isinstance(mapping, dict)
+        or any(not isinstance(key, str) or not key.strip() or not isinstance(value, str) or not value.strip()
+               for key, value in mapping.items())
+    ):
+        raise HTTPException(status_code=422, detail="mapping must be an object of non-empty JanSethu field names to source field paths")
     try:
         if "content" in payload:
             file_name = str(payload.get("file_name") or "import.json")
@@ -278,7 +285,7 @@ async def admin_import_national_catalog(
             source_id=source_id,
             actor=actor,
             dry_run=bool(payload.get("dry_run", True)),
-            mapping=payload.get("mapping"),
+            mapping=mapping,
             default_type=str(payload.get("default_type") or "scheme"),
         )
         return result
