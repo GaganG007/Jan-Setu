@@ -84,6 +84,12 @@ class AssistantRequest(BaseModel):
     language: Literal["en", "kn", "hi"] = "en"
     scheme_id: str | None = None
 
+class NationalAssistantRequest(BaseModel):
+    query: str = Field(min_length=2, max_length=1500)
+    language: Literal["en", "kn", "hi"] = "en"
+    region_id: str | None = Field(default=None, max_length=80)
+
+
 class VerificationUpdate(BaseModel):
     status: Literal["draft", "pending_verification", "verified", "outdated", "archived", "manual_review"]
     reviewer_note: str = Field(default="", max_length=2000)

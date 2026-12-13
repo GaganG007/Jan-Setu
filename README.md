@@ -1,4 +1,4 @@
-# JanSethu 2.1
+# JanSethu 3.0 — development branch
 
 **JanSethu** is an independent public-benefits discovery and application-preparation prototype. It helps citizens explore scheme records relevant to their occupation and state, understand the configured eligibility checks, and continue to official government sources.
 
@@ -134,3 +134,48 @@ CI additionally checks JavaScript syntax for the public app, voice module and ad
 - The admin review queue flags verified records after 90 days. This is a JanSethu review policy, not a government scheme expiry rule.
 - Scheme record create/edit requires a complete JSON record with at least one criterion, documents, steps and HTTPS source URLs. Every edit clears the previous verification date/evidence and resets the record to `manual_review`. Translation-only catalogue refreshes are migrated without invalidating a verified eligibility record; changes to scheme rules or sources still require re-verification.
 - The public UI adds a skip link, keyboard focus states, reduced-motion support and improved mobile navigation. The assistant feature has not been expanded in this release.
+
+
+## JanSethu 3.0 development: national catalogue foundation
+
+This branch begins the pan-India expansion. The 3.0 foundation keeps **government schemes** and **citizen-facing government services** as separate record types while sharing one region directory, source registry, verification workflow and audit trail.
+
+### Current foundation
+
+- A national region registry for all 28 States and 8 Union Territories, plus an All India option.
+- Separate scheme and service catalogue record types.
+- Geographic scopes for Central, State, Union Territory, district and local-body records.
+- A source directory referencing myScheme, UMANG, the National Portal of India services directory and data.gov.in.
+- Public catalogue search that returns only human-verified records.
+- Protected admin endpoints to create/edit records, move them into review, verify or retire them, and inspect the audit log.
+- Per-region coverage counts for scheme/service records and their review states.
+
+### 3.0 API endpoints
+
+- `GET /api/v3/regions` — India, States and Union Territories.
+- `GET /api/v3/sources` — configured official discovery/source directory.
+- `GET /api/v3/coverage` — region-by-region catalogue and verification counts.
+- `GET /api/v3/catalog?type=scheme|service&region=karnataka&q=income` — search verified records.
+- `GET /api/v3/catalog/{record_id}` — fetch a verified record.
+- `POST /api/v3/assistant` — retrieve verified scheme/service records and provide grounded guidance; asks for State/UT when needed.
+- `GET /api/admin/v3/catalog` — protected review catalogue.
+- `POST /api/admin/v3/catalog` and `PUT /api/admin/v3/catalog/{record_id}` — protected record creation/editing; both require re-review.
+- `POST /api/admin/v3/catalog/{record_id}/verification` — protected verification state change.
+- `GET /api/admin/v3/audit` — protected catalogue audit history.
+
+### Data-ingestion and completeness status
+
+**The national catalogue is not yet bulk-populated.** The current code adds the region/source registry, record model, APIs and review controls; it does not claim to contain every Indian scheme or citizen service.
+
+myScheme publishes search and scheme-detail API documentation. Its official guidance says third-party platforms should register through API Setu to obtain authorised API access. JanSethu must complete that access process and follow its terms before scheduled ingestion. See:
+- https://docs.myscheme.in/category/search-versioned-api
+- https://docs.myscheme.in/category/schemes-versioned-api
+- https://www.myscheme.gov.in/
+
+UMANG and the National Portal of India are included as official service-discovery references. The current build does not assume that their complete catalogues are available through an unauthenticated public API, and it does not use unapproved scraping as a substitute.
+
+No imported record becomes public merely because it was retrieved from a source. It must carry source provenance and pass JanSethu's human verification process. Coverage counters must be used to communicate gaps; "pan-India" describes the target coverage, not a claim that the catalogue is already exhaustive.
+
+### Run this branch
+
+Use the existing Windows instructions above. The local `/health` endpoint reports the development version as `3.0.0-alpha.1`.
