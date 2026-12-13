@@ -118,6 +118,34 @@
       <button id="national-load-more" class="ghost" type="button" hidden>Load more</button>
     </div>
     <div class="national-source-directory" id="national-source-directory"></div>
+
+    <section class="locality-directory" aria-labelledby="locality-directory-title">
+      <div class="eyebrow">OFFICIAL ADMINISTRATIVE HIERARCHY / LGD</div>
+      <h3 id="locality-directory-title">Explore districts and local government bodies.</h3>
+      <p>Browse verified LGD-coded localities. The directory expands as official district, sub-district, village and local-body datasets are imported and reviewed.</p>
+      <form id="locality-form" class="locality-form">
+        <label>State / UT<select id="locality-region"><option value="">Select State / UT</option></select></label>
+        <label>Administrative level<select id="locality-type">
+          <option value="">All available levels</option>
+          <option value="district">District</option>
+          <option value="subdistrict">Sub-district / Taluk</option>
+          <option value="block">Block</option>
+          <option value="village">Village</option>
+          <option value="panchayat">Panchayat</option>
+          <option value="rural_local_body">Rural local body</option>
+          <option value="urban_local_body">Municipality / Corporation</option>
+          <option value="ward">Ward</option>
+        </select></label>
+        <label>District (optional)<select id="locality-district" disabled><option value="">Choose State/UT first</option></select></label>
+        <label>Search<input id="locality-query" type="search" maxlength="100" placeholder="Name or LGD code"></label>
+        <button class="button" type="submit">Browse localities ↗</button>
+      </form>
+      <div id="locality-results" class="locality-results" aria-live="polite"><p>Select a State/UT to browse verified LGD records.</p></div>
+      <div class="national-pagination">
+        <p id="locality-result-count" aria-live="polite"></p>
+        <button id="locality-load-more" class="ghost" type="button" hidden>Load more locations ↓</button>
+      </div>
+    </section>
   </section>
   <div class="assistant-panel" id="assistant">
     <div class="assistant-copy"><div class="eyebrow" data-i18n="assistantEyebrow">VOICE-FIRST MULTILINGUAL HELP</div><h3 data-i18n="assistantTitle">Ask JanSethu in your language.</h3><p data-i18n="assistantDescription">Ask about scheme eligibility, documents or next steps. Voice input is optional; you can always type.</p></div>
