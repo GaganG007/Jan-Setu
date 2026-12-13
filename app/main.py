@@ -1,8 +1,10 @@
 import json
 import os
+import re
 import secrets
 from pathlib import Path
 from typing import Any
+from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, Request
 from fastapi.responses import HTMLResponse
@@ -16,7 +18,7 @@ load_dotenv(ROOT.parent / ".env")
 
 from app.database import (
     initialize_database, list_schemes, get_scheme,
-    list_audit,
+    list_audit, save_scheme_record,
 )
 from app.schemas import MatchRequest, ReadinessRequest, AssistantRequest, VerificationUpdate
 from app.services.eligibility import evaluate
@@ -30,10 +32,81 @@ with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
 initialize_database(SEED_SCHEMES)
 SCHEMES = list_schemes()
 
-app = FastAPI(title="JanSethu", version="2.0.0")
+app = FastAPI(title="JanSethu", version="2.1.0")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
 security = HTTPBasic(auto_error=False)
+
+
+SCHEME_CATEGORIES = {"student", "farmer", "self_employed", "unemployed", "employed", "senior_citizen"}
+RULE_OPERATORS = {"eq", "neq", "in", "not_in", "gte", "lte", "between", "any_of", "lte_if", "lte_or_true"}
+
+def _validate_scheme_record(raw: Any, expected_id: str | None = None) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise ValueError("Scheme data must be a JSON object")
+    record = dict(raw)
+    scheme_id = str(record.get("id", "")).strip()
+    if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+){1,8}", scheme_id) or len(scheme_id) > 90:
+        raise ValueError("Scheme ID must be a lowercase, hyphen-separated slug")
+    if expected_id and scheme_id != expected_id:
+        raise ValueError("The scheme ID cannot be changed during an edit")
+    for field in ("name", "state", "description"):
+        if not isinstance(record.get(field), str) or not record[field].strip():
+            raise ValueError(f"{field} is required")
+    category = record.get("category")
+    if category not in SCHEME_CATEGORIES:
+        raise ValueError("Choose one of the six supported citizen categories")
+    audiences = record.get("audiences")
+    if not isinstance(audiences, list) or not audiences or category not in audiences:
+        raise ValueError("Audiences must include the scheme's primary category")
+    if any(audience not in SCHEME_CATEGORIES for audience in audiences):
+        raise ValueError("Audience contains an unsupported citizen category")
+    criteria = record.get("criteria")
+    if not isinstance(criteria, list) or not criteria:
+        raise ValueError("At least one documented eligibility criterion is required")
+    for index, condition in enumerate(criteria):
+        if not isinstance(condition, dict) or not condition.get("field") or condition.get("op", "eq") not in RULE_OPERATORS:
+            raise ValueError(f"Eligibility criterion {index + 1} has an unsupported field or operator")
+        if "value" not in condition:
+            raise ValueError(f"Eligibility criterion {index + 1} needs a value")
+    for field in ("documents", "steps", "sources"):
+        if not isinstance(record.get(field), list) or not record[field]:
+            raise ValueError(f"At least one {field} entry is required")
+    for index, source in enumerate(record["sources"]):
+        if not isinstance(source, dict):
+            raise ValueError(f"Source {index + 1} must be an object")
+        url = source.get("url", "")
+        if not isinstance(url, str):
+            raise ValueError(f"Source {index + 1} must include a URL string")
+        try:
+            parsed = urlparse(url)
+        except ValueError as error:
+            raise ValueError(f"Source {index + 1} must use a valid HTTPS URL") from error
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ValueError(f"Source {index + 1} must use a valid HTTPS URL")
+        if not source.get("title") or not source.get("publisher"):
+            raise ValueError(f"Source {index + 1} needs a title and publisher")
+    application_url = record.get("application_url")
+    if application_url:
+        if not isinstance(application_url, str):
+            raise ValueError("Application URL must be a URL string")
+        try:
+            parsed = urlparse(application_url)
+        except ValueError as error:
+            raise ValueError("Application URL must use a valid HTTPS URL") from error
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ValueError("Application URL must use a valid HTTPS URL")
+    for field in ("documents", "steps"):
+        if any(not isinstance(item, str) or not item.strip() for item in record[field]):
+            raise ValueError(f"Every {field} entry must be non-empty text")
+    record.setdefault("benefits", "")
+    record.setdefault("exclusions", [])
+    record.setdefault("any_of", [])
+    record.setdefault("translations", {})
+    record["verification_status"] = "manual_review"
+    record["last_verified"] = None
+    record.pop("verification_evidence_url", None)
+    return record
 
 def _profile_dict(profile: Any) -> dict[str, Any]:
     if hasattr(profile, "model_dump"):
@@ -43,7 +116,19 @@ def _profile_dict(profile: Any) -> dict[str, Any]:
 def _is_applicable(profile: dict[str, Any], scheme: dict[str, Any]) -> bool:
     return applicable_to_profile(profile, scheme)
 
-def require_admin(credentials: HTTPBasicCredentials | None = Depends(security)) -> str:
+def require_admin(
+    request: Request,
+    credentials: HTTPBasicCredentials | None = Depends(security),
+) -> str:
+    origin = request.headers.get("origin")
+    fetch_site = request.headers.get("sec-fetch-site", "").casefold()
+    request_host = request.headers.get("host", "").casefold()
+    if fetch_site == "cross-site":
+        raise HTTPException(status_code=403, detail="Cross-site admin requests are not allowed")
+    if origin:
+        origin_host = urlparse(origin).netloc.casefold()
+        if not origin_host or origin_host != request_host:
+            raise HTTPException(status_code=403, detail="Admin requests must originate from this site")
     username = os.getenv("JANSETHU_ADMIN_USERNAME")
     password = os.getenv("JANSETHU_ADMIN_PASSWORD")
     if not username or not password:
@@ -69,7 +154,7 @@ async def health():
     schemes = list_schemes()
     return {
         "status": "ok",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "scheme_records": len(schemes),
         "verified_records": sum(s.get("verification_status") == "verified" for s in schemes),
         "manual_review_records": sum(s.get("verification_status") != "verified" for s in schemes),
@@ -87,17 +172,22 @@ async def match(payload: MatchRequest):
 
     applicable = [scheme for scheme in list_schemes() if _is_applicable(profile, scheme)]
     results = []
+    excluded_results = []
     for scheme in applicable:
         eligibility = evaluate(profile, scheme)
-        if eligibility["status"] != "not_matched":
-            results.append({"scheme": scheme, "eligibility": eligibility})
+        item = {"scheme": scheme, "eligibility": eligibility}
+        if eligibility["status"] == "not_matched":
+            excluded_results.append(item)
+        else:
+            results.append(item)
 
-    order = {"potential_match": 0, "needs_information": 1, "needs_review": 2}
-    results.sort(key=lambda item: (
-        order.get(item["eligibility"]["status"], 9),
-        -item["eligibility"]["score"],
-        item["scheme"]["name"],
-    ))
+    order = {"potential_match": 0, "needs_information": 1, "needs_review": 2, "not_matched": 3}
+    for collection in (results, excluded_results):
+        collection.sort(key=lambda item: (
+            order.get(item["eligibility"]["status"], 9),
+            -item["eligibility"]["score"],
+            item["scheme"]["name"],
+        ))
     if not applicable:
         message_key = "no_catalogue"
     elif not results:
@@ -106,8 +196,10 @@ async def match(payload: MatchRequest):
         message_key = "results_intro"
     return {
         "results": results,
+        "excluded_results": excluded_results,
         "message_key": message_key,
         "applicable_count": len(applicable),
+        "excluded_count": len(excluded_results),
         "filtered_out_count": len(list_schemes()) - len(applicable),
     }
 
@@ -125,17 +217,25 @@ async def application_readiness(payload: ReadinessRequest):
         raise HTTPException(status_code=404, detail="Scheme not found")
     profile = _profile_dict(payload.profile) if payload.profile else {}
     result = evaluate(profile, scheme) if profile else None
+    documents = scheme.get("documents", [])
+    steps = scheme.get("steps", [])
     return {
         "scheme_id": scheme["id"],
         "scheme_name": scheme["name"],
         "verification_status": scheme.get("verification_status"),
+        "last_verified": scheme.get("last_verified"),
+        "review_due": scheme.get("review_due", True),
         "readiness_status": result["status"] if result else "profile_not_supplied",
         "eligibility_checks": result["checks"] if result else [],
-        "documents": scheme.get("documents", []),
-        "steps": scheme.get("steps", []),
+        "eligibility_explanation": result.get("explanation", {}) if result else {},
+        "documents": documents,
+        "document_items": [{"id": f"{scheme['id']}:document:{index}", "label": item} for index, item in enumerate(documents)],
+        "steps": steps,
+        "step_items": [{"id": f"{scheme['id']}:step:{index}", "label": item} for index, item in enumerate(steps)],
         "application_url": scheme.get("application_url"),
         "sources": scheme.get("sources", []),
-        "notice": "This checklist is preparation guidance only. Confirm the latest official requirements before submitting an application.",
+        "translations": scheme.get("translations", {}),
+        "notice": "Preparation checklist only. Completing it does not submit an application or confirm eligibility. Confirm the latest official requirements before submitting.",
     }
 
 @app.post("/api/assistant")
@@ -150,6 +250,28 @@ async def admin_schemes(actor: str = Depends(require_admin)):
 @app.get("/api/admin/audit")
 async def admin_audit(actor: str = Depends(require_admin)):
     return {"events": list_audit(150)}
+
+@app.post("/api/admin/schemes")
+async def create_scheme_record(payload: dict[str, Any], actor: str = Depends(require_admin)):
+    try:
+        record = _validate_scheme_record(payload.get("scheme", payload))
+        if get_scheme(record["id"]):
+            raise ValueError("A scheme with this ID already exists")
+        saved = save_scheme_record(record, actor, str(payload.get("reviewer_note", "")))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return {"scheme": saved, "message": "Scheme record created in manual review. Verify its sources before publication."}
+
+@app.put("/api/admin/schemes/{scheme_id}")
+async def edit_scheme_record(scheme_id: str, payload: dict[str, Any], actor: str = Depends(require_admin)):
+    try:
+        record = _validate_scheme_record(payload.get("scheme", payload), expected_id=scheme_id)
+        if not get_scheme(scheme_id):
+            raise HTTPException(status_code=404, detail="Scheme not found")
+        saved = save_scheme_record(record, actor, str(payload.get("reviewer_note", "")))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return {"scheme": saved, "message": "Scheme record updated and returned to manual review."}
 
 @app.post("/api/admin/schemes/{scheme_id}/verification")
 async def update_verification(
