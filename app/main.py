@@ -31,13 +31,23 @@ from app.services.national_catalog import (
     initialize_national_catalog, list_regions, list_sources,
     national_catalog_coverage, search_national_catalog, get_national_record,
     validate_national_record, save_national_record, verify_national_record,
-    list_admin_national_records, list_national_audit,
+    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes,
+    bootstrap_curated_records, verified_national_records,
+)
+from app.services.national_ingestion import (
+    initialize_ingestion, parse_import_content, ingest_records,
+    sync_myscheme, list_import_runs,
 )
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
+with (ROOT / "data" / "national_services_seed.json").open(encoding="utf-8") as file:
+    SEED_NATIONAL_SERVICES = json.load(file)
 
 initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
+bootstrap_legacy_schemes(list_schemes())
+bootstrap_curated_records(SEED_NATIONAL_SERVICES)
+initialize_ingestion()
 SCHEMES = list_schemes()
 
 app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")
@@ -184,10 +194,24 @@ async def national_sources():
 async def national_coverage():
     return national_catalog_coverage()
 
+@app.get("/api/v3/districts")
+async def national_districts(region: str):
+    try:
+        records = verified_national_records(region_id=region, limit=10000)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    districts = {}
+    for record in records:
+        district_id = record.get("district_id")
+        if district_id and record.get("district_name"):
+            districts[district_id] = {"id": district_id, "name": record["district_name"]}
+    return {"districts": sorted(districts.values(), key=lambda item: item["name"].casefold())}
+
 @app.get("/api/v3/catalog")
 async def national_catalog(
     type: str | None = None,
     region: str | None = None,
+    district: str | None = None,
     category: str | None = None,
     q: str | None = None,
     limit: int = 30,
@@ -195,7 +219,7 @@ async def national_catalog(
 ):
     try:
         return search_national_catalog(
-            record_type=type, region_id=region, category=category,
+            record_type=type, region_id=region, district_id=district, category=category,
             query=q, limit=limit, offset=offset,
         )
     except ValueError as error:
@@ -226,6 +250,54 @@ async def admin_national_catalog_audit(
     actor: str = Depends(require_admin),
 ):
     return {"events": list_national_audit(limit)}
+
+
+@app.get("/api/admin/v3/ingest/runs")
+async def admin_national_ingestion_runs(
+    limit: int = 50,
+    actor: str = Depends(require_admin),
+):
+    return {"runs": list_import_runs(limit)}
+
+@app.post("/api/admin/v3/ingest")
+async def admin_import_national_catalog(
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    try:
+        import_format = str(payload.get("format", "json")).casefold()
+        raw_records = payload.get("records")
+        if raw_records is None:
+            raw_records = parse_import_content(str(payload.get("content", "")), import_format)
+        if not isinstance(raw_records, list) or any(not isinstance(item, dict) for item in raw_records):
+            raise ValueError("records must be an array of objects")
+        result = ingest_records(
+            raw_records=raw_records,
+            source=payload.get("source") or {},
+            mapping=payload.get("mapping") or {},
+            defaults=payload.get("defaults") or {},
+            source_id=str(payload.get("source_id") or "manual-import"),
+            import_format=import_format,
+            dry_run=payload.get("dry_run", True) is not False,
+            actor=actor,
+        )
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.post("/api/admin/v3/ingest/myscheme")
+async def admin_sync_myscheme(
+    payload: dict[str, Any] | None = None,
+    actor: str = Depends(require_admin),
+):
+    payload = payload or {}
+    try:
+        return sync_myscheme(
+            dry_run=payload.get("dry_run", True) is not False,
+            actor=actor,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 @app.post("/api/admin/v3/catalog")
 async def create_national_catalog_record(
@@ -369,6 +441,7 @@ async def national_assistant(payload: NationalAssistantRequest):
             query=payload.query,
             language=payload.language,
             region_id=payload.region_id,
+            district_id=payload.district_id,
         )
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
