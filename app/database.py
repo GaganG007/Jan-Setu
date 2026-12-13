@@ -2,7 +2,7 @@ import json
 import os
 import sqlite3
 from contextlib import contextmanager
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from pathlib import Path
 from urllib.parse import urlparse
 from typing import Any
@@ -117,15 +117,35 @@ def initialize_database(seed_schemes: list[dict[str, Any]]) -> None:
                 (SEED_VERSION,),
             )
 
+def _decorate_scheme(row: sqlite3.Row) -> dict[str, Any]:
+    scheme = json.loads(row["data_json"])
+    stored_status = row["verification_status"]
+    last_verified = row["last_verified"] or scheme.get("last_verified")
+    review_due = stored_status != "verified" or not last_verified
+    due_reason = "Not yet verified" if stored_status != "verified" else ""
+    if stored_status == "verified" and last_verified:
+        try:
+            age_days = (date.today() - date.fromisoformat(str(last_verified)[:10])).days
+            review_due = age_days > 90
+            if review_due:
+                due_reason = "Verification is more than 90 days old"
+        except ValueError:
+            review_due = True
+            due_reason = "Verification date could not be interpreted"
+    scheme["stored_verification_status"] = stored_status
+    scheme["verification_status"] = "manual_review" if review_due and stored_status == "verified" else stored_status
+    scheme["last_verified"] = last_verified
+    scheme["updated_at"] = row["updated_at"]
+    scheme["review_due"] = review_due
+    scheme["review_due_reason"] = due_reason
+    return scheme
+
 def list_schemes(include_archived: bool = False) -> list[dict[str, Any]]:
     with connect() as db:
         rows = db.execute("SELECT data_json, verification_status, last_verified, updated_at FROM schemes ORDER BY scheme_id").fetchall()
     result = []
     for row in rows:
-        scheme = json.loads(row["data_json"])
-        scheme["verification_status"] = row["verification_status"]
-        scheme["last_verified"] = row["last_verified"] or scheme.get("last_verified")
-        scheme["updated_at"] = row["updated_at"]
+        scheme = _decorate_scheme(row)
         if include_archived or scheme["verification_status"] != "archived":
             result.append(scheme)
     return result
@@ -136,13 +156,53 @@ def get_scheme(scheme_id: str) -> dict[str, Any] | None:
             "SELECT data_json, verification_status, last_verified, updated_at FROM schemes WHERE scheme_id=?",
             (scheme_id,),
         ).fetchone()
-    if not row:
-        return None
-    scheme = json.loads(row["data_json"])
-    scheme["verification_status"] = row["verification_status"]
-    scheme["last_verified"] = row["last_verified"] or scheme.get("last_verified")
-    scheme["updated_at"] = row["updated_at"]
-    return scheme
+    return _decorate_scheme(row) if row else None
+
+def save_scheme_record(scheme: dict[str, Any], actor: str, reviewer_note: str = "") -> dict[str, Any] | None:
+    """Create or replace a catalogue record; every content edit forces fresh human verification."""
+    scheme_id = scheme["id"]
+    now = utc_now()
+    record = dict(scheme)
+    record["verification_status"] = "manual_review"
+    record["last_verified"] = None
+    record.pop("verification_evidence_url", None)
+    record["verification_note"] = reviewer_note.strip() or "Record changed; a fresh source review is required."
+
+    with connect() as db:
+        row = db.execute(
+            "SELECT data_json, verification_status, last_verified FROM schemes WHERE scheme_id=?",
+            (scheme_id,),
+        ).fetchone()
+        if row:
+            previous = json.loads(row["data_json"])
+            changed_fields = sorted(
+                key for key in set(previous) | set(record)
+                if previous.get(key) != record.get(key)
+            )
+            old_summary = {
+                "name": previous.get("name"),
+                "status": row["verification_status"],
+                "last_verified": row["last_verified"],
+            }
+            db.execute(
+                """UPDATE schemes SET data_json=?, verification_status='manual_review',
+                   last_verified=NULL, updated_at=? WHERE scheme_id=?""",
+                (json.dumps(record, ensure_ascii=False), now, scheme_id),
+            )
+            new_summary = {"name": record.get("name"), "status": "manual_review", "changed_fields": changed_fields}
+            action = "scheme_record_updated_reverification_required"
+        else:
+            db.execute(
+                """INSERT INTO schemes
+                   (scheme_id, data_json, verification_status, last_verified, updated_at)
+                   VALUES (?, ?, 'manual_review', NULL, ?)""",
+                (scheme_id, json.dumps(record, ensure_ascii=False), now),
+            )
+            old_summary = None
+            new_summary = {"name": record.get("name"), "status": "manual_review", "created": True}
+            action = "scheme_record_created"
+        log_audit(db, scheme_id, actor, action, old_summary, new_summary)
+    return get_scheme(scheme_id)
 
 def log_audit(
     db: sqlite3.Connection,
