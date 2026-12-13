@@ -21,21 +21,25 @@ LANGUAGE_NAMES = {"en": "English", "kn": "Kannada", "hi": "Hindi"}
 
 def _tokens(value: str) -> set[str]:
     return {
-        token for token in re.findall(r"[a-z0-9]+", value.casefold())
-        if len(token) > 2 and token not in STOP_WORDS
+        token for token in re.findall(r"[^\\W_]+", value.casefold(), flags=re.UNICODE)
+        if len(token) > 1 and token not in STOP_WORDS
     }
 
 
 def _record_text(record: dict[str, Any]) -> str:
     values: list[str] = []
-    for key in ("title", "summary", "department", "category", "benefits", "tags", "eligibility", "documents", "steps"):
-        value = record.get(key, "")
-        if isinstance(value, list):
-            values.extend(str(item) for item in value)
-        elif isinstance(value, dict):
-            values.extend(str(item) for item in value.values())
-        else:
+    def flatten(value: Any) -> None:
+        if isinstance(value, dict):
+            for nested in value.values():
+                flatten(nested)
+        elif isinstance(value, list):
+            for nested in value:
+                flatten(nested)
+        elif value is not None:
             values.append(str(value))
+    for key in ("title", "summary", "department", "category", "benefits", "tags",
+                "eligibility", "documents", "steps", "translations", "aliases"):
+        flatten(record.get(key, ""))
     region = REGION_BY_ID.get(record.get("region_id"), {})
     values.append(region.get("name", ""))
     return " ".join(values).casefold()
@@ -56,21 +60,32 @@ def _format_items(items: list[Any]) -> str:
 
 
 def _fallback_answer(record: dict[str, Any], language: str) -> str:
-    title = record.get("title", "Government record")
+    translations = record.get("translations", {}).get(language, {}) if isinstance(record.get("translations"), dict) else {}
+    labels = {
+        "en": {"coverage":"Coverage","about":"About","eligibility":"Eligibility","documents":"Documents","steps":"Application steps","benefits":"Benefits","fees":"Fees","time":"Processing time","unknown":"Not specified in the verified record."},
+        "kn": {"coverage":"ವ್ಯಾಪ್ತಿ","about":"ವಿವರಣೆ","eligibility":"ಅರ್ಹತೆ","documents":"ಅಗತ್ಯ ದಾಖಲೆಗಳು","steps":"ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಹಂತಗಳು","benefits":"ಪ್ರಯೋಜನಗಳು","fees":"ಶುಲ್ಕ","time":"ಪ್ರಕ್ರಿಯೆ ಸಮಯ","unknown":"ಪರಿಶೀಲಿತ ದಾಖಲೆಯಲ್ಲಿ ಈ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ."},
+        "hi": {"coverage":"क्षेत्र","about":"विवरण","eligibility":"पात्रता","documents":"आवश्यक दस्तावेज़","steps":"आवेदन के चरण","benefits":"लाभ","fees":"शुल्क","time":"प्रसंस्करण समय","unknown":"सत्यापित रिकॉर्ड में यह जानकारी उपलब्ध नहीं है।"},
+    }[language]
+    title = translations.get("name") or translations.get("title") or record.get("title", "Government record")
+    summary = translations.get("description") or translations.get("summary") or record.get("summary")
+    eligibility = translations.get("eligibility") or record.get("eligibility", [])
+    documents = translations.get("documents") or record.get("documents", [])
+    steps = translations.get("steps") or record.get("steps", [])
+    benefits = translations.get("benefits") or record.get("benefits")
     region = REGION_BY_ID.get(record.get("region_id"), {}).get("name", "All India")
     lines = [
         f"{title}",
-        f"Coverage: {region} ({record.get('scope', 'not specified')})",
-        f"About: {record.get('summary') or 'Not specified in the verified record.'}",
-        "Eligibility:",
-        _format_items(record.get("eligibility", [])),
-        "Documents:",
-        _format_items(record.get("documents", [])),
-        "Application steps:",
-        _format_items(record.get("steps", [])),
-        f"Benefits: {record.get('benefits') or 'Not specified in the verified record.'}",
-        f"Fees: {record.get('fees') or 'Not specified in the verified record.'}",
-        f"Processing time: {record.get('processing_time') or 'Not specified in the verified record.'}",
+        f"{labels['coverage']}: {region} ({record.get('scope', 'not specified')})",
+        f"{labels['about']}: {summary or labels['unknown']}",
+        f"{labels['eligibility']}:",
+        _format_items(eligibility),
+        f"{labels['documents']}:",
+        _format_items(documents),
+        f"{labels['steps']}:",
+        _format_items(steps),
+        f"{labels['benefits']}: {benefits or labels['unknown']}",
+        f"{labels['fees']}: {record.get('fees') or labels['unknown']}",
+        f"{labels['time']}: {record.get('processing_time') or labels['unknown']}",
     ]
     if record.get("application_url"):
         lines.append(f"Apply / official portal: {record['application_url']}")
@@ -78,7 +93,14 @@ def _fallback_answer(record: dict[str, Any], language: str) -> str:
         lines.append(f"Official information: {record['official_url']}")
     lines.append("This is guidance from a verified source record, not an official approval or eligibility decision.")
     if language != "en":
-        lines.append("Note: This record currently has no reviewed translation for the selected language; the source wording is shown.")
+        missing_fields = [field for field in ("summary", "eligibility", "documents", "steps")
+                          if not (translations.get({"summary":"description"}.get(field, field)) or translations.get(field))]
+        if missing_fields:
+            notes = {
+                "kn": "ಸೂಚನೆ: ಕೆಲವು ಮಾಹಿತಿ ಅಧಿಕೃತ ಮೂಲದ ಭಾಷೆಯಲ್ಲೇ ತೋರಿಸಲಾಗಿದೆ; ಅರ್ಥದ ವ್ಯತ್ಯಾಸ ಕಂಡುಬಂದರೆ ಅಧಿಕೃತ ಮೂಲವೇ ಅಂತಿಮ.",
+                "hi": "नोट: कुछ जानकारी आधिकारिक स्रोत की भाषा में दिखाई गई है; किसी अंतर की स्थिति में आधिकारिक स्रोत को प्राथमिकता दें।",
+            }
+            lines.append(notes[language])
     return "\n\n".join(lines)
 
 
