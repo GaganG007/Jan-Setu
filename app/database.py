@@ -1,0 +1,182 @@
+import json
+import os
+import sqlite3
+from contextlib import contextmanager
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+APP_ROOT = Path(__file__).resolve().parent
+DEFAULT_DB = APP_ROOT / "data" / "jansethu.sqlite3"
+DB_PATH = Path(os.getenv("JANSETHU_DB_PATH", str(DEFAULT_DB)))
+SEED_VERSION = "2"
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+@contextmanager
+def connect():
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(DB_PATH, timeout=15)
+    connection.row_factory = sqlite3.Row
+    try:
+        yield connection
+        connection.commit()
+    except Exception:
+        connection.rollback()
+        raise
+    finally:
+        connection.close()
+
+def initialize_database(seed_schemes: list[dict[str, Any]]) -> None:
+    with connect() as db:
+        db.executescript("""
+        CREATE TABLE IF NOT EXISTS app_meta (
+            key TEXT PRIMARY KEY,
+            value TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS schemes (
+            scheme_id TEXT PRIMARY KEY,
+            data_json TEXT NOT NULL,
+            verification_status TEXT NOT NULL,
+            last_verified TEXT,
+            updated_at TEXT NOT NULL
+        );
+        CREATE TABLE IF NOT EXISTS audit_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            scheme_id TEXT NOT NULL,
+            actor TEXT NOT NULL,
+            action TEXT NOT NULL,
+            old_value_json TEXT,
+            new_value_json TEXT,
+            created_at TEXT NOT NULL
+        );
+        CREATE INDEX IF NOT EXISTS idx_schemes_status ON schemes(verification_status);
+        CREATE INDEX IF NOT EXISTS idx_audit_scheme ON audit_log(scheme_id, created_at);
+        """)
+        row = db.execute("SELECT value FROM app_meta WHERE key='seed_version'").fetchone()
+        current_version = row["value"] if row else None
+        if current_version != SEED_VERSION:
+            db.execute("DELETE FROM schemes")
+            now = utc_now()
+            for scheme in seed_schemes:
+                db.execute(
+                    """INSERT INTO schemes
+                       (scheme_id, data_json, verification_status, last_verified, updated_at)
+                       VALUES (?, ?, ?, ?, ?)""",
+                    (
+                        scheme["id"],
+                        json.dumps(scheme, ensure_ascii=False),
+                        scheme.get("verification_status", "manual_review"),
+                        scheme.get("last_verified"),
+                        now,
+                    ),
+                )
+            db.execute(
+                "INSERT INTO app_meta(key,value) VALUES('seed_version',?) "
+                "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                (SEED_VERSION,),
+            )
+
+def list_schemes(include_archived: bool = False) -> list[dict[str, Any]]:
+    with connect() as db:
+        rows = db.execute("SELECT data_json, verification_status, last_verified, updated_at FROM schemes ORDER BY scheme_id").fetchall()
+    result = []
+    for row in rows:
+        scheme = json.loads(row["data_json"])
+        scheme["verification_status"] = row["verification_status"]
+        scheme["last_verified"] = row["last_verified"] or scheme.get("last_verified")
+        scheme["updated_at"] = row["updated_at"]
+        if include_archived or scheme["verification_status"] != "archived":
+            result.append(scheme)
+    return result
+
+def get_scheme(scheme_id: str) -> dict[str, Any] | None:
+    with connect() as db:
+        row = db.execute(
+            "SELECT data_json, verification_status, last_verified, updated_at FROM schemes WHERE scheme_id=?",
+            (scheme_id,),
+        ).fetchone()
+    if not row:
+        return None
+    scheme = json.loads(row["data_json"])
+    scheme["verification_status"] = row["verification_status"]
+    scheme["last_verified"] = row["last_verified"] or scheme.get("last_verified")
+    scheme["updated_at"] = row["updated_at"]
+    return scheme
+
+def log_audit(
+    db: sqlite3.Connection,
+    scheme_id: str,
+    actor: str,
+    action: str,
+    old_value: Any,
+    new_value: Any,
+) -> None:
+    db.execute(
+        """INSERT INTO audit_log
+           (scheme_id, actor, action, old_value_json, new_value_json, created_at)
+           VALUES (?, ?, ?, ?, ?, ?)""",
+        (
+            scheme_id, actor, action,
+            json.dumps(old_value, ensure_ascii=False) if old_value is not None else None,
+            json.dumps(new_value, ensure_ascii=False) if new_value is not None else None,
+            utc_now(),
+        ),
+    )
+
+def set_verification_status(
+    scheme_id: str,
+    status: str,
+    actor: str,
+    reviewer_note: str,
+    evidence_url: str | None = None,
+) -> dict[str, Any] | None:
+    allowed = {"draft", "pending_verification", "verified", "outdated", "archived", "manual_review"}
+    if status not in allowed:
+        raise ValueError("Unsupported verification status")
+    with connect() as db:
+        row = db.execute("SELECT data_json, verification_status, last_verified FROM schemes WHERE scheme_id=?", (scheme_id,)).fetchone()
+        if not row:
+            return None
+        scheme = json.loads(row["data_json"])
+        old = {"status": row["verification_status"], "last_verified": row["last_verified"]}
+        if status == "verified":
+            if not scheme.get("sources") or not scheme.get("criteria"):
+                raise ValueError("A scheme must have official sources and documented criteria before it can be verified")
+            if not evidence_url or not evidence_url.startswith("https://"):
+                raise ValueError("Provide an HTTPS official evidence URL before marking a scheme verified")
+            if len(reviewer_note.strip()) < 20:
+                raise ValueError("Add a review note of at least 20 characters before verification")
+            scheme["verification_evidence_url"] = evidence_url
+            scheme["verification_note"] = reviewer_note.strip()
+        elif reviewer_note.strip():
+            scheme["verification_note"] = reviewer_note.strip()
+        now = utc_now()
+        last_verified = now[:10] if status == "verified" else row["last_verified"]
+        db.execute(
+            """UPDATE schemes SET data_json=?, verification_status=?, last_verified=?, updated_at=?
+               WHERE scheme_id=?""",
+            (json.dumps(scheme, ensure_ascii=False), status, last_verified, now, scheme_id),
+        )
+        new = {"status": status, "last_verified": last_verified, "reviewer_note": reviewer_note.strip()}
+        log_audit(db, scheme_id, actor, "verification_status_changed", old, new)
+    return get_scheme(scheme_id)
+
+def list_audit(limit: int = 100) -> list[dict[str, Any]]:
+    with connect() as db:
+        rows = db.execute(
+            """SELECT id, scheme_id, actor, action, old_value_json, new_value_json, created_at
+               FROM audit_log ORDER BY id DESC LIMIT ?""",
+            (max(1, min(limit, 250)),),
+        ).fetchall()
+    return [
+        {
+            "id": row["id"], "scheme_id": row["scheme_id"], "actor": row["actor"],
+            "action": row["action"],
+            "old_value": json.loads(row["old_value_json"]) if row["old_value_json"] else None,
+            "new_value": json.loads(row["new_value_json"]) if row["new_value_json"] else None,
+            "created_at": row["created_at"],
+        }
+        for row in rows
+    ]
