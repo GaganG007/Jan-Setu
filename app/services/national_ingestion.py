@@ -290,8 +290,35 @@ def _extract_api_records(payload: Any, response_path: str = "") -> list[dict[str
         raise ValueError("Configured myScheme endpoint did not return a JSON array. Set MYSCHEME_RESPONSE_PATH to the documented list field.")
     return payload
 
+def _configured_api_request(endpoint: str, headers: dict[str, str], timeout: int = 20) -> bytes:
+    """Fetch JSON over HTTPS; reject redirects to another host or non-HTTPS target."""
+    origin = urllib.parse.urlparse(endpoint)
+
+    class SameHostHTTPSRedirectHandler(urllib.request.HTTPRedirectHandler):
+        def redirect_request(self, req, fp, code, msg, response_headers, newurl):
+            target = urllib.parse.urlparse(newurl)
+            if target.scheme != "https" or target.hostname != origin.hostname:
+                raise urllib.error.HTTPError(
+                    newurl, code, "Refusing cross-host or non-HTTPS API redirect", response_headers, fp
+                )
+            return super().redirect_request(req, fp, code, msg, response_headers, newurl)
+
+    request = urllib.request.Request(endpoint, headers=headers, method="GET")
+    opener = urllib.request.build_opener(SameHostHTTPSRedirectHandler())
+    with opener.open(request, timeout=timeout) as response:
+        return response.read(MAX_IMPORT_BYTES + 1)
+
+
+def _with_query_parameter(endpoint: str, key: str, value: str) -> str:
+    parsed = urllib.parse.urlparse(endpoint)
+    query = urllib.parse.parse_qsl(parsed.query, keep_blank_values=True)
+    query = [(name, current) for name, current in query if name != key]
+    query.append((key, value))
+    return urllib.parse.urlunparse(parsed._replace(query=urllib.parse.urlencode(query)))
+
+
 def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
-    """Fetch from a pre-authorised, operator-configured API endpoint only."""
+    """Fetch from a publisher-authorised, operator-configured API endpoint only."""
     endpoint = os.getenv("MYSCHEME_API_URL", "").strip()
     token = os.getenv("MYSCHEME_API_TOKEN", "").strip()
     if not endpoint or not token:
@@ -305,24 +332,80 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
         ).strip()
     }
     headers["Accept"] = "application/json"
-    timeout = 20
-    request = urllib.request.Request(endpoint, headers=headers, method="GET")
+
+    response_path = os.getenv("MYSCHEME_RESPONSE_PATH", "").strip()
+    page_param = os.getenv("MYSCHEME_PAGE_PARAM", "").strip()
+    page_size_param = os.getenv("MYSCHEME_PAGE_SIZE_PARAM", "").strip()
+    has_more_path = os.getenv("MYSCHEME_HAS_MORE_PATH", "").strip()
+    next_page_path = os.getenv("MYSCHEME_NEXT_PAGE_PATH", "").strip()
     try:
-        with urllib.request.urlopen(request, timeout=timeout) as response:
-            body = response.read(MAX_IMPORT_BYTES + 1)
-    except urllib.error.HTTPError as error:
-        raise RuntimeError(f"myScheme endpoint returned HTTP {error.code}. Check API subscription, credentials and publisher approval.") from error
-    except urllib.error.URLError as error:
-        raise RuntimeError("Could not reach configured myScheme API endpoint. Check the URL and network.") from error
-    if len(body) > MAX_IMPORT_BYTES:
-        raise ValueError("API response exceeded the 10 MB safety limit")
-    try:
-        payload = json.loads(body.decode("utf-8"))
-    except (UnicodeDecodeError, json.JSONDecodeError) as error:
-        raise ValueError("myScheme API response was not valid UTF-8 JSON") from error
-    records = _extract_api_records(payload, os.getenv("MYSCHEME_RESPONSE_PATH", "").strip())
+        page = int(os.getenv("MYSCHEME_PAGE_START", "1"))
+        page_size = int(os.getenv("MYSCHEME_PAGE_SIZE", "100"))
+        max_pages = int(os.getenv("MYSCHEME_MAX_PAGES", "50"))
+    except ValueError as error:
+        raise ValueError("myScheme pagination settings must be integers") from error
+    if page < 0 or not 1 <= page_size <= MAX_IMPORT_RECORDS or not 1 <= max_pages <= 100:
+        raise ValueError("myScheme pagination settings are outside supported limits")
+
+    all_records: list[dict[str, Any]] = []
+    total_bytes = 0
+    pages_read = 0
+    for page_index in range(max_pages if page_param else 1):
+        page_url = endpoint
+        if page_param:
+            page_url = _with_query_parameter(page_url, page_param, str(page))
+        if page_size_param:
+            page_url = _with_query_parameter(page_url, page_size_param, str(page_size))
+        try:
+            body = _configured_api_request(page_url, headers)
+        except urllib.error.HTTPError as error:
+            raise RuntimeError(
+                f"myScheme endpoint returned HTTP {error.code}. Check API subscription, credentials and publisher approval."
+            ) from error
+        except urllib.error.URLError as error:
+            raise RuntimeError("Could not reach configured myScheme API endpoint. Check the URL and network.") from error
+        total_bytes += len(body)
+        if len(body) > MAX_IMPORT_BYTES or total_bytes > MAX_IMPORT_BYTES:
+            raise ValueError("myScheme API import exceeded the 10 MB cumulative response limit")
+        try:
+            payload = json.loads(body.decode("utf-8"))
+        except (UnicodeDecodeError, json.JSONDecodeError) as error:
+            raise ValueError("myScheme API response was not valid UTF-8 JSON") from error
+
+        records = _extract_api_records(payload, response_path)
+        pages_read += 1
+        if not records:
+            break
+        if len(all_records) + len(records) > MAX_IMPORT_RECORDS:
+            raise ValueError(f"myScheme API import exceeds the {MAX_IMPORT_RECORDS} record limit")
+        all_records.extend(records)
+
+        if not page_param:
+            break
+        if has_more_path:
+            has_more = bool(_get_path(payload, has_more_path))
+            if not has_more:
+                break
+        if next_page_path:
+            next_value = _get_path(payload, next_page_path)
+            if next_value in (None, "", False):
+                break
+            try:
+                page = int(next_value)
+            except (TypeError, ValueError) as error:
+                raise ValueError("MYSCHEME_NEXT_PAGE_PATH must point to a numeric next-page value") from error
+            continue
+        if len(records) < page_size:
+            break
+        page += 1
+
+    if not all_records:
+        raise ValueError("The configured myScheme API returned no scheme records")
     mapping = _read_dotenv_json("MYSCHEME_FIELD_MAP")
-    return ingest_records(
-        records, source_id="myscheme-api", actor=actor, dry_run=dry_run,
+    result = ingest_records(
+        all_records, source_id="myscheme-api", actor=actor, dry_run=dry_run,
         mapping=mapping or None, default_type="scheme",
     )
+    result["source_pages_read"] = pages_read
+    result["source_bytes_read"] = total_bytes
+    return result
