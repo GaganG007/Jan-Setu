@@ -201,11 +201,20 @@ def normalize_import_record(
     else:
         external_id = _get_path(raw, mapping.get("external_id") or mapping.get("id"))
         title = _get_path(raw, mapping.get("title"))
+        region_id = _normalise_region(
+            _get_path(raw, mapping.get("region_id")) or defaults.get("region_id", "india")
+        )
+        record_type_raw = str(
+            _get_path(raw, mapping.get("record_type")) or defaults.get("record_type", "scheme")
+        ).strip().casefold().replace(" ", "_")
+        record_type = {"government_scheme": "scheme", "government_service": "service", "citizen_service": "service"}.get(record_type_raw, record_type_raw)
         record = {
             "id": _slug(f"{source_id}-{external_id or title}"),
-            "record_type": _get_path(raw, mapping.get("record_type")) or defaults.get("record_type", "scheme"),
-            "scope": _get_path(raw, mapping.get("scope")) or defaults.get("scope", "central"),
-            "region_id": _get_path(raw, mapping.get("region_id")) or defaults.get("region_id", "india"),
+            "record_type": record_type,
+            "scope": _normalise_scope(
+                _get_path(raw, mapping.get("scope")) or defaults.get("scope"), region_id
+            ),
+            "region_id": region_id,
             "district_id": _get_path(raw, mapping.get("district_id")) or defaults.get("district_id"),
             "district_name": _get_path(raw, mapping.get("district_name")) or defaults.get("district_name"),
             "title": title,
@@ -225,13 +234,21 @@ def normalize_import_record(
             "source_record_id": str(external_id) if external_id is not None else None,
         }
     record.setdefault("id", _slug(f"{source_id}-{record.get('title')}"))
-    record["sources"] = [{
+    import_source = {
         "title": source.get("title") or source.get("name") or source_id,
         "publisher": source.get("publisher") or "Government source",
         "url": source.get("url") or "",
         "checked_on": source.get("checked_on") or datetime.now(timezone.utc).date().isoformat(),
         "source_date": source.get("source_date", ""),
-    }]
+    }
+    existing_sources = record.get("sources", []) if isinstance(record.get("sources"), list) else []
+    merged_sources = list(existing_sources)
+    if not any(
+        isinstance(item, dict) and item.get("url") == import_source["url"]
+        for item in merged_sources
+    ):
+        merged_sources.append(import_source)
+    record["sources"] = merged_sources
     if record.get("scope") in {"district", "local_body"}:
         if not record.get("district_id") and record.get("scope") == "district":
             record["district_id"] = defaults.get("district_id")
@@ -241,16 +258,61 @@ def normalize_import_record(
     return validate_national_record(record)
 
 
-def _existing_keys() -> set[tuple[str, str, str]]:
-    records = list_admin_national_records(limit=500)
-    return {
-        (
-            record.get("record_type", ""),
+def _existing_snapshot() -> tuple[set[str], set[tuple[str, str, str]]]:
+    """Read all catalogue IDs and dedupe keys; do not silently stop at a page limit."""
+    with connect() as db:
+        rows = db.execute(
+            "SELECT record_id, data_json FROM national_catalog_records"
+        ).fetchall()
+    ids: set[str] = set()
+    keys: set[tuple[str, str, str]] = set()
+    for row in rows:
+        record = json.loads(row["data_json"])
+        ids.add(str(row["record_id"]))
+        keys.add((
+            str(record.get("record_type", "")),
             str(record.get("region_id", "")),
             _slug(record.get("title", "")),
-        )
-        for record in records
+        ))
+    return ids, keys
+
+
+def _normalise_region(value: Any) -> str:
+    raw = str(value or "").strip()
+    if not raw:
+        return "india"
+    folded = raw.casefold().replace("_", " ").replace("-", " ")
+    if folded in {"india", "all india", "central", "central government", "national"}:
+        return "india"
+    direct = raw.casefold().replace("_", "-").replace(" ", "-")
+    if direct in REGION_BY_ID:
+        return direct
+    for identifier, region in REGION_BY_ID.items():
+        if region["name"].casefold() == raw.casefold():
+            return identifier
+    raise ValueError(f"Unrecognised State/UT region '{raw}'. Use the official name or region_id slug.")
+
+
+def _normalise_scope(value: Any, region_id: str) -> str:
+    raw = str(value or "").strip().casefold().replace("-", "_").replace(" ", "_")
+    aliases = {
+        "central_government": "central",
+        "government_of_india": "central",
+        "state_government": "state",
+        "ut": "union_territory",
+        "union_territory_government": "union_territory",
+        "district_level": "district",
+        "local": "local_body",
+        "local_government": "local_body",
+        "municipal": "local_body",
+        "panchayat": "local_body",
     }
+    raw = aliases.get(raw, raw)
+    if raw:
+        return raw
+    if region_id == "india":
+        return "central"
+    return "state" if REGION_BY_ID[region_id]["kind"] == "state" else "union_territory"
 
 
 def ingest_records(
@@ -272,8 +334,7 @@ def ingest_records(
         raise ValueError(f"Import contains more than {MAX_IMPORT_RECORDS} records")
     mapping = mapping or {}
     defaults = defaults or {}
-    existing_ids = {record["id"] for record in list_admin_national_records(limit=500)}
-    existing_keys = _existing_keys()
+    existing_ids, existing_keys = _existing_snapshot()
     preview: list[dict[str, Any]] = []
     errors: list[dict[str, Any]] = []
     duplicates: list[dict[str, Any]] = []
