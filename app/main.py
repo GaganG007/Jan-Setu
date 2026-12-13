@@ -31,10 +31,14 @@ from app.services.national_catalog import (
     initialize_national_catalog, list_regions, list_sources,
     national_catalog_coverage, search_national_catalog, get_national_record,
     validate_national_record, save_national_record, verify_national_record,
-    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes, list_verified_districts, bootstrap_curated_national_records,
+    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes, list_verified_districts,
+    bootstrap_curated_national_records, validate_location_unit, save_location_unit,
+    verify_location_unit, list_admin_location_units, list_verified_location_units,
+    list_national_location_audit,
 )
 from app.services.national_ingestion import (
     parse_import_content, extract_records, ingest_records, sync_myscheme, list_import_runs,
+    parse_lgd_import_content, ingest_lgd_units,
 )
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
@@ -203,6 +207,25 @@ async def national_districts(region: str | None = None):
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
+
+
+@app.get("/api/v3/locations")
+async def national_locations(
+    region: str | None = None,
+    type: str | None = None,
+    district: str | None = None,
+    q: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+):
+    try:
+        return list_verified_location_units(
+            region_id=region, unit_type=type, district_id=district,
+            query=q, limit=limit, offset=offset,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
 @app.get("/api/v3/coverage")
 async def national_coverage():
     return national_catalog_coverage()
@@ -231,6 +254,85 @@ async def national_catalog_record(record_id: str):
     if not record:
         raise HTTPException(status_code=404, detail="Verified catalogue record not found")
     return record
+
+@app.get("/api/admin/v3/locations")
+async def admin_national_locations(
+    status: str | None = "needs_review",
+    region: str | None = None,
+    type: str | None = None,
+    limit: int = 200,
+    actor: str = Depends(require_admin),
+):
+    try:
+        return {"locations": list_admin_location_units(status, region, type, limit)}
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/admin/v3/locations/ingest")
+async def admin_ingest_lgd_locations(
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    source_id = str(payload.get("source_id") or "lgd-ogd-import").strip()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", source_id):
+        raise HTTPException(status_code=422, detail="source_id must be a lowercase slug")
+    mapping = payload.get("mapping")
+    if mapping is not None and (
+        not isinstance(mapping, dict)
+        or any(not isinstance(key, str) or not key.strip() or not isinstance(value, str) or not value.strip()
+               for key, value in mapping.items())
+    ):
+        raise HTTPException(status_code=422, detail="mapping must be an object of non-empty LGD field names to source field paths")
+    try:
+        file_name = str(payload.get("file_name") or "lgd-import.json")
+        if "content" in payload:
+            records = parse_lgd_import_content(str(payload.get("content", "")), file_name)
+        else:
+            records = extract_records(payload)
+        return ingest_lgd_units(
+            raw_units=records,
+            source_id=source_id,
+            source_dataset_title=str(payload.get("source_dataset_title") or ""),
+            source_url=str(payload.get("source_url") or ""),
+            source_updated_on=payload.get("source_updated_on"),
+            actor=actor,
+            dry_run=bool(payload.get("dry_run", True)),
+            mapping=mapping,
+            default_unit_type=str(payload.get("default_unit_type") or "district"),
+        )
+    except (ValueError, TypeError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+
+@app.post("/api/admin/v3/locations/{lgd_code}/verification")
+async def admin_verify_lgd_location(
+    lgd_code: str,
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    try:
+        updated = verify_location_unit(
+            lgd_code=lgd_code,
+            status=str(payload.get("status") or ""),
+            actor=actor,
+            reviewer_note=str(payload.get("reviewer_note") or ""),
+            evidence_url=payload.get("evidence_url"),
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    if updated is None:
+        raise HTTPException(status_code=404, detail="LGD location code not found")
+    return {"location": updated, "message": "LGD location review status updated."}
+
+
+@app.get("/api/admin/v3/locations/audit")
+async def admin_lgd_location_audit(
+    limit: int = 100,
+    actor: str = Depends(require_admin),
+):
+    return {"events": list_national_location_audit(limit)}
+
 
 @app.get("/api/admin/v3/catalog")
 async def admin_national_catalog(
