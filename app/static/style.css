@@ -292,3 +292,37 @@ body.dark .scheme-json-editor summary{color:#aabaff}
 .assistant-suggestions button:hover,.assistant-suggestions button:focus-visible{border-color:var(--teal);color:var(--teal)}
 @media(max-width:1050px){.national-catalog-form{grid-template-columns:1fr 1fr}.national-catalog-form button{grid-column:1/-1}.source-directory-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:700px){.national-directory{padding:16px}.national-coverage{grid-template-columns:repeat(2,minmax(0,1fr))}.national-catalog-form,.national-records,.source-directory-grid{grid-template-columns:1fr}.national-catalog-form button{grid-column:auto}.national-pagination{align-items:flex-start;flex-direction:column}}
+
+
+/* JanSethu 3.0 administration: import, audit and review */
+.national-admin-editor{margin-top:28px}
+.national-import-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin:14px 0}
+.national-import-grid label,.national-admin-editor>label,.national-review-card label{display:block;font-size:10px;font-weight:700;color:var(--muted);margin:9px 0}
+.national-import-grid input,.national-admin-editor input,.national-admin-editor select,.national-admin-editor textarea,.national-review-card input,.national-review-card select,.national-review-card textarea{display:block;width:100%;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:11px 'DM Sans';min-width:0}
+.national-admin-editor textarea,.national-review-card textarea{font-family:ui-monospace,Consolas,monospace;line-height:1.55;resize:vertical}
+.national-import-grid label:nth-child(4){grid-column:1/-1}
+.admin-actions{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
+.admin-actions button{min-height:40px}
+.national-import-result{margin-top:14px;padding:14px;border:1px solid var(--line);border-radius:9px;background:var(--bg);font-size:11px;line-height:1.6;overflow-wrap:anywhere}
+.national-import-result h4{margin:15px 0 6px;font:700 12px Manrope}
+.national-import-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.national-import-stats span{padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);font-size:9px;color:var(--muted)}
+.national-import-stats b{display:block;font:700 19px Manrope;color:var(--teal)}
+.import-preview-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+.import-preview-list article{padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--paper)}
+.import-preview-list b,.import-preview-list small{display:block;overflow-wrap:anywhere}
+.import-preview-list small{font-size:9px;color:var(--muted);margin-top:4px}
+.national-review-filters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:600px;margin:14px 0}
+.national-review-filters label{font-size:10px;font-weight:700;color:var(--muted)}
+.national-review-filters select{display:block;width:100%;padding:10px;margin-top:6px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.national-review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.national-review-card{min-width:0;padding:15px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.national-review-card h3{font:700 14px Manrope;margin:10px 0}
+.national-review-card p{font-size:10px;color:var(--muted);line-height:1.55;overflow-wrap:anywhere}
+.national-review-card .national-record-meta{display:flex;gap:6px;flex-wrap:wrap}
+.national-review-card .button{margin-top:8px}
+.national-review-card .scheme-json-editor{margin:12px 0;border-top:1px solid var(--line);padding-top:10px}
+.national-review-card .scheme-json-editor summary{cursor:pointer;font-size:10px;font-weight:700;color:var(--teal)}
+.national-review-editor h3{font:700 13px Manrope;margin:20px 0 8px}
+@media(max-width:800px){.national-import-grid,.national-review-list,.import-preview-list{grid-template-columns:1fr}.national-import-grid label:nth-child(4){grid-column:auto}}
+@media(max-width:520px){.national-import-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.national-review-filters{grid-template-columns:1fr}}
