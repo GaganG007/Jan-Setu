@@ -20,9 +20,10 @@ from app.database import (
     initialize_database, list_schemes, get_scheme,
     list_audit, save_scheme_record,
 )
-from app.schemas import MatchRequest, ReadinessRequest, AssistantRequest, VerificationUpdate
+from app.schemas import MatchRequest, ReadinessRequest, AssistantRequest, NationalAssistantRequest, VerificationUpdate
 from app.services.eligibility import evaluate
 from app.services.assistant import answer_question
+from app.services.national_assistant import answer_national_question
 from app.services.scheme_catalog import applicable_to_profile
 from app.services.application_readiness import build_readiness
 from app.services.scheme_verification import update_scheme_verification
@@ -359,6 +360,18 @@ async def application_readiness(payload: ReadinessRequest):
 async def assistant(payload: AssistantRequest):
     result = answer_question(payload.query, payload.language, list_schemes())
     return result
+
+
+@app.post("/api/v3/assistant")
+async def national_assistant(payload: NationalAssistantRequest):
+    try:
+        return answer_national_question(
+            query=payload.query,
+            language=payload.language,
+            region_id=payload.region_id,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 @app.get("/api/admin/schemes")
 async def admin_schemes(actor: str = Depends(require_admin)):
