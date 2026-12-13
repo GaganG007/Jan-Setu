@@ -240,3 +240,55 @@ body.dark .scheme-json-editor summary{color:#aabaff}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* JanSethu 3.0 national discovery */
+.national-directory{margin:34px 0;padding:26px;background:var(--paper);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow)}
+.national-directory-head{display:flex;align-items:flex-start;justify-content:space-between;gap:26px;margin-bottom:22px}
+.national-directory-head h3{font:800 clamp(22px,3vw,30px)/1.2 Manrope;letter-spacing:-.8px;margin:12px 0;max-width:680px}
+.national-directory-head h3 em{font-style:normal;color:var(--teal)}
+.national-directory-head p{color:var(--muted);font-size:12px;line-height:1.7;max-width:610px;margin:0}
+.national-coverage{min-width:175px;padding:13px 15px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.national-coverage b,.national-coverage span{display:block}
+.national-coverage b{font:700 13px Manrope;color:var(--teal)}
+.national-coverage span{font-size:10px;line-height:1.5;color:var(--muted);margin-top:5px}
+.national-catalog-form{display:grid;grid-template-columns:1fr 1.25fr 1.7fr auto;gap:11px;align-items:end;margin:20px 0}
+.national-catalog-form label,.assistant-region-label{font-size:10px;font-weight:700;color:var(--muted)}
+.national-catalog-form input,.national-catalog-form select,.assistant-region-select{display:block;width:100%;min-height:43px;margin-top:7px;padding:10px 12px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink);font:12px 'DM Sans'}
+.national-catalog-form .button{min-height:43px;white-space:nowrap;padding:12px 15px}
+.national-records{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.national-record-card{min-width:0;padding:17px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.national-record-meta{font-size:9px;color:var(--teal);font-weight:700;letter-spacing:.25px;line-height:1.5}
+.national-record-card h4{font:700 14px/1.4 Manrope;margin:9px 0}
+.national-record-card p{font-size:11px;line-height:1.65;color:var(--muted);margin-bottom:12px}
+.national-record-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:10px}
+.national-record-footer span{font-size:9px;color:var(--muted)}
+.national-record-footer a,.national-empty a{font-size:10px;color:var(--teal);font-weight:700}
+.national-empty{grid-column:1/-1;padding:22px;border:1px dashed var(--line);border-radius:10px}
+.national-empty b{font:700 14px Manrope}
+.national-empty p{font-size:11px;line-height:1.7;color:var(--muted);margin:9px 0}
+.national-source-directory{display:flex;gap:10px;flex-wrap:wrap;align-items:stretch;margin-top:18px;padding-top:17px;border-top:1px solid var(--line)}
+.national-source-directory h4{flex-basis:100%;margin:0;font:700 11px Manrope}
+.national-source-link{flex:1 1 190px;display:flex;flex-direction:column;gap:5px;padding:11px 12px;background:var(--bg);border:1px solid var(--line);border-radius:8px;text-decoration:none}
+.national-source-link b{font-size:10px;color:var(--teal)}
+.national-source-link span{font-size:9px;line-height:1.5;color:var(--muted)}
+.assistant-region-label{display:block;margin-bottom:8px}
+.assistant-region-label span{font-weight:400}
+.assistant-region-select{max-width:390px;margin:0 0 12px}
+.assistant-answer{white-space:pre-wrap;overflow-wrap:anywhere}
+.assistant-sources{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+.assistant-sources .source{display:inline-block;padding:7px 9px;background:var(--bg);border:1px solid var(--line);border-radius:7px;text-decoration:none}
+@media(max-width:900px){
+  .national-catalog-form{grid-template-columns:1fr 1fr}
+  .national-catalog-form .national-query{grid-column:1/-1}
+  .national-catalog-form .button{grid-column:1/-1;justify-content:center}
+}
+@media(max-width:650px){
+  .national-directory{padding:18px;margin:24px 0}
+  .national-directory-head{display:block}
+  .national-coverage{margin-top:17px}
+  .national-catalog-form{grid-template-columns:1fr}
+  .national-catalog-form .national-query,.national-catalog-form .button{grid-column:auto}
+  .national-records{grid-template-columns:1fr}
+  .national-record-footer{align-items:flex-start;flex-direction:column}
+}
