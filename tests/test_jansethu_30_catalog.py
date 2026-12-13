@@ -81,6 +81,18 @@ def test_public_catalog_only_returns_human_verified_records(monkeypatch, tmp_pat
     assert visible.json()["records"][0]["id"] == "karnataka-income-certificate-service"
 
 
+    assistant = client.post(
+        "/api/v3/assistant",
+        json={"query": "How do I apply for an income certificate?", "region_id": "karnataka"},
+    )
+    assert assistant.status_code == 200
+    assistant_payload = assistant.json()
+    assert assistant_payload["needs_clarification"] is False
+    assert "Documents:" in assistant_payload["answer"]
+    assert "Application steps:" in assistant_payload["answer"]
+    assert assistant_payload["sources"]
+
+
 def test_national_catalog_rejects_non_https_sources(monkeypatch, tmp_path):
     _isolate_catalog_db(monkeypatch, tmp_path)
     auth = ("catalog-admin", "a-long-test-password")
@@ -107,3 +119,25 @@ def test_national_catalog_sources_and_coverage_endpoints():
     assert coverage.status_code == 200
     assert coverage.json()["states_total"] == 28
     assert coverage.json()["union_territories_total"] == 8
+
+
+def test_national_assistant_asks_for_region_before_state_specific_guidance(monkeypatch, tmp_path):
+    _isolate_catalog_db(monkeypatch, tmp_path)
+    from app.services.national_catalog import validate_national_record, save_national_record, verify_national_record
+
+    record = validate_national_record(_service_record())
+    save_national_record(record, "test-admin", "Added state-specific test service.")
+    verify_national_record(
+        "karnataka-income-certificate-service",
+        "verified",
+        "test-admin",
+        "Verified against the official service portal and checked current source details.",
+        "https://sevasindhu.karnataka.gov.in/",
+    )
+    response = client.post(
+        "/api/v3/assistant",
+        json={"query": "How do I apply for an income certificate?"},
+    )
+    assert response.status_code == 200
+    assert response.json()["needs_clarification"] is True
+    assert "Karnataka" in response.json()["clarification_question"]
