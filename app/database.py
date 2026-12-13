@@ -9,7 +9,7 @@ from typing import Any
 APP_ROOT = Path(__file__).resolve().parent
 DEFAULT_DB = APP_ROOT / "data" / "jansethu.sqlite3"
 DB_PATH = Path(os.getenv("JANSETHU_DB_PATH", str(DEFAULT_DB)))
-SEED_VERSION = "2"
+SEED_VERSION = "3"
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -57,21 +57,59 @@ def initialize_database(seed_schemes: list[dict[str, Any]]) -> None:
         row = db.execute("SELECT value FROM app_meta WHERE key='seed_version'").fetchone()
         current_version = row["value"] if row else None
         if current_version != SEED_VERSION:
-            db.execute("DELETE FROM schemes")
             now = utc_now()
+            seed_by_id = {scheme["id"]: scheme for scheme in seed_schemes}
+            existing_rows = db.execute("SELECT scheme_id, data_json, verification_status, last_verified FROM schemes").fetchall()
+            existing_ids = {row["scheme_id"] for row in existing_rows}
+
+            # Keep historical records for audit, but archive entries removed from the current seed catalogue.
+            for existing in existing_rows:
+                scheme_id = existing["scheme_id"]
+                if scheme_id not in seed_by_id and existing["verification_status"] != "archived":
+                    old_data = json.loads(existing["data_json"])
+                    db.execute(
+                        "UPDATE schemes SET verification_status='archived', updated_at=? WHERE scheme_id=?",
+                        (now, scheme_id),
+                    )
+                    log_audit(
+                        db, scheme_id, "system", "scheme_archived_during_catalogue_refresh",
+                        {"status": existing["verification_status"]}, {"status": "archived"},
+                    )
+                elif scheme_id in seed_by_id:
+                    # Never silently keep a previous human-approved state if the underlying scheme record changed.
+                    previous_data = json.loads(existing["data_json"])
+                    seeded_data = seed_by_id[scheme_id]
+                    previous_data_for_compare = {key: value for key, value in previous_data.items()
+                                                 if key not in {"verification_evidence_url", "updated_at"}}
+                    seeded_data_for_compare = {key: value for key, value in seeded_data.items()
+                                               if key not in {"updated_at"}}
+                    if previous_data_for_compare != seeded_data_for_compare:
+                        prior_status = existing["verification_status"]
+                        db.execute(
+                            """UPDATE schemes SET data_json=?, verification_status='manual_review',
+                               last_verified=NULL, updated_at=? WHERE scheme_id=?""",
+                            (json.dumps(seeded_data, ensure_ascii=False), now, scheme_id),
+                        )
+                        log_audit(
+                            db, scheme_id, "system", "scheme_record_changed_reverification_required",
+                            {"status": prior_status}, {"status": "manual_review"},
+                        )
+
             for scheme in seed_schemes:
-                db.execute(
-                    """INSERT INTO schemes
-                       (scheme_id, data_json, verification_status, last_verified, updated_at)
-                       VALUES (?, ?, ?, ?, ?)""",
-                    (
-                        scheme["id"],
-                        json.dumps(scheme, ensure_ascii=False),
-                        scheme.get("verification_status", "manual_review"),
-                        scheme.get("last_verified"),
-                        now,
-                    ),
-                )
+                if scheme["id"] not in existing_ids:
+                    db.execute(
+                        """INSERT INTO schemes
+                           (scheme_id, data_json, verification_status, last_verified, updated_at)
+                           VALUES (?, ?, ?, ?, ?)""",
+                        (
+                            scheme["id"],
+                            json.dumps(scheme, ensure_ascii=False),
+                            scheme.get("verification_status", "manual_review"),
+                            scheme.get("last_verified"),
+                            now,
+                        ),
+                    )
+
             db.execute(
                 "INSERT INTO app_meta(key,value) VALUES('seed_version',?) "
                 "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
