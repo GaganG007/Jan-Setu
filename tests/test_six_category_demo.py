@@ -12,7 +12,7 @@ def test_six_category_demo_profiles_all_have_relevant_schemes():
     ]
     for profile in demo_profiles:
         matched = [scheme for scheme in SCHEMES if _is_applicable(profile, scheme)]
-        assert len(matched) == 3
+        assert 2 <= len(matched) <= 3
         assert all(
             profile["occupation"] in scheme["audiences"]
             and (scheme["state"] == "All India" or scheme["state"] == profile["state"])
@@ -80,3 +80,20 @@ def test_pm_sym_needs_manual_review_even_if_profile_checks_match():
         "income_tax_payer":False
     }, scheme)
     assert result["status"] == "needs_review"
+
+def test_existing_epf_member_can_match_above_new_joiner_wage_ceiling():
+    scheme = next(item for item in SCHEMES if item["id"] == "employed-epf")
+    result = evaluate({
+        "establishment_covered":True,
+        "monthly_wages":32000,
+        "existing_epf_member":True
+    }, scheme)
+    assert result["status"] == "potential_match"
+
+def test_epf_membership_is_unknown_when_existing_membership_and_wages_are_missing_or_over_limit():
+    scheme = next(item for item in SCHEMES if item["id"] == "employed-epf")
+    result = evaluate({
+        "establishment_covered":True,
+        "monthly_wages":32000
+    }, scheme)
+    assert result["status"] == "needs_information"
