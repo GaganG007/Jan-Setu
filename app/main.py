@@ -10,7 +10,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -33,7 +33,7 @@ from app.services.scheme_verification import update_scheme_verification
 from app.services.national_catalog import (
     initialize_national_catalog, list_regions, list_sources,
     national_catalog_coverage, search_national_catalog, get_national_record,
-    validate_national_record, save_national_record, verify_national_record,
+    validate_national_record, save_national_record, verify_national_record, verified_national_records,
     list_admin_national_records, list_national_audit,
 )
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
@@ -368,11 +368,31 @@ async def submit_contact(request: Request):
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
-    return templates.TemplateResponse(request=request, name="index.html", context={})
+    return templates.TemplateResponse(request=request, name="index.html", context={"canonical": str(request.base_url).rstrip("/") + request.url.path})
 
 @app.get("/admin", response_class=HTMLResponse)
 async def admin_page(request: Request, actor: str = Depends(require_admin)):
     return templates.TemplateResponse(request=request, name="admin.html", context={"admin_name": actor})
+
+@app.get("/robots.txt", response_class=PlainTextResponse)
+async def robots_txt(request: Request):
+    base = str(request.base_url).rstrip("/")
+    return PlainTextResponse(f"User-agent: *\\nAllow: /\\nDisallow: /admin\\nSitemap: {base}/sitemap.xml\\n")
+
+@app.get("/sitemap.xml", response_class=PlainTextResponse)
+async def sitemap_xml(request: Request):
+    base = str(request.base_url).rstrip("/")
+    paths = ["/", "/schemes", "/documents", "/how-it-works", "/about", "/guides",
+             "/contact", "/privacy-policy", "/terms", "/disclaimer", "/accessibility"]
+    urls = [f"<url><loc>{base}{path}</loc></url>" for path in paths]
+    for record in verified_national_records(limit=10000):
+        prefix = "/scheme/" if record.get("record_type") == "scheme" else "/document/"
+        record_id = str(record.get("id", ""))
+        if record_id:
+            from xml.sax.saxutils import escape
+            urls.append(f"<url><loc>{escape(base + prefix + record_id)}</loc></url>")
+    xml = '<?xml version="1.0" encoding="UTF-8"?>\\n' + '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(urls) + "</urlset>"
+    return PlainTextResponse(xml, media_type="application/xml")
 
 @app.get("/health")
 async def health():
