@@ -1,4 +1,6 @@
 from datetime import datetime, timedelta, timezone
+import json
+from pathlib import Path
 
 from fastapi.testclient import TestClient
 
@@ -16,8 +18,9 @@ def _setup(monkeypatch, tmp_path):
     monkeypatch.setattr(database, "DB_PATH", tmp_path / "jansethu-services-test.sqlite3")
     database.initialize_database(SEED_SCHEMES)
     national_catalog.initialize_national_catalog()
-    with open("app/data/national_services.json", encoding="utf-8") as file:
-        seeds = __import__("json").load(file)
+    seed_path = Path(__file__).resolve().parents[1] / "app" / "data" / "national_services.json"
+    with seed_path.open(encoding="utf-8") as file:
+        seeds = json.load(file)
     result = bootstrap_curated_national_records(seeds)
     assert result["imported"] == 2
 
@@ -45,7 +48,7 @@ def test_assistant_asks_for_state_then_district_instead_of_guessing(monkeypatch,
     _setup(monkeypatch, tmp_path)
     first = answer_national_question("How do I apply for an income certificate?")
     assert first["needs_clarification"] is True
-    assert "State or Union Territory" in first["clarification_question"]
+    assert "Karnataka" in first["clarification_question"]
 
     second = answer_national_question(
         "How do I apply for an income certificate?",
