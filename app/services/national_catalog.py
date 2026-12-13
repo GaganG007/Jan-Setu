@@ -855,9 +855,16 @@ def national_catalog_coverage() -> dict[str, Any]:
             """SELECT region_id, record_type, status, COUNT(*) AS count
                FROM national_catalog_records GROUP BY region_id, record_type, status"""
         ).fetchall()
+        location_rows = db.execute(
+            """SELECT region_id, status, COUNT(*) AS count
+               FROM national_location_units GROUP BY region_id, status"""
+        ).fetchall()
     counts: dict[str, dict[str, int]] = {}
     for row in rows:
-        region = counts.setdefault(row["region_id"], {"schemes": 0, "services": 0, "verified": 0, "needs_review": 0, "outdated": 0})
+        region = counts.setdefault(row["region_id"], {
+            "schemes": 0, "services": 0, "verified": 0, "needs_review": 0, "outdated": 0,
+            "locations": 0, "verified_locations": 0, "needs_review_locations": 0, "outdated_locations": 0,
+        })
         region[row["record_type"] + "s"] += row["count"]
         if row["status"] == "verified":
             region["verified"] += row["count"]
@@ -865,16 +872,60 @@ def national_catalog_coverage() -> dict[str, Any]:
             region["needs_review"] += row["count"]
         elif row["status"] == "outdated":
             region["outdated"] += row["count"]
+    location_totals = {"locations": 0, "verified_locations": 0, "needs_review_locations": 0, "outdated_locations": 0}
+    for row in location_rows:
+        region = counts.setdefault(row["region_id"], {
+            "schemes": 0, "services": 0, "verified": 0, "needs_review": 0, "outdated": 0,
+            "locations": 0, "verified_locations": 0, "needs_review_locations": 0, "outdated_locations": 0,
+        })
+        region["locations"] += row["count"]
+        location_totals["locations"] += row["count"]
+        key = {
+            "verified": "verified_locations",
+            "needs_review": "needs_review_locations",
+            "outdated": "outdated_locations",
+        }.get(row["status"])
+        if key:
+            region[key] += row["count"]
+            location_totals[key] += row["count"]
+    empty = {
+        "schemes": 0, "services": 0, "verified": 0, "needs_review": 0, "outdated": 0,
+        "locations": 0, "verified_locations": 0, "needs_review_locations": 0, "outdated_locations": 0,
+    }
     return {
         "regions_total": len(list_regions()),
         "states_total": sum(item["kind"] == "state" for item in REGIONS),
         "union_territories_total": sum(item["kind"] == "union_territory" for item in REGIONS),
         "records_total": sum(item["schemes"] + item["services"] for item in counts.values()),
+        "location_units_total": location_totals["locations"],
+        "verified_location_units": location_totals["verified_locations"],
+        "needs_review_location_units": location_totals["needs_review_locations"],
+        "outdated_location_units": location_totals["outdated_locations"],
         "by_region": [
-            {**region, **counts.get(region["id"], {"schemes": 0, "services": 0, "verified": 0, "needs_review": 0, "outdated": 0})}
+            {**region, **counts.get(region["id"], empty)}
             for region in list_regions()
         ],
     }
+
+
+def list_national_location_audit(limit: int = 100) -> list[dict[str, Any]]:
+    with connect() as db:
+        rows = db.execute(
+            """SELECT lgd_code, actor, action, old_value_json, new_value_json,
+                      reviewer_note, created_at
+               FROM national_location_audit ORDER BY id DESC LIMIT ?""",
+            (max(1, min(int(limit), 500)),),
+        ).fetchall()
+    return [{
+        "lgd_code": row["lgd_code"],
+        "actor": row["actor"],
+        "action": row["action"],
+        "old_value": json.loads(row["old_value_json"]) if row["old_value_json"] else None,
+        "new_value": json.loads(row["new_value_json"]) if row["new_value_json"] else None,
+        "reviewer_note": row["reviewer_note"],
+        "created_at": row["created_at"],
+    } for row in rows]
+
 
 def list_national_audit(limit: int = 100) -> list[dict[str, Any]]:
     with connect() as db:
