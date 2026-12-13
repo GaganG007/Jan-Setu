@@ -158,7 +158,7 @@ _CONTACT_ATTEMPTS: dict[str, list[float]] = {}
 
 def _public_page(request: Request, page_type: str, title: str, description: str,
                  heading: str, intro: str, kicker: str = "JANSETU / CITIZEN INFORMATION",
-                 blocks: list[dict[str, Any]] | None = None):
+                 blocks: list[dict[str, Any]] | None = None, extra_context: dict[str, Any] | None = None):
     regions = list_regions()
     return templates.TemplateResponse(
         request=request, name="page.html",
@@ -166,7 +166,7 @@ def _public_page(request: Request, page_type: str, title: str, description: str,
             "page_type": page_type, "title": title, "description": description,
             "canonical": str(request.base_url).rstrip("/") + request.url.path,
             "heading": heading, "intro": intro, "kicker": kicker,
-            "regions": regions, "blocks": blocks or [],
+            "regions": regions, "blocks": blocks or [], **(extra_context or {}),
         },
     )
 
@@ -188,17 +188,23 @@ async def documents_page(request: Request):
 
 @app.get("/scheme/{record_id}", response_class=HTMLResponse)
 async def scheme_detail_page(request: Request, record_id: str):
-    return _public_page(request, "record", "Scheme details",
-        "Understand scheme information, possible eligibility, documents and official application sources.",
-        "Scheme details", "Review the published information and confirm current requirements with the responsible department.",
-        "JANSETU / SCHEME DETAILS")
+    record = get_national_record(record_id)
+    if not record or record.get("record_type") != "scheme":
+        raise HTTPException(status_code=404, detail="Published scheme not found")
+    title = str(record.get("title") or "Scheme details")
+    summary = str(record.get("summary") or "Scheme information and official application guidance.")
+    return _public_page(request, "record", title, summary[:155],
+        title, summary, "JANSETU / VERIFIED SCHEME", extra_context={"record": record})
 
 @app.get("/document/{record_id}", response_class=HTMLResponse)
 async def document_detail_page(request: Request, record_id: str):
-    return _public_page(request, "record", "Service guide",
-        "Understand public-service requirements, documents and application steps.",
-        "Service guide", "Review the published information and confirm current requirements with the responsible authority.",
-        "JANSETU / DOCUMENT GUIDE")
+    record = get_national_record(record_id)
+    if not record or record.get("record_type") != "service":
+        raise HTTPException(status_code=404, detail="Published service not found")
+    title = str(record.get("title") or "Service guide")
+    summary = str(record.get("summary") or "Service requirements and application guidance.")
+    return _public_page(request, "record", title, summary[:155],
+        title, summary, "JANSETU / VERIFIED SERVICE", extra_context={"record": record})
 
 @app.get("/how-it-works", response_class=HTMLResponse)
 async def how_it_works_page(request: Request):
