@@ -20,15 +20,15 @@
 
 ## Important data-quality note
 
-The catalogue contains **18 individually documented scheme records** (within the project's 12–18 target). Some records are marked `manual_review` because their source is older, season-specific, state-notification-dependent or insufficient for an automatic eligibility conclusion. These records must not be shown as confirmed eligible. An administrator must check the current official evidence before changing a record to `verified`.
+The catalogue contains **18 individually documented scheme records**, exactly three for each of the six citizen categories (within the project's 12–18 target). Some records are marked `manual_review` because their source is older, season-specific, state-notification-dependent or insufficient for an automatic eligibility conclusion. These records must not be shown as confirmed eligible. An administrator must check the current official evidence before changing a record to `verified`.
 
 The initial list covers:
 - Students: PM-USP CSSS, Top Class Education for SC Students, Maharashtra Rajarshi Chhatrapati Shahu Maharaj fee scholarship.
-- Farmers: PM-KISAN, PMFBY, Kisan Credit Card, Telangana Rythu Bharosa.
-- Self-employed: PMEGP, PM-SVANidhi, PM-SYM.
+- Farmers: PM-KISAN, PMFBY, Telangana Rythu Bharosa.
+- Self-employed: PMEGP, PM MUDRA Yojana, PM-SVANidhi.
 - Job-seekers: DDU-GKY 2.0, PMKVY 4.0, Maharashtra Mukhyamantri Yuva Karya Prashikshan.
-- Employed workers: EPF and ESIC.
-- Senior citizens: IGNOAPS, Rashtriya Vayoshri Yojana and Karnataka Sandhya Suraksha.
+- Employed workers: EPF, ESIC and PM-SYM (manual review).
+- Senior citizens: Ayushman Vay Vandana, Rashtriya Vayoshri Yojana and Karnataka Sandhya Suraksha.
 
 Each record includes an official-source URL, source publisher, checked date, documents, steps, geographic scope and a verification state. Check source pages for current benefit amounts, exclusions, deadlines, state notifications and application windows.
 
