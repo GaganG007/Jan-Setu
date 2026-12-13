@@ -212,6 +212,23 @@ Object.assign(translations.hi, {
   readinessNotice:"यह केवल आवेदन-तैयारी मार्गदर्शन है। आवेदन से पहले वर्तमान आधिकारिक शर्तें जाँचें।"
 });
 
+
+Object.assign(translations.en,{
+  secondaryCategoriesLabel:"OTHER ROLES OR CIRCUMSTANCES (OPTIONAL)",
+  secondaryStudent:"Student",secondaryFarmer:"Farmer",secondarySelfEmployed:"Self-employed",
+  secondaryUnemployed:"Job seeker",secondaryEmployed:"Employed worker",secondarySenior:"Senior citizen"
+});
+Object.assign(translations.kn,{
+  secondaryCategoriesLabel:"ಇತರೆ ಪಾತ್ರಗಳು ಅಥವಾ ಪರಿಸ್ಥಿತಿಗಳು (ಐಚ್ಛಿಕ)",
+  secondaryStudent:"ವಿದ್ಯಾರ್ಥಿ",secondaryFarmer:"ರೈತ",secondarySelfEmployed:"ಸ್ವಯಂ ಉದ್ಯೋಗಿ",
+  secondaryUnemployed:"ಉದ್ಯೋಗ ಹುಡುಕುವವರು",secondaryEmployed:"ಉದ್ಯೋಗಿ ಕಾರ್ಮಿಕ",secondarySenior:"ಹಿರಿಯ ನಾಗರಿಕ"
+});
+Object.assign(translations.hi,{
+  secondaryCategoriesLabel:"अन्य भूमिकाएँ या परिस्थितियाँ (वैकल्पिक)",
+  secondaryStudent:"विद्यार्थी",secondaryFarmer:"किसान",secondarySelfEmployed:"स्वरोज़गार",
+  secondaryUnemployed:"नौकरी खोजने वाले",secondaryEmployed:"नौकरीपेशा कर्मचारी",secondarySenior:"वरिष्ठ नागरिक"
+});
+
 const form = document.querySelector("#profile");
 const results = document.querySelector("#results");
 const languageSelect = document.querySelector("#lang");
@@ -381,8 +398,11 @@ function localOption(value) {
 }
 function renderConditionalFields() {
   if (!dynamicFields) return;
-  const category = occupationSelect.value;
-  const items = profileQuestionSets[category] || [];
+  const selectedSecondary = Array.from(form.querySelectorAll('input[name="secondary_categories"]:checked')).map(input => input.value);
+  const categories = [occupationSelect.value, ...selectedSecondary].filter(Boolean);
+  const seen = new Set();
+  const items = categories.flatMap(category => profileQuestionSets[category] || [])
+    .filter(([name]) => !seen.has(name) && seen.add(name));
   dynamicFields.innerHTML = items.length
     ? "<div class='conditional-heading'>" + escapeHtml(t("additionalQuestions")) + "</div><div class='fields conditional-fields'>" +
       items.map(([name,label,type,options]) => {
@@ -402,7 +422,11 @@ function renderConditionalFields() {
     : "";
 }
 function collectProfile() {
-  const data = Object.fromEntries(new FormData(form).entries());
+  const formData = new FormData(form);
+  const secondaryCategories = formData.getAll("secondary_categories");
+  const data = Object.fromEntries(formData.entries());
+  if (secondaryCategories.length) data.secondary_categories = secondaryCategories;
+  else delete data.secondary_categories;
   for (const key of Object.keys(data)) {
     if (data[key] === "") { delete data[key]; continue; }
     if (booleanFields.has(key)) data[key] = data[key] === "true";
@@ -495,6 +519,7 @@ document.querySelector("#theme").addEventListener("click", () => {
 if (localStorage.getItem("jansethu-theme") === "dark") document.body.classList.add("dark");
 languageSelect.addEventListener("change", () => applyLanguage(languageSelect.value));
 occupationSelect.addEventListener("change", renderConditionalFields);
+document.querySelectorAll('input[name="secondary_categories"]').forEach(input => input.addEventListener("change", renderConditionalFields));
 form.addEventListener("submit", async event => {
   event.preventDefault();
   if (!form.reportValidity()) return;
