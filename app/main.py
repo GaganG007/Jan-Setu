@@ -31,7 +31,10 @@ from app.services.national_catalog import (
     initialize_national_catalog, list_regions, list_sources,
     national_catalog_coverage, search_national_catalog, get_national_record,
     validate_national_record, save_national_record, verify_national_record,
-    list_admin_national_records, list_national_audit,
+    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes,
+)
+from app.services.national_ingestion import (
+    parse_import_content, extract_records, ingest_records, sync_myscheme, list_import_runs,
 )
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
@@ -39,6 +42,7 @@ with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
 initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
 SCHEMES = list_schemes()
+bootstrap_legacy_schemes(SCHEMES)
 
 app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
@@ -226,6 +230,53 @@ async def admin_national_catalog_audit(
     actor: str = Depends(require_admin),
 ):
     return {"events": list_national_audit(limit)}
+
+
+@app.get("/api/admin/v3/ingest/runs")
+async def admin_national_import_runs(
+    limit: int = 50,
+    actor: str = Depends(require_admin),
+):
+    return {"runs": list_import_runs(limit)}
+
+@app.post("/api/admin/v3/ingest")
+async def admin_import_national_catalog(
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    source_id = str(payload.get("source_id") or "manual-import").strip()
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", source_id):
+        raise HTTPException(status_code=422, detail="source_id must be a lowercase slug")
+    try:
+        if "content" in payload:
+            file_name = str(payload.get("file_name") or "import.json")
+            records = parse_import_content(str(payload.get("content", "")), file_name, source_id)
+        else:
+            records = extract_records(payload)
+        result = ingest_records(
+            raw_records=records,
+            source_id=source_id,
+            actor=actor,
+            dry_run=bool(payload.get("dry_run", True)),
+            mapping=payload.get("mapping"),
+            default_type=str(payload.get("default_type") or "scheme"),
+        )
+        return result
+    except (ValueError, TypeError) as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.post("/api/admin/v3/ingest/myscheme")
+async def admin_sync_myscheme(
+    payload: dict[str, Any] | None = None,
+    actor: str = Depends(require_admin),
+):
+    dry_run = True if payload is None else bool(payload.get("dry_run", True))
+    try:
+        return sync_myscheme(actor=actor, dry_run=dry_run)
+    except RuntimeError as error:
+        raise HTTPException(status_code=503, detail=str(error)) from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 @app.post("/api/admin/v3/catalog")
 async def create_national_catalog_record(
