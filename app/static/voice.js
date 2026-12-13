@@ -95,22 +95,17 @@ async function askJanSethu(query){
     assistantAnswer.textContent=lastAssistantAnswer;
     renderSources(data.sources||[]);
     if(data.needs_clarification){
-      if(data.region_options?.length===1&&!assistantRegion.value){
-        assistantRegion.value=data.region_options[0].id;
-        await loadAssistantDistricts(assistantRegion.value);
-      }else if(data.region_options?.length>1&&!assistantRegion.value){
+      // Never preselect a citizen's location based only on search ranking.
+      if(data.region_options?.length){
+        if(assistantRegion.value && !data.region_options.some(item=>item.id===assistantRegion.value)){
+          assistantRegion.value="";
+        }
         voiceStatus.textContent=voiceMessages[language].chooseRegion;
       }
       if(data.district_options?.length){
-        if(data.district_options.length===1&&!assistantDistrict.value){
-          await loadAssistantDistricts(assistantRegion?.value||"",data.district_options);
-          assistantDistrict.value=data.district_options[0].id;
-        }else{
-          await loadAssistantDistricts(assistantRegion?.value||"",data.district_options);
-        }
+        await loadAssistantDistricts(assistantRegion?.value||"",data.district_options);
+        assistantDistrict.value="";
         voiceStatus.textContent=voiceMessages[language].chooseDistrict;
-      }else if(data.region_options?.length){
-        voiceStatus.textContent=voiceMessages[language].chooseRegion;
       }
     }
     speakAnswerButton.hidden=!lastAssistantAnswer;
