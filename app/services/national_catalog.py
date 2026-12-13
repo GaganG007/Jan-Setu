@@ -261,7 +261,7 @@ def validate_location_unit(raw: Any) -> dict[str, Any]:
     if parsed.scheme != "https" or not host or not any(
         host == allowed or host.endswith("." + allowed) for allowed in OFFICIAL_LGD_HOSTS
     ):
-        raise ValueError("LGD source_url must be HTTPS on data.gov.in, lgdirectory.gov.in or panchayat.gov.in")
+        raise ValueError("LGD source_url must use an official LGD/OGD HTTPS host: data.gov.in, lgdirectory.gov.in or panchayat.gov.in")
     if record["unit_type"] == "district" and not str(record.get("district_id") or code).strip():
         raise ValueError("District units need a district identifier")
     if record["unit_type"] not in {"state", "district"} and not str(record.get("parent_lgd_code") or "").strip():
@@ -794,12 +794,27 @@ def verified_national_records(
     return [_record_from_row(row) for row in rows]
 
 def list_verified_districts(region_id: str | None = None) -> list[dict[str, str]]:
+    """Return districts covered by verified LGD records or verified service records."""
     expire_stale_national_records()
+    if region_id and region_id not in REGION_BY_ID:
+        raise ValueError("District list requires a valid State/UT region_id")
+    found: dict[str, dict[str, str]] = {}
+    for record in list_verified_location_units(
+        region_id=region_id, unit_type="district", limit=100, offset=0,
+    )["records"]:
+        district_id = str(
+            record.get("district_id")
+            or re.sub(r"[^a-z0-9]+", "-", record.get("name_english", "").casefold()).strip("-")
+        )
+        if district_id:
+            found[district_id] = {
+                "id": district_id,
+                "name": record.get("name_english") or district_id,
+                "lgd_code": record.get("lgd_code", ""),
+            }
     clauses = ["status='verified'", "json_extract(data_json, '$.district_id') IS NOT NULL"]
     params: list[Any] = []
     if region_id:
-        if region_id not in REGION_BY_ID:
-            raise ValueError("District list requires a valid State/UT region_id")
         clauses.append("region_id=?")
         params.append(region_id)
     with connect() as db:
@@ -809,9 +824,14 @@ def list_verified_districts(region_id: str | None = None) -> list[dict[str, str]
                     json_extract(data_json, '$.district_name') AS district_name
                 FROM national_catalog_records
                 WHERE {' AND '.join(clauses)}
-                ORDER BY district_name COLLATE NOCASE"""
-        , params).fetchall()
-    return [{"id": row["district_id"], "name": row["district_name"] or row["district_id"]} for row in rows]
+                ORDER BY district_name COLLATE NOCASE""",
+            params,
+        ).fetchall()
+    for row in rows:
+        district_id = str(row["district_id"])
+        found.setdefault(district_id, {"id": district_id, "name": row["district_name"] or district_id})
+    return sorted(found.values(), key=lambda item: item["name"].casefold())
+
 
 def get_national_record(record_id: str) -> dict[str, Any] | None:
     expire_stale_national_records()
