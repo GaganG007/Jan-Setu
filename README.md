@@ -86,7 +86,7 @@ SQLite is created automatically at `app/data/jansethu.sqlite3` on first launch. 
 
 ## API endpoints
 
-- `GET /` — public website
+- `GET /` — premium public website\n- `GET /schemes`, `/documents`, `/search` — published directories and cross-catalogue search\n- `GET /scheme/{record_id}`, `/document/{record_id}` — server-rendered verified record pages\n- `GET /about`, `/how-it-works`, `/faq`, `/contact` — public information pages\n- `GET /robots.txt`, `/sitemap.xml` — crawler discovery\n- `POST /api/contact` — validated SMTP contact form
 - `GET /health` — application and catalogue health
 - `GET /api/schemes` — published scheme records
 - `POST /api/match` — occupation/state filtering, eligibility explanations and separate non-matching results
