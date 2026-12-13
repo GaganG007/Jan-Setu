@@ -1,5 +1,5 @@
 from typing import Any, Literal
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 class CitizenProfile(BaseModel):
     age: int | None = Field(default=None, ge=0, le=120)
@@ -64,8 +64,7 @@ class CitizenProfile(BaseModel):
     vendor_identification: bool | None = None
     covered_by_epfo_esic_nps: bool | None = None
 
-    class Config:
-        extra = "allow"
+    model_config = ConfigDict(extra="allow")
 
 class MatchRequest(BaseModel):
     profile: CitizenProfile
