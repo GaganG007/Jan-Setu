@@ -6,6 +6,7 @@ const assistantSources = document.querySelector("#assistant-sources");
 const voiceStatus = document.querySelector("#voice-status");
 const speakAnswerButton = document.querySelector("#speak-answer");
 const assistantRegion = document.querySelector("#assistant-region");
+const assistantDistrict = document.querySelector("#assistant-district");
 let lastAssistantAnswer = "";
 let recognition = null;
 
@@ -43,7 +44,7 @@ async function askJanSethu(query){
     const response=await fetch("/api/v3/assistant",{
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({query,language,region_id:regionId})
+      body:JSON.stringify({query,language,region_id:regionId,district_id:assistantDistrict?.value || null})
     });
     const data=await response.json().catch(()=>({}));
     if(!response.ok)throw new Error(data.detail || "assistant request failed");
@@ -57,8 +58,27 @@ async function askJanSethu(query){
         const regionOption = Array.from(assistantRegion.options).find(option => option.value === matching.id);
         if (regionOption && !assistantRegion.value) {
           assistantRegion.value = matching.id;
-          voiceStatus.textContent += " Select it above and ask again.";
+          assistantRegion.dispatchEvent(new Event("change"));
+          voiceStatus.textContent += " I selected the detected region; ask again to continue.";
         }
+      }
+      if (data.district_options?.length && assistantDistrict) {
+        const options = data.district_options;
+        const current = assistantDistrict.value;
+        assistantDistrict.replaceChildren();
+        const placeholder = document.createElement("option");
+        placeholder.value = "";
+        placeholder.textContent = "Choose your district";
+        assistantDistrict.append(placeholder);
+        options.forEach(option => {
+          const element = document.createElement("option");
+          element.value = option.id;
+          element.textContent = option.name;
+          assistantDistrict.append(element);
+        });
+        assistantDistrict.disabled = false;
+        if (current && options.some(option => option.id === current)) assistantDistrict.value = current;
+        voiceStatus.textContent += " Choose your district above and ask again.";
       }
     } else {
       voiceStatus.textContent="";
