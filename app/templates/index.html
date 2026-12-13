@@ -10,7 +10,7 @@
 <body>
 <header class="nav">
   <a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a>
-  <nav><a href="#how" data-i18n="navHow">How it works</a><a href="#discover" data-i18n="navDiscover">Discover schemes</a></nav>
+  <nav><a href="#how" data-i18n="navHow">How it works</a><a href="#discover" data-i18n="navDiscover">Discover schemes</a><a href="#assistant" data-i18n="navAssistant">Ask JanSethu</a></nav>
   <div class="nav-actions">
     <select id="lang" class="ghost language-select" aria-label="Choose language">
       <option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option>
@@ -40,7 +40,7 @@
   </aside>
 </section>
 
-<section class="ticker"><span data-i18n="builtAroundPeople">BUILT AROUND PEOPLE</span><b data-i18n="centralSchemes">Central schemes</b><b>Karnataka</b><b>Maharashtra</b><b>Himachal Pradesh</b><b data-i18n="transparentCriteria">Transparent criteria</b></section>
+<section class="ticker"><span data-i18n="builtAroundPeople">BUILT AROUND PEOPLE</span><b data-i18n="centralSchemes">Central schemes</b><b>Karnataka</b><b>Maharashtra</b><b>Telangana</b><b data-i18n="transparentCriteria">Transparent criteria</b></section>
 
 <section id="how" class="section">
   <div class="section-head"><div><div class="eyebrow" data-i18n="journeyEyebrow">A SIMPLE, HUMAN JOURNEY</div><h2><span data-i18n="journeyTitleA">From searching to</span> <em data-i18n="journeyTitleB">knowing your next step.</em></h2></div><p data-i18n="journeyDescription">No complicated government terminology. Just clear information, one step at a time.</p></div>
@@ -58,20 +58,36 @@
       <div class="form-head"><span data-i18n="yourProfile">YOUR PROFILE</span><span data-i18n="stepAboutYou">STEP 01 — ABOUT YOU</span></div>
       <div class="fields">
         <label><span data-i18n="ageLabel">Age</span><input type="number" name="age" min="0" max="120" placeholder="e.g. 19" data-i18n-placeholder="agePlaceholder"></label>
-        <label><span data-i18n="stateLabel">State / UT *</span><select name="state" required><option value="" data-i18n="chooseState">Choose your state</option><option value="Karnataka" data-i18n="stateKarnataka">Karnataka</option><option value="Maharashtra" data-i18n="stateMaharashtra">Maharashtra</option><option value="Himachal Pradesh" data-i18n="stateHimachal">Himachal Pradesh</option><option value="Tamil Nadu" data-i18n="stateTamilNadu">Tamil Nadu</option><option value="Kerala" data-i18n="stateKerala">Kerala</option><option value="Telangana" data-i18n="stateTelangana">Telangana</option><option value="Andhra Pradesh" data-i18n="stateAndhra">Andhra Pradesh</option><option value="Delhi" data-i18n="stateDelhi">Delhi</option><option value="Other" data-i18n="stateOther">Other</option></select></label>
-        <label><span data-i18n="occupationLabel">Current occupation *</span><select name="occupation" id="occupation" required><option value="" data-i18n="chooseOccupation">Choose occupation</option><option value="student" data-i18n="student">Student</option><option value="farmer" data-i18n="farmer">Farmer</option><option value="employed" data-i18n="employed">Employed</option><option value="self-employed" data-i18n="selfEmployed">Self-employed</option><option value="unemployed" data-i18n="unemployed">Not employed</option><option value="senior citizen" data-i18n="seniorCitizen">Senior citizen</option></select></label>
-        <label><span data-i18n="educationLabel">Education level</span><select name="education"><option value="" data-i18n="chooseEducation">Choose education</option><option value="School" data-i18n="school">School</option><option value="Undergraduate" data-i18n="undergraduate">Undergraduate</option><option value="Postgraduate" data-i18n="postgraduate">Postgraduate</option><option value="Diploma" data-i18n="diploma">Diploma</option><option value="Other" data-i18n="other">Other</option></select></label>
-        <label id="farmer-extra" class="farmer-extra" hidden><span data-i18n="landLabel">Does your farmer family own cultivable land recorded in land records?</span><select name="cultivable_land" id="cultivable-land"><option value="" data-i18n="notSure">Not sure / Prefer to verify</option><option value="yes" data-i18n="yes">Yes</option><option value="no" data-i18n="no">No</option></select><small class="field-hint" data-i18n="farmerLandHint">This question is used for preliminary PM-KISAN matching. Other exclusion rules also apply.</small></label>
+        <label><span data-i18n="stateLabel">State / UT *</span><select name="state" required><option value="" data-i18n="chooseState">Choose your state</option><option value="Karnataka" data-i18n="stateKarnataka">Karnataka</option><option value="Maharashtra" data-i18n="stateMaharashtra">Maharashtra</option><option value="Telangana" data-i18n="stateTelangana">Telangana</option><option value="Himachal Pradesh" data-i18n="stateHimachal">Himachal Pradesh</option><option value="Tamil Nadu" data-i18n="stateTamilNadu">Tamil Nadu</option><option value="Kerala" data-i18n="stateKerala">Kerala</option><option value="Andhra Pradesh" data-i18n="stateAndhra">Andhra Pradesh</option><option value="Delhi" data-i18n="stateDelhi">Delhi</option><option value="Other" data-i18n="stateOther">Other</option></select></label>
+        <label><span data-i18n="occupationLabel">Current occupation *</span><select name="occupation" id="occupation" required><option value="" data-i18n="chooseOccupation">Choose occupation</option><option value="student" data-i18n="student">Student</option><option value="farmer" data-i18n="farmer">Farmer</option><option value="self_employed" data-i18n="selfEmployed">Self-employed / business</option><option value="unemployed" data-i18n="unemployed">Job seeker / unemployed</option><option value="employed" data-i18n="employed">Employed / worker</option><option value="senior_citizen" data-i18n="seniorCitizen">Senior citizen</option></select></label>
+        <label><span data-i18n="educationLabel">Education level</span><select name="education_level"><option value="" data-i18n="chooseEducation">Choose education</option><option value="School" data-i18n="school">School</option><option value="12th" data-i18n="class12">Class XII</option><option value="ITI" data-i18n="iti">ITI</option><option value="Diploma" data-i18n="diploma">Diploma</option><option value="Degree" data-i18n="degree">Degree</option><option value="Postgraduate" data-i18n="postgraduate">Postgraduate</option></select></label>
       </div>
+      <div id="dynamic-fields" class="dynamic-fields"></div>
       <button class="button submit" type="submit"><span data-i18n="discoverButton">Discover relevant schemes</span> <span>↗</span></button>
       <p class="privacy" data-i18n="privacyNote">Your answers are processed to generate this result and are not saved by this demo.</p>
     </form>
     <div id="results" class="results" aria-live="polite"><div class="empty-icon">✳</div><h3 data-i18n="emptyTitle">Your discovery starts here.</h3><p data-i18n="emptyDescription">Complete your state and occupation to see relevant scheme opportunities. Unrelated schemes will be filtered out.</p></div>
   </div>
+  <div class="assistant-panel" id="assistant">
+    <div class="assistant-copy"><div class="eyebrow" data-i18n="assistantEyebrow">VOICE-FIRST MULTILINGUAL HELP</div><h3 data-i18n="assistantTitle">Ask JanSethu in your language.</h3><p data-i18n="assistantDescription">Ask about scheme eligibility, documents or next steps. Voice input is optional; you can always type.</p></div>
+    <div class="assistant-controls">
+      <form id="assistant-form" class="assistant-form">
+        <input id="assistant-query" type="text" maxlength="1500" placeholder="Ask about a scheme…" data-i18n-placeholder="assistantPlaceholder" required>
+        <button class="button" type="submit" data-i18n="askButton">Ask</button>
+        <button class="ghost voice-button" type="button" id="voice-btn" aria-label="Start voice input"><span aria-hidden="true">🎙</span><span data-i18n="speakButton">Speak</span></button>
+      </form>
+      <p id="voice-status" class="field-hint" aria-live="polite"></p>
+      <div id="assistant-answer" class="assistant-answer" aria-live="polite"><p data-i18n="assistantEmpty">Your answer and official sources will appear here.</p></div>
+      <div id="assistant-sources" class="assistant-sources"></div>
+      <button id="speak-answer" class="text-link" type="button" hidden data-i18n="readAnswer">Read answer aloud</button>
+    </div>
+  </div>
 </section>
 
 <section class="closing"><div><div class="eyebrow" data-i18n="closingEyebrow">INFORMATION SHOULD EMPOWER EVERYONE</div><h2><span data-i18n="closingTitleA">Less confusion.</span><br><em data-i18n="closingTitleB">More possibility.</em></h2></div><a class="button light" href="#discover"><span data-i18n="startDiscovering">Start discovering</span> ↗</a></section>
 </main>
-<footer><a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a><p data-i18n="footerDisclaimer">Independent information prototype. Not affiliated with any government department.</p><span>© 2026 JanSethu</span></footer>
+<dialog id="readiness-dialog" class="readiness-dialog"><div class="dialog-head"><h3 id="readiness-title" data-i18n="readinessTitle">Application readiness</h3><button type="button" class="ghost" id="close-readiness" aria-label="Close">✕</button></div><div id="readiness-content"></div></dialog>
+<footer><a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a><p data-i18n="footerDisclaimer">Independent information prototype. Not affiliated with any government department.</p><span><a href="/admin" data-i18n="adminPortal">Scheme verification admin</a> · © 2026 JanSethu</span></footer>
 <script src="/static/app.js"></script>
+<script src="/static/voice.js"></script>
 </body></html>
