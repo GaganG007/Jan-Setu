@@ -134,3 +134,56 @@ def test_api_assistant_accepts_district_and_returns_sources(monkeypatch, tmp_pat
     payload = response.json()
     assert payload["records"][0]["id"] == "karnataka-tumakuru-income-certificate"
     assert payload["sources"]
+
+
+def test_seed_translation_refresh_preserves_verification_and_source_review(monkeypatch, tmp_path):
+    _setup(monkeypatch, tmp_path)
+    existing = next(
+        item for item in national_catalog.list_admin_national_records(status="verified")
+        if item["id"] == "karnataka-tumakuru-income-certificate"
+    )
+    original_verified_at = existing["last_verified"]
+    seed_path = Path(__file__).resolve().parents[1] / "app" / "data" / "national_services.json"
+    with seed_path.open(encoding="utf-8") as file:
+        seed_records = json.load(file)
+    seed_records[0]["translations"]["kn"]["description"] += " ಪರೀಕ್ಷಿತ ಅನುವಾದ."
+    updated = bootstrap_curated_national_records(seed_records)
+    assert updated["updated"] >= 1
+
+    after_translation = next(
+        item for item in national_catalog.list_admin_national_records(status="verified")
+        if item["id"] == "karnataka-tumakuru-income-certificate"
+    )
+    assert after_translation["last_verified"] == original_verified_at
+    assert after_translation["translations"]["kn"]["description"].endswith("ಪರೀಕ್ಷಿತ ಅನುವಾದ.")
+
+    # A substantive document change in the seed is not silently copied into a verified record.
+    seed_records[0]["documents"].append("New document not yet reviewed.")
+    changed = bootstrap_curated_national_records(seed_records)
+    after_core_change = next(
+        item for item in national_catalog.list_admin_national_records(status="verified")
+        if item["id"] == "karnataka-tumakuru-income-certificate"
+    )
+    assert changed["skipped"] >= 1
+    assert "New document not yet reviewed." not in after_core_change["documents"]
+    assert after_core_change["status"] == "verified"
+
+
+def test_kannada_and_hindi_assistant_answers_use_reviewed_service_translations(monkeypatch, tmp_path):
+    _setup(monkeypatch, tmp_path)
+    kannada = answer_national_question(
+        "income certificate Tumakuru",
+        language="kn",
+        region_id="karnataka",
+        district_id="tumakuru",
+    )
+    hindi = answer_national_question(
+        "income certificate Tumakuru",
+        language="hi",
+        region_id="karnataka",
+        district_id="tumakuru",
+    )
+    assert "ಆದಾಯ ಪ್ರಮಾಣಪತ್ರಕ್ಕೆ ಅರ್ಜಿ" in kannada["answer"]
+    assert "ಅಗತ್ಯ ದಾಖಲೆಗಳು" in kannada["answer"]
+    assert "आय प्रमाणपत्र आवेदन" in hindi["answer"]
+    assert "आवश्यक दस्तावेज़" in hindi["answer"]
