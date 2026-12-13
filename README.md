@@ -1,4 +1,4 @@
-# JanSethu 2.0
+# JanSethu 2.1
 
 **JanSethu** is an independent public-benefits discovery and application-preparation prototype. It helps citizens explore scheme records relevant to their occupation and state, understand the configured eligibility checks, and continue to official government sources.
 
@@ -9,11 +9,13 @@
 - Six citizen categories: student, farmer, self-employed, unemployed/job-seeker, employed/worker and senior citizen.
 - 18 scheme records, including central programmes and selected Karnataka, Maharashtra and other-state entries.
 - State and occupation filtering before eligibility evaluation.
-- Explainable Eligibility Passport outcomes: potential match, needs information, manual verification and not matched.
+- Explainable Eligibility Passport outcomes: potential match, needs information, manual verification and not matched, with explicit matched/missing/failed condition summaries.
+- Expandable visibility into relevant schemes that were checked but did not match.
 - Rule operators for equality, inequality, allowed values, numeric bounds and ranges.
 - English, Kannada and Hindi website strings and translated scheme summaries where supplied.
 - Optional browser voice input and spoken answers, with a typed-chat fallback.
-- Scheme-specific document checklist and application guidance.
+- Scheme-specific document and step checklists with browser-local progress tracking.
+- Searchable admin review queue, complete JSON record creation/editing, source-change audit snapshots and 90-day verification freshness checks.
 - SQLite scheme store, verification status and admin audit history.
 - Protected scheme-verification desk at `/admin`.
 - Optional OpenAI-compatible grounded assistant; the catalogue-based fallback works without an API key.
@@ -64,7 +66,7 @@ The admin desk is disabled until credentials are configured.
 3. Restart the server.
 4. Open http://127.0.0.1:8000/admin. The browser will show an HTTP Basic login prompt.
 
-Never commit `.env`, share admin credentials, or deploy the admin desk over plain HTTP. Use HTTPS on a hosted environment. The admin desk records verification status changes in the SQLite audit log. A record can only be marked verified when it has documented criteria, an HTTPS evidence URL and a review note of at least 20 characters.
+Never commit `.env`, share admin credentials, or deploy the admin desk over plain HTTP. Use HTTPS on a hosted environment. The admin desk records verification status changes and scheme edits in the SQLite audit log, including source snapshots. Create/edit records using the JSON editor; all edited or newly created records are forced into `manual_review` until reviewed. Verified records more than 90 days old automatically return to manual review in public results. A record can only be marked verified when it has documented criteria, an HTTPS evidence URL and a review note of at least 20 characters. Archived records remain in the audit catalogue but are hidden from public discovery.
 
 ## Optional AI assistant
 
@@ -80,19 +82,21 @@ Use an API key only if you have permission and an appropriate budget. Do not com
 
 ## Database
 
-SQLite is created automatically at `app/data/jansethu.sqlite3` on first launch. It stores the scheme catalogue, verification status and audit events. The public eligibility flow does not save citizen profiles. Back up the database before performing manual changes.
+SQLite is created automatically at `app/data/jansethu.sqlite3` on first launch. It stores the scheme catalogue, verification status and audit events. The public eligibility flow does not save citizen profiles. Application checklist completion is stored only in the visitor's browser local storage under the scheme-specific checklist key; it does not include profile answers or documents. Clearing browser storage removes that checklist progress. Back up the database before performing manual changes.
 
 ## API endpoints
 
 - `GET /` — public website
 - `GET /health` — application and catalogue health
 - `GET /api/schemes` — published scheme records
-- `POST /api/match` — occupation/state filtering and eligibility evaluation
+- `POST /api/match` — occupation/state filtering, eligibility explanations and separate non-matching results
 - `GET /api/schemes/{scheme_id}` — scheme record
-- `POST /api/readiness` — documents, application steps and source links
+- `POST /api/readiness` — documents, application steps, eligibility checks and stable checklist item IDs
 - `POST /api/assistant` — scheme-grounded assistant
 - `GET /admin` — protected verification desk
 - `GET /api/admin/schemes` and `GET /api/admin/audit` — protected review APIs
+- `POST /api/admin/schemes` — create a scheme record in manual review
+- `PUT /api/admin/schemes/{scheme_id}` — edit a record and require fresh verification
 - `POST /api/admin/schemes/{scheme_id}/verification` — protected status update
 
 ## Run tests
@@ -121,3 +125,12 @@ CI additionally checks JavaScript syntax for the public app, voice module and ad
 - No Aadhaar number, bank credentials or document uploads are requested in this prototype.
 - The public profile is processed for the request and is not persisted by the application.
 - Always follow the official scheme authority's final decision and application instructions.
+
+## JanSethu 2.1 implementation notes
+
+- The eligibility response keeps the original `results` collection and adds `excluded_results`; each eligibility object includes `explanation.matched`, `explanation.missing` and `explanation.failed` arrays plus counts. This helps users inspect why a relevant scheme did not match.
+- Readiness responses retain the original `documents` and `steps` arrays and add `document_items` and `step_items` with stable IDs for local checklist state.
+- Checklist progress is device/browser-local only. It is not an application submission tracker and does not communicate with government portals.
+- The admin review queue flags verified records after 90 days. This is a JanSethu review policy, not a government scheme expiry rule.
+- Scheme record create/edit requires a complete JSON record with at least one criterion, documents, steps and HTTPS source URLs. Every edit clears the previous verification date/evidence and resets the record to `manual_review`.
+- The public UI adds a skip link, keyboard focus states, reduced-motion support and improved mobile navigation. The assistant feature has not been expanded in this release.
