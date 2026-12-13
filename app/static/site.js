@@ -18,14 +18,35 @@
   if (searchForm) searchForm.addEventListener("submit", event => {
     event.preventDefault();
     const term = ($("#hero-search-input")?.value || "").trim();
-    if (term) location.href = "/schemes?q="+encodeURIComponent(term);
+    if (term) location.href = "/search?q="+encodeURIComponent(term);
     else location.href = "/schemes";
   });
   const page = document.body.dataset.page;
-  if (page === "schemes" || page === "documents") loadDirectory(page);
+  if (page === "schemes" || page === "documents") loadDirectory(page);\n  if (page === "search") loadSearch();
   if (page === "record") loadRecord();
   if (page === "contact") setupContactForm();
   if (page === "guides") loadGuides();
+  async function loadSearch() {
+    const host=$("#search-results"); if(!host)return;
+    const query=new URLSearchParams(location.search).get("q")||"";
+    $("#search-query-label").textContent=query;
+    if(!query.trim()){host.innerHTML='<div class="empty-state">Enter a word or phrase to search schemes and public services.</div>';return;}
+    host.innerHTML='<div class="empty-state">Searching published schemes and services…</div>';
+    try{
+      const term=encodeURIComponent(query);
+      const [schemes,services]=await Promise.all([
+        fetch("/api/v3/catalog?type=scheme&q="+term+"&limit=100").then(r=>r.json()),
+        fetch("/api/v3/catalog?type=service&q="+term+"&limit=100").then(r=>r.json())
+      ]);
+      const records=[...(schemes.records||[]),...(services.records||[])];
+      $("#search-count").textContent=records.length+" published result"+(records.length===1?"":"s");
+      host.innerHTML=records.length?records.map(r=>{
+        const kind=r.record_type==="scheme"?"Scheme":"Public service";
+        const href=(r.record_type==="scheme"?"/scheme/":"/document/")+encodeURIComponent(r.id);
+        return '<article class="directory-card"><div class="meta"><span class="pill">'+kind+'</span><span class="pill">'+esc(r.region_id==="india"?"All India":(r.region_id||"").replaceAll("-"," "))+'</span></div><h3>'+esc(r.title)+'</h3><p>'+esc(r.summary||"")+'</p><a href="'+href+'">View details and next steps ↗</a></article>';
+      }).join(""):'<div class="empty-state">No published records matched that search. Try a different phrase or browse the scheme and document directories. Only verified catalogue records are shown.</div>';
+    }catch(_){host.innerHTML='<div class="empty-state">Search is temporarily unavailable. Please try again.</div>';}
+  }
   async function loadDirectory(kind) {
     const host = $("#directory-results");
     if (!host) return;
