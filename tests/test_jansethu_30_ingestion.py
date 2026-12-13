@@ -125,3 +125,48 @@ def test_legacy_scheme_bootstrap_copies_records_into_manual_review(monkeypatch, 
         record["status"] == ("verified" if record["id"] in expected_verified else "needs_review")
         for record in records
     )
+
+
+def test_field_mapping_converts_numeric_provider_ids_to_stable_slugs(monkeypatch, tmp_path):
+    _isolate(monkeypatch, tmp_path)
+    provider_record = {
+        "schemeId": 12345,
+        "schemeName": "National Demonstration Support",
+        "description": "A mapped source record for a test.",
+        "departmentName": "Government of India Department",
+        "categoryName": "general",
+        "geographicScope": "central",
+        "regionCode": "india",
+        "eligibilityRules": ["Meets the documented criteria."],
+        "requiredDocuments": ["Proof of identity."],
+        "applicationSteps": ["Use the official portal."],
+        "sourceLinks": [{
+            "title": "Official programme page",
+            "publisher": "Government of India",
+            "url": "https://example.gov.in/programme",
+        }],
+    }
+    mapping = {
+        "id": "schemeId",
+        "title": "schemeName",
+        "summary": "description",
+        "department": "departmentName",
+        "category": "categoryName",
+        "scope": "geographicScope",
+        "region_id": "regionCode",
+        "eligibility": "eligibilityRules",
+        "documents": "requiredDocuments",
+        "steps": "applicationSteps",
+        "sources": "sourceLinks",
+    }
+    result = ingest_records(
+        [provider_record],
+        "partner-feed",
+        "test-admin",
+        dry_run=True,
+        mapping=mapping,
+        default_type="scheme",
+    )
+    assert result["accepted"] == 1
+    assert result["invalid"] == 0
+    assert result["errors"] == []
