@@ -177,7 +177,7 @@ def _public_page(request: Request, page_type: str, title: str, description: str,
             "page_type": page_type, "title": title, "description": description,
             "canonical": str(request.base_url).rstrip("/") + request.url.path,
             "heading": heading, "intro": intro, "kicker": kicker,
-            "regions": regions, "blocks": blocks or [], **(extra_context or {}),
+            "regions": regions, "content_blocks": blocks or [], **(extra_context or {}),
         },
     )
 
