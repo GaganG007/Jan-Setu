@@ -5,6 +5,8 @@
   const queueBox = $("national-review-list");
   if (!resultBox || !queueBox) return;
   let lastPreview = null;
+  let lastPreviewFingerprint = null;
+  let previewKind = "manual";
   let nationalRecords = [];
 
   function esc(value) {
@@ -81,6 +83,8 @@
     try {
       const payload = buildImportPayload(true);
       lastPreview = payload;
+      lastPreviewFingerprint = JSON.stringify(payload);
+      previewKind = "manual";
       const result = await requestJson("/api/admin/v3/ingest","POST",payload);
       renderImportReport(result);
       await loadRuns();
@@ -94,13 +98,24 @@
     if (!lastPreview) return;
     button.disabled = true;
     try {
-      const payload = buildImportPayload(false);
-      const result = await requestJson("/api/admin/v3/ingest","POST",payload);
+      let result;
+      if (previewKind === "myscheme") {
+        result = await requestJson("/api/admin/v3/ingest/myscheme","POST",{dry_run:false});
+      } else {
+        const currentPayload = buildImportPayload(true);
+        if (JSON.stringify(currentPayload) !== lastPreviewFingerprint) {
+          throw new Error("The import changed after preview. Run Preview import again before committing.");
+        }
+        result = await requestJson("/api/admin/v3/ingest","POST",{...lastPreview,dry_run:false});
+      }
+      lastPreview = null;
+      lastPreviewFingerprint = null;
       renderImportReport(result);
       await Promise.all([loadRuns(),loadQueue(),loadNationalAudit()]);
     } catch (error) {
       resultBox.innerHTML += "<p class='admin-error'>" + esc(error.message) + "</p>";
-    } finally { button.disabled = true; }
+      button.disabled = false;
+    }
   }
   async function previewMyScheme() {
     const button = $("national-myscheme-preview");
@@ -108,8 +123,11 @@
     resultBox.textContent = "Contacting the configured, publisher-authorised myScheme endpoint…";
     try {
       const result = await requestJson("/api/admin/v3/ingest/myscheme","POST",{dry_run:true});
-      lastPreview = null;
+      lastPreview = {source_id:"myscheme-api-setu"};
+      lastPreviewFingerprint = null;
+      previewKind = "myscheme";
       renderImportReport(result);
+      $("national-import-commit").textContent = "Sync authorised myScheme records to review queue";
       await loadRuns();
     } catch (error) {
       resultBox.innerHTML = "<p class='admin-error'>" + esc(error.message) + "</p><p class='field-hint'>Configure API Setu subscription details and the exact API schema in the server .env. Do not put keys in the browser.</p>";
@@ -202,6 +220,21 @@
       message.className="admin-error";message.textContent=error.message;
       card.append(message);button.disabled=false;
     }
+  });
+  const invalidatePreview = () => {
+    if (!lastPreview) return;
+    lastPreview = null;
+    lastPreviewFingerprint = null;
+    $("national-import-commit").disabled = true;
+    $("national-import-commit").textContent = "Commit valid rows to review queue";
+    resultBox.insertAdjacentHTML("afterbegin","<p class='field-hint'>Import inputs changed. Preview again before committing.</p>");
+  };
+  [
+    "national-source-id","national-source-name","national-source-publisher","national-source-url",
+    "national-import-format","national-import-content","national-import-mapping","national-import-defaults"
+  ].forEach(id => {
+    $(id).addEventListener("input",invalidatePreview);
+    $(id).addEventListener("change",invalidatePreview);
   });
   $("national-import-preview").addEventListener("click",previewImport);
   $("national-import-commit").addEventListener("click",commitImport);
