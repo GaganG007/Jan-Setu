@@ -651,6 +651,42 @@ def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> dict[str, 
                 validated, "system-migration",
                 "Migrated from JanSethu 2.1. Recheck the current official notification and evidence before publishing in the 3.0 catalogue.",
             )
+            legacy_status = old.get("verification_status")
+            legacy_date = str(old.get("last_verified") or "")
+            legacy_note = str(old.get("verification_note") or "")
+            evidence_url = str(sources[0].get("url") or "")
+            carry_forward = False
+            if legacy_status == "verified" and len(legacy_note.strip()) >= 20 and evidence_url.startswith("https://"):
+                try:
+                    legacy_datetime = datetime.fromisoformat(legacy_date[:10]).replace(tzinfo=timezone.utc)
+                    age_days = (datetime.now(timezone.utc) - legacy_datetime).days
+                    carry_forward = 0 <= age_days <= REVIEW_FRESHNESS_DAYS
+                except (ValueError, TypeError):
+                    carry_forward = False
+            if carry_forward:
+                reviewer_note = (
+                    "Carried forward from the JanSethu 2.1 verified record within its 90-day review window. "
+                    + legacy_note.strip()
+                )
+                verify_national_record(
+                    record_id=record_id,
+                    status="verified",
+                    actor="system-migration",
+                    reviewer_note=reviewer_note[:2000],
+                    evidence_url=evidence_url,
+                )
+                with connect() as db:
+                    row = db.execute(
+                        "SELECT data_json FROM national_catalog_records WHERE record_id=?",
+                        (record_id,),
+                    ).fetchone()
+                    if row:
+                        migrated_data = json.loads(row["data_json"])
+                        migrated_data["last_verified"] = legacy_date
+                        db.execute(
+                            "UPDATE national_catalog_records SET data_json=?, last_verified=? WHERE record_id=?",
+                            (json.dumps(migrated_data, ensure_ascii=False), legacy_date, record_id),
+                        )
             imported += 1
         except (ValueError, TypeError, KeyError):
             skipped += 1
