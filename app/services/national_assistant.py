@@ -105,7 +105,7 @@ def _fallback_answer(record: dict[str, Any], language: str) -> str:
 
 
 def _normalise_phrase(value: str) -> str:
-    return " ".join(re.findall(r"[^\\W_]+", value.casefold(), flags=re.UNICODE))
+    return " ".join(re.findall(r"[^\W_]+", value.casefold(), flags=re.UNICODE))
 
 
 def answer_national_question(
