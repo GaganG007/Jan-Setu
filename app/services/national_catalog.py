@@ -193,6 +193,11 @@ def validate_national_record(raw: Any, expected_id: str | None = None) -> dict[s
             raise ValueError(f"{scope} records need a matching region_id")
     if scope in {"district", "local_body"} and region_id not in REGION_BY_ID:
         raise ValueError("District/local-body records must identify their parent State or Union Territory")
+    if scope == "district":
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", str(record.get("district_id") or "")):
+            raise ValueError("District-scoped records need a lowercase district_id")
+        if not str(record.get("district_name") or "").strip():
+            raise ValueError("District-scoped records need a district_name")
     for field in ("title", "summary", "department", "category"):
         if not isinstance(record.get(field), str) or not record[field].strip():
             raise ValueError(f"{field} is required")
@@ -343,6 +348,7 @@ def verify_national_record(
 def search_national_catalog(
     record_type: str | None = None,
     region_id: str | None = None,
+    district_id: str | None = None,
     category: str | None = None,
     query: str | None = None,
     limit: int = 30,
@@ -363,6 +369,13 @@ def search_national_catalog(
         else:
             clauses.append("region_id IN ('india', ?)")
             params.append(region_id)
+    if district_id:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", district_id):
+            raise ValueError("district_id must be a lowercase slug")
+        if not region_id or region_id == "india":
+            raise ValueError("Select a State/UT when filtering by district")
+        clauses.append("(scope IN ('central','state','union_territory') OR json_extract(data_json, '$.district_id')=?)")
+        params.append(district_id)
     if category:
         clauses.append("category=?")
         params.append(category)
@@ -385,8 +398,12 @@ def search_national_catalog(
         ).fetchall()
     return {"total": total, "limit": limit, "offset": offset, "records": [_record_from_row(row) for row in rows]}
 
-def verified_national_records(region_id: str | None = None, limit: int = 10000) -> list[dict[str, Any]]:
-    """Return verified records for retrieval; regional views also include Central records."""
+def verified_national_records(
+    region_id: str | None = None,
+    district_id: str | None = None,
+    limit: int = 10000,
+) -> list[dict[str, Any]]:
+    """Return verified records for retrieval; district views include Central, State and selected district."""
     clauses = ["status='verified'"]
     params: list[Any] = []
     if region_id:
@@ -397,6 +414,13 @@ def verified_national_records(region_id: str | None = None, limit: int = 10000) 
         else:
             clauses.append("region_id IN ('india', ?)")
             params.append(region_id)
+    if district_id:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", district_id):
+            raise ValueError("district_id must be a lowercase slug")
+        if not region_id or region_id == "india":
+            raise ValueError("Select a State/UT when filtering by district")
+        clauses.append("(scope IN ('central','state','union_territory') OR json_extract(data_json, '$.district_id')=?)")
+        params.append(district_id)
     with connect() as db:
         rows = db.execute(
             f"""SELECT data_json FROM national_catalog_records
@@ -483,3 +507,127 @@ def list_national_audit(limit: int = 100) -> list[dict[str, Any]]:
             "reviewer_note": row["reviewer_note"], "created_at": row["created_at"],
         })
     return events
+
+
+def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> int:
+    """Mirror the researched 2.1 scheme catalogue into the 3.0 unified directory."""
+    aliases = {
+        "delhi": "delhi",
+        "andaman and nicobar islands": "andaman-nicobar",
+        "dadra and nagar haveli and daman and diu": "dadra-nagar-haveli-daman-diu",
+    }
+    inserted = 0
+    now = _now()
+    with connect() as db:
+        for scheme in legacy_schemes:
+            scheme_id = str(scheme.get("id") or "").strip()
+            if not scheme_id or db.execute(
+                "SELECT 1 FROM national_catalog_records WHERE record_id=?",
+                ("scheme-" + scheme_id,),
+            ).fetchone():
+                continue
+            state = str(scheme.get("state") or "").strip()
+            state_key = state.casefold()
+            region_id = "india" if state_key in {"all india", "india", "central"} else aliases.get(state_key)
+            if not region_id:
+                region_id = next(
+                    (key for key, region in REGION_BY_ID.items() if region["name"].casefold() == state_key),
+                    None,
+                )
+            if not region_id:
+                continue
+            scope = "central" if region_id == "india" else (
+                "state" if REGION_BY_ID[region_id]["kind"] == "state" else "union_territory"
+            )
+            sources = scheme.get("sources") or []
+            if not sources:
+                continue
+            stored_status = scheme.get("stored_verification_status") or scheme.get("verification_status") or "manual_review"
+            status = "verified" if stored_status == "verified" and not scheme.get("review_due", False) else "needs_review"
+            record = {
+                "id": "scheme-" + scheme_id,
+                "record_type": "scheme",
+                "scope": scope,
+                "region_id": region_id,
+                "category": scheme.get("category") or "general",
+                "title": scheme.get("name") or scheme_id,
+                "summary": scheme.get("description") or "",
+                "department": (sources[0].get("publisher") if sources else None) or "Government department",
+                "eligibility": scheme.get("criteria") or [],
+                "documents": scheme.get("documents") or [],
+                "steps": scheme.get("steps") or [],
+                "benefits": scheme.get("benefits") or "",
+                "official_url": (sources[0].get("url") if sources else None),
+                "application_url": scheme.get("application_url"),
+                "sources": sources,
+                "tags": scheme.get("audiences") or [],
+                "languages": ["en", "kn", "hi"],
+                "source_record_id": scheme_id,
+                "verification_note": scheme.get("verification_note") or "",
+                "last_verified": scheme.get("last_verified") if status == "verified" else None,
+                "status": status,
+            }
+            db.execute(
+                """INSERT INTO national_catalog_records
+                   (record_id, record_type, scope, region_id, category, status, data_json,
+                    created_at, updated_at, last_verified)
+                   VALUES (?, 'scheme', ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    record["id"], scope, region_id, record["category"], status,
+                    json.dumps(record, ensure_ascii=False), now, now, record["last_verified"],
+                ),
+            )
+            db.execute(
+                """INSERT INTO national_catalog_audit
+                   (record_id, actor, action, old_value_json, new_value_json, reviewer_note, created_at)
+                   VALUES (?, 'system', 'legacy_scheme_catalogue_migrated', NULL, ?, ?, ?)""",
+                (
+                    record["id"], json.dumps(record, ensure_ascii=False),
+                    "Imported from the previously reviewed JanSethu scheme catalogue; existing verification status preserved.",
+                    now,
+                ),
+            )
+            inserted += 1
+    return inserted
+
+
+def bootstrap_curated_records(records: list[dict[str, Any]]) -> int:
+    """Insert reviewed, source-backed initial service records once."""
+    inserted = 0
+    now = _now()
+    with connect() as db:
+        for raw in records:
+            record = dict(raw)
+            record_id = str(record.get("id") or "")
+            if not record_id or db.execute(
+                "SELECT 1 FROM national_catalog_records WHERE record_id=?", (record_id,)
+            ).fetchone():
+                continue
+            status = record.get("status", "needs_review")
+            if status not in {"verified", "needs_review"}:
+                status = "needs_review"
+            if status == "verified" and (not record.get("last_verified") or not record.get("verification_note") or len(record.get("verification_note", "")) < 20):
+                status = "needs_review"
+            record["status"] = status
+            db.execute(
+                """INSERT INTO national_catalog_records
+                   (record_id, record_type, scope, region_id, category, status, data_json,
+                    created_at, updated_at, last_verified)
+                   VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                (
+                    record_id, record["record_type"], record["scope"], record["region_id"],
+                    record["category"], status, json.dumps(record, ensure_ascii=False),
+                    now, now, record.get("last_verified") if status == "verified" else None,
+                ),
+            )
+            db.execute(
+                """INSERT INTO national_catalog_audit
+                   (record_id, actor, action, old_value_json, new_value_json, reviewer_note, created_at)
+                   VALUES (?, 'system', 'curated_service_seed_added', NULL, ?, ?, ?)""",
+                (
+                    record_id, json.dumps(record, ensure_ascii=False),
+                    record.get("verification_note", "Initial curated service seed."), now,
+                ),
+            )
+            inserted += 1
+    return inserted
