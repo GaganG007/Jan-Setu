@@ -99,3 +99,53 @@ Edited records return to review. Verified records older than 90 days automatical
 
 ## Coverage reporting
 Report total indexed records, scheme/service split, verified/review/outdated split, State/UT coverage, district coverage and completeness of key fields. Do not claim "all schemes in India" or full national coverage until a source-by-source coverage audit supports that claim.
+
+
+## Official geography layer: Local Government Directory (LGD)
+
+JanSethu keeps administrative geography separate from scheme/service guidance. LGD codes identify official administrative units; they do not verify a scheme, certificate requirement or application procedure.
+
+Official starting points:
+- LGD portal: https://lgdirectory.gov.in/
+- Ministry of Panchayati Raj LGD: https://panchayat.gov.in/en/lgd/
+- OGD Local Government Directory dataset catalogue: https://data.gov.in/catalog/local-government-directory-lgd
+
+### Supported hierarchy records
+
+The current model supports State, District, Sub-district, Block, Village, Rural Local Body, Urban Local Body, Panchayat, Ward and Traditional Local Body. Each unit has an official LGD code and administrative level, English name and optional local-language name, parent LGD code, State/UT and optional district identifiers, dataset title/URL/update date, and a separate JanSethu verification status and review history.
+
+### Import and verify
+
+1. Download the relevant LGD CSV/JSON export from the official LGD or OGD source.
+2. Record the exact dataset title, official URL and last-updated date shown by the publisher.
+3. In /admin, open the LGD section, select the unit type, upload the dataset and map its actual columns to JanSethu field names.
+4. Preview the import. Review invalid rows, duplicate LGD codes and changed records.
+5. Commit the preview. New and changed records enter needs_review; they are not public.
+6. Check the official dataset and hierarchy. Verify only with an official LGD/OGD evidence URL and a reviewer note.
+7. A dataset refresh that changes a locality resets that unit to needs_review; do not silently carry the old approval forward.
+
+Supported field mapping example (adapt the paths to the real downloaded file):
+
+```json
+{
+  "lgd_code": "districtCode",
+  "name_english": "districtNameEnglish",
+  "name_local": "districtNameLocal",
+  "state_name": "stateNameEnglish",
+  "district_id": "districtSlug",
+  "parent_lgd_code": "parentCode"
+}
+```
+
+The importer accepts JSON/CSV files up to 50 MB and 50,000 rows. It validates that the source URL uses HTTPS on an approved LGD/OGD domain: data.gov.in, lgdirectory.gov.in or panchayat.gov.in. The exact dataset schema varies by LGD export; inspect headers and map them explicitly rather than assuming a universal column format.
+
+### Locality directory APIs
+
+- GET /api/v3/locations?region=karnataka&type=district&q=tumakuru — verified locality search.
+- GET /api/v3/districts?region=karnataka — districts discovered from verified LGD records and verified district-scoped services.
+- GET /api/admin/v3/locations?status=needs_review — protected review queue.
+- POST /api/admin/v3/locations/ingest — preview/commit location import; defaults to dry run.
+- POST /api/admin/v3/locations/{lgd_code}/verification — set verification status.
+- GET /api/admin/v3/locations/audit — locality audit history.
+
+Local-body coverage is not yet populated nationwide. The infrastructure can accept these official codes, but each downloaded dataset must be imported, mapped and reviewed.
