@@ -152,7 +152,8 @@ JanSethu 3.0 adds a national catalogue for **government schemes** and **citizen-
 - JSON/CSV ingestion with field mapping, validation, deduplication, dry-run preview, import history and commit-to-review workflow.
 - Configurable myScheme API connector for a publisher-approved HTTPS endpoint and credentials.
 - National admin review queue, evidence links, audit history and 90-day source-review freshness policy.
-- Coverage dashboard and official discovery-directory links.
+- Coverage dashboard with per-State/UT counts for schemes, services and verified LGD location units.
+- LGD-coded administrative hierarchy directory with separate import, review and public browsing workflows for States, districts, sub-districts, blocks, villages, Panchayats, municipalities and wards.
 - Existing 2.1 catalogue migration: fresh 2.1 records marked verified retain their current verification state within the 90-day window; records already marked manual review remain in the review queue.
 - Initial district-specific income-certificate service records for Tumakuru and Bidar, Karnataka. Their fee, time and document guidance are deliberately kept district-scoped and sourced to each district administration.
 
@@ -161,7 +162,8 @@ JanSethu 3.0 adds a national catalogue for **government schemes** and **citizen-
 ### Public 3.0 API
 
 - `GET /api/v3/regions` — All India, States and UTs.
-- `GET /api/v3/districts?region=karnataka` — Districts for which verified local records exist.
+- `GET /api/v3/districts?region=karnataka` — Districts for which verified LGD or service records exist.
+- `GET /api/v3/locations?region=karnataka&type=district&q=tumakuru` — Search verified LGD-coded localities.
 - `GET /api/v3/sources` — Official scheme/service discovery sources and their integration status.
 - `GET /api/v3/coverage` — Region-by-region scheme/service and verification counts.
 - `GET /api/v3/catalog?type=service&region=karnataka&district=tumakuru&q=income` — Search verified records.
@@ -179,7 +181,11 @@ Configure the admin username and password in the local `.env` file, then visit `
 - `POST /api/admin/v3/ingest` — JSON/CSV import. Defaults to `dry_run: true`; explicitly set `false` only after inspecting the preview.
 - `POST /api/admin/v3/ingest/myscheme` — Preview a configured, publisher-authorised myScheme API source.
 - `GET /api/admin/v3/ingest/runs` — Import history.
-- `GET /api/admin/v3/audit` — Review audit log.
+- `GET /api/admin/v3/audit` — Scheme/service review audit log.
+- `GET /api/admin/v3/locations?status=needs_review` — LGD location review queue.
+- `POST /api/admin/v3/locations/ingest` — Preview/commit official LGD JSON/CSV location datasets. Defaults to preview.
+- `POST /api/admin/v3/locations/{lgd_code}/verification` — Verify, return to review, mark outdated or archive a locality.
+- `GET /api/admin/v3/locations/audit` — LGD locality review audit log.
 
 JSON records may be supplied in canonical JanSethu format or mapped from a source response using field paths. CSV array/object fields (eligibility, documents, steps, sources, tags, languages and translations) must contain valid JSON. Limits: 10 MB per import file and 5,000 records per import.
 
@@ -196,11 +202,25 @@ MYSCHEME_API_AUTH_HEADER=Authorization
 MYSCHEME_API_AUTH_PREFIX=Bearer
 MYSCHEME_RESPONSE_PATH=
 MYSCHEME_FIELD_MAP={"id":"id","title":"title","summary":"description","department":"department","category":"category","scope":"scope","region_id":"region_id","eligibility":"eligibility","documents":"documents","steps":"steps","sources":"sources"}
+
+MYSCHEME_PAGE_PARAM=
+MYSCHEME_PAGE_SIZE_PARAM=
+MYSCHEME_PAGE_START=1
+MYSCHEME_PAGE_SIZE=100
+MYSCHEME_MAX_PAGES=50
+MYSCHEME_HAS_MORE_PATH=
+MYSCHEME_NEXT_PAGE_PATH=
 ```
+
+Only set pagination parameters that match the endpoint contract issued for your approved subscription. The connector rejects repeated pages and fails instead of silently treating a max-page truncation as complete.
 
 **UMANG and National Portal of India:** included as official discovery references. JanSethu does not assume a full unauthenticated public API exists for their catalogues. Integrations must follow each programme's published access terms.
 
 **Open data:** use data.gov.in datasets only when the dataset owner, metadata, licence/terms, publication date and update frequency are suitable. It is a supplementary source, not a complete scheme register.
+
+**Local Government Directory (LGD):** JanSethu references the Ministry of Panchayati Raj LGD as the source for official State, District, Sub-district, village and rural/urban local-body codes. The public location directory accepts verified LGD records. Download the relevant official LGD/OGD CSV or JSON dataset, record the dataset title, URL and update date, map the exact source columns, preview it in the `/admin` LGD panel and commit it to review. A locality code is not itself proof of a scheme or service procedure; those records must still cite their own issuing department. Start here: https://lgdirectory.gov.in/ and https://data.gov.in/catalog/local-government-directory-lgd.
+
+**API Setu access:** the myScheme connector is not usable until the authorised consumer and publisher subscription flow is completed. For a student hackathon, coordinate the request through your faculty mentor or authorised institution representative. See [`docs/APISETU_ACCESS_REQUEST.md`](docs/APISETU_ACCESS_REQUEST.md).
 
 ### Data quality and citizen safety
 
@@ -216,5 +236,6 @@ MYSCHEME_FIELD_MAP={"id":"id","title":"title","summary":"description","departmen
 ### Hackathon material
 
 See [`docs/HACKATHON_PITCH.md`](docs/HACKATHON_PITCH.md) for the problem statement, architecture, differentiation, demo script, impact framing and limitations.
-See [`docs/NATIONAL_DATA_INGESTION.md`](docs/NATIONAL_DATA_INGESTION.md) for source access, import formats and the verification process.
+See [`docs/NATIONAL_DATA_INGESTION.md`](docs/NATIONAL_DATA_INGESTION.md) for source access, scheme/service ingestion and LGD locality import.
+See [`docs/APISETU_ACCESS_REQUEST.md`](docs/APISETU_ACCESS_REQUEST.md) for the institution-led myScheme API access checklist.
 See [`app/data/national_catalog_record.schema.json`](app/data/national_catalog_record.schema.json) for the canonical record schema.
