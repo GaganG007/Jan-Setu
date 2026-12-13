@@ -705,7 +705,7 @@ def bootstrap_curated_national_records(records: list[dict[str, Any]]) -> dict[st
             record = validate_national_record(raw)
             with connect() as db:
                 existing = db.execute(
-                    """SELECT data_json, verification_status, last_verified
+                    """SELECT data_json, status, last_verified
                        FROM national_catalog_records WHERE record_id=?""",
                     (record["id"],),
                 ).fetchone()
