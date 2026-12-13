@@ -50,9 +50,9 @@ def _score(query_tokens: set[str], record: dict[str, Any]) -> int:
     return sum(1 for token in query_tokens if token in record_tokens)
 
 
-def _format_items(items: list[Any]) -> str:
+def _format_items(items: list[Any], empty_message: str = "Not specified in the verified JanSethu record.") -> str:
     if not items:
-        return "Not specified in the verified JanSethu record."
+        return empty_message
     return "\n".join(
         f"{index}. {item if isinstance(item, str) else json.dumps(item, ensure_ascii=False)}"
         for index, item in enumerate(items, 1)
@@ -78,20 +78,21 @@ def _fallback_answer(record: dict[str, Any], language: str) -> str:
         f"{labels['coverage']}: {region} ({record.get('scope', 'not specified')})",
         f"{labels['about']}: {summary or labels['unknown']}",
         f"{labels['eligibility']}:",
-        _format_items(eligibility),
+        _format_items(eligibility, labels["unknown"]),
         f"{labels['documents']}:",
-        _format_items(documents),
+        _format_items(documents, labels["unknown"]),
         f"{labels['steps']}:",
-        _format_items(steps),
+        _format_items(steps, labels["unknown"]),
         f"{labels['benefits']}: {benefits or labels['unknown']}",
-        f"{labels['fees']}: {record.get('fees') or labels['unknown']}",
-        f"{labels['time']}: {record.get('processing_time') or labels['unknown']}",
+        f"{labels['fees']}: {translations.get('fees') or record.get('fees') or labels['unknown']}",
+        f"{labels['time']}: {translations.get('processing_time') or record.get('processing_time') or labels['unknown']}",
+        f"{labels['validity']}: {translations.get('validity') or record.get('validity') or labels['unknown']}",
     ]
     if record.get("application_url"):
         lines.append(f"Apply / official portal: {record['application_url']}")
     elif record.get("official_url"):
         lines.append(f"Official information: {record['official_url']}")
-    lines.append("This is guidance from a verified source record, not an official approval or eligibility decision.")
+    lines.append(labels["disclaimer"])
     if language != "en":
         missing_fields = [field for field in ("summary", "eligibility", "documents", "steps")
                           if not (translations.get({"summary":"description"}.get(field, field)) or translations.get(field))]
