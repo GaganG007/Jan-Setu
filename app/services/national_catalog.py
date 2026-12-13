@@ -592,7 +592,7 @@ def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> dict[str, 
     imported = 0
     skipped = 0
     for old in legacy_schemes:
-        record_id = str(old.get("id", "")).strip()
+        record_id = str(old.get("id", "")).strip().casefold()
         if not record_id:
             skipped += 1
             continue
