@@ -88,6 +88,7 @@ class NationalAssistantRequest(BaseModel):
     query: str = Field(min_length=2, max_length=1500)
     language: Literal["en", "kn", "hi"] = "en"
     region_id: str | None = Field(default=None, max_length=80)
+    district_id: str | None = Field(default=None, max_length=100)
 
 
 class VerificationUpdate(BaseModel):
