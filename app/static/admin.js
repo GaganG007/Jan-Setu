@@ -35,8 +35,8 @@ function renderSchemes(){
   list.innerHTML=schemes.map(s=>{
     const source=(s.sources||[])[0]||{};
     const due=s.review_due
-      ? "<p class='review-due'><b>Review due</b> · "+esc(s.review_due_reason||"Check current official evidence")+"</p>"
-      : "<p class='review-current'>Verified on "+esc(s.last_verified||"date unavailable")+"</p>";
+      ? "<p class='review-due'><b>Review due</b> · "+esc(s.review_due_reason||"Check current official evidence")+"</p><p class='field-hint'>Last verified: "+esc(s.last_verified||"Not yet verified")+"</p>"
+      : "<p class='review-current'>Verified on "+esc(s.last_verified||"date unavailable")+" · Next review by "+esc(s.next_review_date||"date unavailable")+"</p>";
     const editor=JSON.stringify(editorRecord(s),null,2);
     return "<article class='admin-card' data-scheme='"+esc(s.id)+"'>"+
       "<div class='admin-card-top'><h3>"+esc(s.name)+"</h3><span class='pill "+(s.review_due?"warn":"")+"'>"+esc(s.verification_status.replaceAll("_"," "))+"</span></div>"+
