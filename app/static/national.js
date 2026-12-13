@@ -31,6 +31,16 @@
     const items = (data.regions || []).filter(item => item.kind === "state" || item.kind === "union_territory");
     regionNames = Object.fromEntries(items.map(item => [item.id, item.name]));
     setOptions(region, items, "All India");
+
+    // The legacy eligibility finder also covers every State/UT, not just the
+    // handful that happened to be present in its original static HTML.
+    const profileState = document.querySelector("#profile select[name='state']");
+    if (profileState) {
+      const selected = profileState.value;
+      profileState.innerHTML = "<option value=''>Choose your State / UT</option>" +
+        items.map(item => "<option value='" + esc(item.name) + "'>" + esc(item.name) + "</option>").join("");
+      if (items.some(item => item.name === selected)) profileState.value = selected;
+    }
   }
   async function loadDistricts() {
     district.disabled = true;
