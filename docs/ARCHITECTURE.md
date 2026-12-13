@@ -83,7 +83,8 @@ No import path publishes a record automatically. Creation and edit force `needs_
 | `app/main.py` | HTTP routes, protected admin endpoints and startup |
 | `app/services/eligibility.py` | Deterministic scheme rule evaluation |
 | `app/services/national_catalog.py` | Regions, sources, canonical record validation, search, verification, coverage and audit |
-| `app/services/national_ingestion.py` | JSON/CSV parsing, mapping, deduplication, import-run history and optional authorised myScheme connector |
+| `app/services/national_ingestion.py` | JSON/CSV parsing, mapping, deduplication, import-run history, optional authorised myScheme connector and LGD location imports |
+| `national_location_units` | LGD-coded State/district/sub-district/village/local-body hierarchy with independent review status |
 | `app/services/national_assistant.py` | Verified-record retrieval, location clarification and grounded answer formatting |
 | `app/static/national.js` | Public directory, filters, paging and coverage display |
 | `app/static/voice.js` | National assistant API client, voice input/output and explicit location selectors |
@@ -102,7 +103,7 @@ The main catalogue table stores:
 - `data_json`: title, summary, department, eligibility, documents, steps, fees, timing, source provenance and optional translations.
 - `last_verified`, `created_at`, `updated_at`: review and lifecycle metadata.
 
-Separate tables store source-directory metadata, verification audit events and import-run summaries.
+Separate tables store source-directory metadata, verification audit events, import-run summaries and LGD-coded location units. LGD locations are not treated as scheme/service records and do not become published until independently reviewed.
 
 ## Security and privacy boundaries
 
@@ -116,4 +117,4 @@ Separate tables store source-directory metadata, verification audit events and i
 
 ## Current technical boundary
 
-The directory and data model are national in scope. The current demo dataset is intentionally small and does not represent all Indian schemes or services. The legacy eligibility matcher still uses the original 18 scheme records. myScheme API access remains dependent on the publisher-authorised API Setu process; UMANG and India.gov are discovery references, not scraped catalogues.
+The directory and data model are national in scope. The current demo dataset is intentionally small and does not represent all Indian schemes or services. LGD locality import supports the national administrative hierarchy, but no LGD dataset is preloaded. The legacy eligibility matcher still uses the original 18 scheme records. myScheme API access remains dependent on the publisher-authorised API Setu process; UMANG and India.gov are discovery references, not scraped catalogues.
