@@ -157,7 +157,7 @@ def answer_national_question(
     if not district_id:
         for record in candidates:
             name = str(record.get("district_name") or "")
-            aliases = set(str(item) for item in record.get("aliases", []))
+            aliases = set(str(item) for item in record.get("district_aliases", []))
             if name:
                 aliases.add(name)
             if any((" " + _normalise_phrase(alias) + " ") in normalized_query for alias in aliases if alias.strip()):
