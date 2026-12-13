@@ -106,6 +106,8 @@
     <div class="assistant-controls">
       <label class="assistant-region-label" for="assistant-region">Your State / Union Territory <span>(optional for Central schemes)</span></label>
       <select id="assistant-region" class="assistant-region-select"><option value="">Ask me when location is needed</option></select>
+      <label class="assistant-region-label" for="assistant-district">District <span>(when applicable)</span></label>
+      <select id="assistant-district" class="assistant-region-select" disabled><option value="">Select your State/UT first</option></select>
       <form id="assistant-form" class="assistant-form">
         <input id="assistant-query" type="text" maxlength="1500" placeholder="How do I apply for an income certificate?" data-i18n-placeholder="assistantPlaceholder" required>
         <button class="button" type="submit" data-i18n="askButton">Ask</button>
