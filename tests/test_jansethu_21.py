@@ -166,3 +166,15 @@ def test_verified_record_requires_review_after_ninety_days(monkeypatch, tmp_path
     assert scheme["stored_verification_status"] == "verified"
     assert scheme["verification_status"] == "manual_review"
     assert scheme["review_due"] is True
+
+
+def test_admin_rejects_cross_site_origin(monkeypatch):
+    auth = ("test-admin", "a-long-test-password")
+    monkeypatch.setenv("JANSETHU_ADMIN_USERNAME", auth[0])
+    monkeypatch.setenv("JANSETHU_ADMIN_PASSWORD", auth[1])
+    response = client.get(
+        "/api/admin/schemes",
+        auth=auth,
+        headers={"Origin": "https://attacker.invalid", "Host": "testserver"},
+    )
+    assert response.status_code == 403
