@@ -78,7 +78,10 @@ def _validate_scheme_record(raw: Any, expected_id: str | None = None) -> dict[st
         url = source.get("url", "")
         if not isinstance(url, str):
             raise ValueError(f"Source {index + 1} must include a URL string")
-        parsed = urlparse(url)
+        try:
+            parsed = urlparse(url)
+        except ValueError as error:
+            raise ValueError(f"Source {index + 1} must use a valid HTTPS URL") from error
         if parsed.scheme != "https" or not parsed.hostname:
             raise ValueError(f"Source {index + 1} must use a valid HTTPS URL")
         if not source.get("title") or not source.get("publisher"):
@@ -87,7 +90,10 @@ def _validate_scheme_record(raw: Any, expected_id: str | None = None) -> dict[st
     if application_url:
         if not isinstance(application_url, str):
             raise ValueError("Application URL must be a URL string")
-        parsed = urlparse(application_url)
+        try:
+            parsed = urlparse(application_url)
+        except ValueError as error:
+            raise ValueError("Application URL must use a valid HTTPS URL") from error
         if parsed.scheme != "https" or not parsed.hostname:
             raise ValueError("Application URL must use a valid HTTPS URL")
     for field in ("documents", "steps"):
