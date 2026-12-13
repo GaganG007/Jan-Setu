@@ -353,3 +353,20 @@ body.dark .scheme-json-editor summary{color:#aabaff}
   .national-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .national-review-controls{grid-template-columns:1fr}
 }
+
+
+/* Expanded public catalogue details */
+.national-catalog-form{grid-template-columns:1fr 1.05fr 1.05fr 1.6fr auto}
+.national-record-details{margin:13px 0;padding:10px 11px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.national-record-details summary{cursor:pointer;font-size:10px;font-weight:700;color:var(--teal)}
+.national-record-details h5{font:700 10px Manrope;margin:12px 0 5px}
+.national-record-details ul{margin:5px 0 9px;padding-left:18px}
+.national-record-details li,.national-missing{font-size:10px;color:var(--muted);line-height:1.65;margin:4px 0}
+.national-record-facts{display:grid;gap:8px;margin:12px 0 2px}
+.national-record-facts div{padding-top:7px;border-top:1px solid var(--line)}
+.national-record-facts dt{font-size:9px;font-weight:700;color:var(--teal)}
+.national-record-facts dd{margin:3px 0 0;font-size:10px;color:var(--muted);line-height:1.6}
+.national-card-sources{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.national-card-sources a{font-size:9px;color:var(--teal)}
+@media(max-width:1050px){.national-catalog-form{grid-template-columns:1fr 1fr 1fr}.national-catalog-form .national-query{grid-column:1/-1}.national-catalog-form .button{grid-column:1/-1;justify-content:center}}
+@media(max-width:650px){.national-catalog-form{grid-template-columns:1fr}.national-catalog-form .national-query,.national-catalog-form .button{grid-column:auto}}
