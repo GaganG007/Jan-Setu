@@ -107,6 +107,48 @@
     <h3>National catalogue audit</h3>
     <div id="national-audit-list" class="audit-list"><p>Loading audit events…</p></div>
   </section>
+
+  <section class="admin-editor national-admin-editor" id="lgd-import">
+    <div class="admin-editor-head"><div>
+      <div class="eyebrow">LOCAL GOVERNMENT DIRECTORY / MINISTRY OF PANCHAYATI RAJ</div>
+      <h2>Import official LGD location codes</h2>
+      <p class="field-hint">Import district, sub-district, village, block, Panchayat, municipality and ward exports. Location records remain in review until verified.</p>
+    </div></div>
+    <div class="national-import-grid">
+      <label>Dataset ID<input id="lgd-source-id" value="lgd-districts" maxlength="80"></label>
+      <label>Dataset title<input id="lgd-source-title" value="Local Government Directory (LGD) — Districts" maxlength="180"></label>
+      <label>Publisher<input id="lgd-source-publisher" value="Ministry of Panchayati Raj, Government of India" maxlength="180"></label>
+      <label>Official dataset URL<input id="lgd-source-url" type="url" value="https://data.gov.in/resource/local-government-directory-lgd-districts" required></label>
+      <label>Export format<select id="lgd-import-format"><option value="csv">CSV</option><option value="json">JSON</option></select></label>
+    </div>
+    <label for="lgd-import-content">Official LGD CSV / JSON export</label>
+    <textarea id="lgd-import-content" rows="10" spellcheck="false" placeholder="Paste one LGD dataset export here. Large datasets can be imported in state-wise batches."></textarea>
+    <label for="lgd-import-mapping">Field mapping JSON (district CSV default)</label>
+    <textarea id="lgd-import-mapping" rows="8" spellcheck="false">{
+  "lgd_code": ["districtCode", "district_code", "lgd_code"],
+  "unit_type": "unit_type",
+  "region_id": ["stateNameEnglish", "state_name_english", "state_name"],
+  "name_english": ["districtNameEnglish", "district_name_english", "district_name"],
+  "name_local": ["districtNameLocal", "district_name_local"],
+  "district_name": ["districtNameEnglish", "district_name_english", "district_name"],
+  "state_code": ["stateCode", "state_code"],
+  "parent_lgd_code": ["stateCode", "state_code"]
+}</textarea>
+    <label for="lgd-import-defaults">Default values JSON</label>
+    <textarea id="lgd-import-defaults" rows="3" spellcheck="false">{
+  "unit_type": "district"
+}</textarea>
+    <div class="admin-actions">
+      <button class="button" type="button" id="lgd-import-preview">Preview LGD import</button>
+      <button class="button" type="button" id="lgd-import-commit" disabled>Commit LGD units to review</button>
+    </div>
+    <p class="field-hint">Official OGD LGD datasets are updated monthly. Record the source's update date and import districts first; then add sub-district, village and local-body datasets in manageable batches. Do not use private or unofficial district lists as the source of official location codes.</p>
+    <div id="lgd-import-result" class="national-import-result" aria-live="polite"><p>No LGD import preview yet.</p></div>
+    <div class="admin-catalogue-head"><h3>LGD location review queue</h3><label class="admin-search-label" for="lgd-review-type">Unit type</label>
+      <select id="lgd-review-type"><option value="">All unit types</option><option value="district">District</option><option value="subdistrict">Sub-district</option><option value="block">Block</option><option value="village">Village</option><option value="panchayat">Panchayat</option><option value="rural_local_body">Rural local body</option><option value="urban_local_body">Urban local body</option><option value="ward">Ward</option></select>
+    </div>
+    <div id="lgd-review-list" class="national-review-list"><p>Loading LGD location queue…</p></div>
+  </section>
 </main>
 <footer><a class="brand" href="/"><span class="brand-mark">J</span><span>JanSethu<small>PUBLIC BENEFITS, MADE CLEAR</small></span></a><p>Admin access is protected by HTTP Basic authentication. Use HTTPS when deployed.</p><span>© 2026 JanSethu</span></footer>
 <script src="/static/admin.js"></script>
