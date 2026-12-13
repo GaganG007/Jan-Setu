@@ -157,6 +157,7 @@ This branch begins the pan-India expansion. The 3.0 foundation keeps **governmen
 - `GET /api/v3/coverage` — region-by-region catalogue and verification counts.
 - `GET /api/v3/catalog?type=scheme|service&region=karnataka&q=income` — search verified records.
 - `GET /api/v3/catalog/{record_id}` — fetch a verified record.
+- `POST /api/v3/assistant` — retrieve verified scheme/service records and provide grounded guidance; asks for State/UT when needed.
 - `GET /api/admin/v3/catalog` — protected review catalogue.
 - `POST /api/admin/v3/catalog` and `PUT /api/admin/v3/catalog/{record_id}` — protected record creation/editing; both require re-review.
 - `POST /api/admin/v3/catalog/{record_id}/verification` — protected verification state change.
