@@ -86,6 +86,7 @@ def answer_national_question(
     query: str,
     language: str = "en",
     region_id: str | None = None,
+    district_id: str | None = None,
 ) -> dict[str, Any]:
     language = language if language in LANGUAGE_NAMES else "en"
     query_tokens = _tokens(query)
@@ -106,6 +107,21 @@ def answer_national_question(
         }
 
     candidates = verified_national_records(region_id=region_id, limit=10000)
+    normalized_query = " " + " ".join(re.findall(r"[^\\W_]+", query.casefold(), flags=re.UNICODE)) + " "
+    # Detect district names only from verified district-scoped records.
+    if not district_id:
+        for candidate in candidates:
+            district_name = str(candidate.get("district_name") or "").strip()
+            aliases = {district_name, *(str(item) for item in candidate.get("district_aliases", []))}
+            for alias in aliases:
+                normalized_alias = " " + " ".join(re.findall(r"[^\\W_]+", alias.casefold(), flags=re.UNICODE)) + " "
+                if alias and normalized_alias in normalized_query:
+                    district_id = candidate.get("district_id")
+                    break
+            if district_id:
+                break
+    if district_id:
+        candidates = verified_national_records(region_id=region_id, district_id=district_id, limit=10000)
     ranked = sorted(
         (( _score(query_tokens, record), record) for record in candidates),
         key=lambda item: (item[0], item[1].get("title", "")),
@@ -150,12 +166,36 @@ def answer_national_question(
             "region_options": [{"id": selected_region, "name": REGION_BY_ID[selected_region]["name"]}],
         }
 
+    # A district-only procedure must never be treated as the default for an entire State.
+    district_records = [
+        record for record in relevant
+        if record.get("scope") in {"district", "local_body"} and record.get("district_id")
+    ]
+    if district_records and not district_id:
+        options_by_id = {}
+        for record in district_records:
+            identifier = str(record["district_id"])
+            options_by_id[identifier] = {
+                "id": identifier,
+                "name": str(record.get("district_name") or identifier),
+            }
+        return {
+            "answer": "I found location-specific instructions. Choose your district so I can show the correct local process.",
+            "sources": [],
+            "records": [],
+            "mode": "clarification",
+            "needs_clarification": True,
+            "clarification_question": "Which district are you applying from?",
+            "district_options": list(options_by_id.values()),
+        }
+
     context = [{
         "id": record["id"],
         "record_type": record["record_type"],
         "title": record["title"],
         "scope": record["scope"],
         "region": REGION_BY_ID.get(record.get("region_id"), {}).get("name", "All India"),
+        "district": record.get("district_name"),
         "summary": record.get("summary"),
         "eligibility": record.get("eligibility", []),
         "documents": record.get("documents", []),
