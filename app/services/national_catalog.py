@@ -147,6 +147,28 @@ def initialize_national_catalog() -> None:
                 data_json TEXT NOT NULL,
                 updated_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS national_location_units (
+                lgd_code TEXT PRIMARY KEY,
+                unit_type TEXT NOT NULL,
+                region_id TEXT NOT NULL,
+                name_english TEXT NOT NULL,
+                name_local TEXT,
+                district_id TEXT,
+                district_name TEXT,
+                parent_lgd_code TEXT,
+                source_dataset_title TEXT NOT NULL,
+                source_url TEXT NOT NULL,
+                source_updated_on TEXT,
+                status TEXT NOT NULL,
+                data_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                last_verified TEXT
+            );
+            CREATE INDEX IF NOT EXISTS idx_national_locations_region_status
+                ON national_location_units(region_id, status, unit_type);
+            CREATE INDEX IF NOT EXISTS idx_national_locations_district
+                ON national_location_units(region_id, district_id, status);
             """
         )
         now = _now()
@@ -713,3 +735,293 @@ def expire_stale_national_records(review_after_days: int = 90) -> int:
             )
             changed += 1
     return changed
+
+
+LGD_UNIT_TYPES = {
+    "state", "district", "subdistrict", "block", "village",
+    "panchayat", "rural_local_body", "urban_local_body", "ward",
+}
+
+
+def validate_lgd_location(raw: Any) -> dict[str, Any]:
+    if not isinstance(raw, dict):
+        raise ValueError("LGD location must be an object")
+    record = dict(raw)
+    code = str(record.get("lgd_code") or "").strip()
+    if not re.fullmatch(r"[0-9]{1,20}", code):
+        raise ValueError("LGD code must be a numeric official identifier")
+    unit_type = str(record.get("unit_type") or "").strip().casefold().replace("-", "_").replace(" ", "_")
+    aliases = {
+        "sub_district": "subdistrict",
+        "tehsil": "subdistrict",
+        "taluk": "subdistrict",
+        "taluka": "subdistrict",
+        "municipality": "urban_local_body",
+        "municipal_corporation": "urban_local_body",
+        "gram_panchayat": "panchayat",
+        "rural_local_body": "rural_local_body",
+        "urban_local_body": "urban_local_body",
+    }
+    unit_type = aliases.get(unit_type, unit_type)
+    if unit_type not in LGD_UNIT_TYPES:
+        raise ValueError("Unsupported LGD unit type")
+    region_id = str(record.get("region_id") or "").strip().casefold().replace("_", "-").replace(" ", "-")
+    if region_id not in REGION_BY_ID:
+        region_id = next(
+            (key for key, value in REGION_BY_ID.items() if value["name"].casefold() == str(record.get("region_id") or "").strip().casefold()),
+            "",
+        )
+    if region_id not in REGION_BY_ID:
+        raise ValueError("LGD record must map to one of India's official States/UTs")
+    name = str(record.get("name_english") or "").strip()
+    if not name:
+        raise ValueError("LGD English name is required")
+    district_id = str(record.get("district_id") or "").strip().casefold().replace("_", "-").replace(" ", "-") or None
+    district_name = str(record.get("district_name") or "").strip() or None
+    if unit_type == "district":
+        district_id = district_id or re.sub(r"[^a-z0-9]+", "-", name.casefold()).strip("-")
+        district_name = district_name or name
+    elif unit_type not in {"state"}:
+        if not district_id or not district_name:
+            raise ValueError("Non-district local units require their parent district ID and name")
+    parent_code = str(record.get("parent_lgd_code") or "").strip() or None
+    if unit_type not in {"state", "district"} and not parent_code:
+        raise ValueError("Sub-district, village and local-body records need a parent LGD code")
+    dataset_title = str(record.get("source_dataset_title") or "").strip()
+    source_url = str(record.get("source_url") or "").strip()
+    try:
+        parsed = urlparse(source_url)
+    except ValueError as error:
+        raise ValueError("LGD source URL must be a valid HTTPS URL") from error
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("LGD source URL must be a valid HTTPS URL")
+    if not dataset_title:
+        raise ValueError("LGD dataset title is required")
+    record.update({
+        "lgd_code": code,
+        "unit_type": unit_type,
+        "region_id": region_id,
+        "name_english": name,
+        "name_local": str(record.get("name_local") or "").strip() or None,
+        "district_id": district_id,
+        "district_name": district_name,
+        "parent_lgd_code": parent_code,
+        "source_dataset_title": dataset_title,
+        "source_url": source_url,
+        "source_updated_on": str(record.get("source_updated_on") or "").strip() or None,
+        "status": "needs_review",
+        "last_verified": None,
+    })
+    return record
+
+
+def save_lgd_location(record: dict[str, Any], actor: str, reviewer_note: str = "") -> dict[str, Any]:
+    now = _now()
+    with connect() as db:
+        existing = db.execute(
+            "SELECT data_json FROM national_location_units WHERE lgd_code=?",
+            (record["lgd_code"],),
+        ).fetchone()
+        old = json.loads(existing["data_json"]) if existing else None
+        saved = dict(record)
+        saved["status"] = "needs_review"
+        saved["last_verified"] = None
+        db.execute(
+            """INSERT INTO national_location_units
+               (lgd_code, unit_type, region_id, name_english, name_local, district_id,
+                district_name, parent_lgd_code, source_dataset_title, source_url,
+                source_updated_on, status, data_json, created_at, updated_at, last_verified)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'needs_review', ?, ?, ?, NULL)
+               ON CONFLICT(lgd_code) DO UPDATE SET
+                unit_type=excluded.unit_type, region_id=excluded.region_id,
+                name_english=excluded.name_english, name_local=excluded.name_local,
+                district_id=excluded.district_id, district_name=excluded.district_name,
+                parent_lgd_code=excluded.parent_lgd_code,
+                source_dataset_title=excluded.source_dataset_title,
+                source_url=excluded.source_url, source_updated_on=excluded.source_updated_on,
+                status='needs_review', data_json=excluded.data_json,
+                updated_at=excluded.updated_at, last_verified=NULL""",
+            (
+                saved["lgd_code"], saved["unit_type"], saved["region_id"],
+                saved["name_english"], saved.get("name_local"), saved.get("district_id"),
+                saved.get("district_name"), saved.get("parent_lgd_code"),
+                saved["source_dataset_title"], saved["source_url"], saved.get("source_updated_on"),
+                json.dumps(saved, ensure_ascii=False), now, now,
+            ),
+        )
+        db.execute(
+            """INSERT INTO national_catalog_audit
+               (record_id, actor, action, old_value_json, new_value_json, reviewer_note, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (
+                "lgd:" + saved["lgd_code"], actor,
+                "lgd_location_updated_needs_review" if old else "lgd_location_created_needs_review",
+                json.dumps(old, ensure_ascii=False) if old else None,
+                json.dumps(saved, ensure_ascii=False), reviewer_note, now,
+            ),
+        )
+    return saved
+
+
+def verify_lgd_location(
+    lgd_code: str,
+    status: str,
+    actor: str,
+    reviewer_note: str,
+    evidence_url: str | None = None,
+) -> dict[str, Any] | None:
+    if status not in {"verified", "needs_review", "outdated", "archived"}:
+        raise ValueError("Unsupported LGD review status")
+    if status == "verified":
+        if len(reviewer_note.strip()) < 20:
+            raise ValueError("A verification note of at least 20 characters is required")
+        if not evidence_url:
+            raise ValueError("Official LGD evidence URL is required")
+        try:
+            parsed = urlparse(evidence_url)
+        except ValueError as error:
+            raise ValueError("Evidence URL must be a valid HTTPS URL") from error
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ValueError("Evidence URL must be a valid HTTPS URL")
+    with connect() as db:
+        row = db.execute(
+            "SELECT data_json FROM national_location_units WHERE lgd_code=?",
+            (str(lgd_code),),
+        ).fetchone()
+        if not row:
+            return None
+        old = json.loads(row["data_json"])
+        if status == "verified":
+            original_host = (urlparse(old.get("source_url", "")).hostname or "").casefold()
+            evidence_host = (urlparse(evidence_url or "").hostname or "").casefold()
+            if evidence_host != original_host and not evidence_host.endswith((".gov.in", ".nic.in", ".gov")):
+                raise ValueError("Evidence must match the original LGD source or an official government domain")
+        updated = dict(old)
+        updated["status"] = status
+        updated["review_note"] = reviewer_note.strip()
+        updated["verification_evidence_url"] = evidence_url if status == "verified" else None
+        updated["last_verified"] = _now() if status == "verified" else None
+        now = _now()
+        db.execute(
+            """UPDATE national_location_units SET status=?, data_json=?,
+               last_verified=?, updated_at=? WHERE lgd_code=?""",
+            (status, json.dumps(updated, ensure_ascii=False), updated["last_verified"], now, str(lgd_code)),
+        )
+        db.execute(
+            """INSERT INTO national_catalog_audit
+               (record_id, actor, action, old_value_json, new_value_json, reviewer_note, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?)""",
+            (
+                "lgd:" + str(lgd_code), actor, "lgd_location_status_" + status,
+                json.dumps(old, ensure_ascii=False), json.dumps(updated, ensure_ascii=False),
+                reviewer_note, now,
+            ),
+        )
+        return updated
+
+
+def list_admin_lgd_locations(
+    region_id: str | None = None,
+    unit_type: str | None = None,
+    status: str | None = None,
+    limit: int = 300,
+) -> list[dict[str, Any]]:
+    clauses = ["1=1"]
+    params: list[Any] = []
+    if region_id:
+        if region_id not in REGION_BY_ID:
+            raise ValueError("Unknown State/UT")
+        clauses.append("region_id=?")
+        params.append(region_id)
+    if unit_type:
+        if unit_type not in LGD_UNIT_TYPES:
+            raise ValueError("Unsupported LGD unit type")
+        clauses.append("unit_type=?")
+        params.append(unit_type)
+    if status:
+        if status not in {"needs_review", "verified", "outdated", "archived"}:
+            raise ValueError("Unsupported LGD location status")
+        clauses.append("status=?")
+        params.append(status)
+    with connect() as db:
+        rows = db.execute(
+            f"""SELECT data_json FROM national_location_units WHERE {' AND '.join(clauses)}
+                ORDER BY unit_type, name_english COLLATE NOCASE LIMIT ?""",
+            [*params, max(1, min(int(limit), 2000))],
+        ).fetchall()
+    return [json.loads(row["data_json"]) for row in rows]
+
+
+def search_verified_lgd_locations(
+    region_id: str | None = None,
+    unit_type: str | None = None,
+    district_id: str | None = None,
+    query: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+) -> dict[str, Any]:
+    clauses = ["status='verified'"]
+    params: list[Any] = []
+    if region_id:
+        if region_id not in REGION_BY_ID:
+            raise ValueError("Unknown State/UT")
+        clauses.append("region_id=?")
+        params.append(region_id)
+    if unit_type:
+        if unit_type not in LGD_UNIT_TYPES:
+            raise ValueError("Unsupported LGD unit type")
+        clauses.append("unit_type=?")
+        params.append(unit_type)
+    if district_id:
+        clauses.append("district_id=?")
+        params.append(district_id)
+    if query:
+        clauses.append("(lower(name_english) LIKE ? OR lower(coalesce(name_local,'')) LIKE ? OR lgd_code LIKE ?)")
+        needle = "%" + query.strip().casefold() + "%"
+        params.extend([needle, needle, needle])
+    where = " AND ".join(clauses)
+    limit = max(1, min(int(limit), 100))
+    offset = max(0, int(offset))
+    with connect() as db:
+        total = db.execute(
+            f"SELECT COUNT(*) AS count FROM national_location_units WHERE {where}",
+            params,
+        ).fetchone()["count"]
+        rows = db.execute(
+            f"""SELECT data_json FROM national_location_units WHERE {where}
+                ORDER BY name_english COLLATE NOCASE LIMIT ? OFFSET ?""",
+            [*params, limit, offset],
+        ).fetchall()
+    return {"total": total, "limit": limit, "offset": offset, "records": [json.loads(row["data_json"]) for row in rows]}
+
+
+def lgd_location_coverage() -> dict[str, Any]:
+    with connect() as db:
+        rows = db.execute(
+            """SELECT region_id, unit_type, status, COUNT(*) AS count
+               FROM national_location_units GROUP BY region_id, unit_type, status"""
+        ).fetchall()
+    counts: dict[str, dict[str, int]] = {}
+    for row in rows:
+        key = counts.setdefault(row["region_id"], {"districts": 0, "subdistricts": 0, "villages": 0, "local_bodies": 0, "verified": 0, "needs_review": 0})
+        if row["unit_type"] == "district":
+            key["districts"] += row["count"]
+        elif row["unit_type"] == "subdistrict":
+            key["subdistricts"] += row["count"]
+        elif row["unit_type"] == "village":
+            key["villages"] += row["count"]
+        elif row["unit_type"] in {"panchayat", "block", "rural_local_body", "urban_local_body", "ward"}:
+            key["local_bodies"] += row["count"]
+        if row["status"] == "verified":
+            key["verified"] += row["count"]
+        elif row["status"] == "needs_review":
+            key["needs_review"] += row["count"]
+    return {
+        "units_total": sum(sum(value[field] for field in ("districts","subdistricts","villages","local_bodies")) for value in counts.values()),
+        "verified_total": sum(value["verified"] for value in counts.values()),
+        "by_region": [
+            {"id": region["id"], "name": region["name"],
+             **counts.get(region["id"], {"districts":0,"subdistricts":0,"villages":0,"local_bodies":0,"verified":0,"needs_review":0})}
+            for region in REGIONS
+        ],
+    }
