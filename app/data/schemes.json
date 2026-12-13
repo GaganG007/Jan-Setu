@@ -631,6 +631,94 @@
     }
   },
   {
+    "id": "self-pmmy",
+    "name": "Pradhan Mantri MUDRA Yojana (PMMY)",
+    "category": "self_employed",
+    "state": "All India",
+    "audiences": [
+      "self_employed"
+    ],
+    "description": "Institutional, collateral-free credit for eligible non-corporate micro-enterprises engaged in income-generating manufacturing, trading, services and allied agricultural activities.",
+    "benefits": "Term loan and working-capital facilities through participating lenders. Shishu, Kishor and Tarun categories go up to ₹10 lakh; Tarun Plus can go up to ₹20 lakh for entrepreneurs who have successfully repaid a previous Tarun loan. Credit remains subject to lender appraisal.",
+    "criteria": [
+      {
+        "field": "micro_enterprise",
+        "op": "eq",
+        "value": true,
+        "label": "Business qualifies as a micro-enterprise under current PMMY rules"
+      },
+      {
+        "field": "non_corporate_enterprise",
+        "op": "eq",
+        "value": true,
+        "label": "Enterprise is non-corporate"
+      },
+      {
+        "field": "income_generating_activity",
+        "op": "eq",
+        "value": true,
+        "label": "Enterprise undertakes an income-generating activity"
+      },
+      {
+        "field": "business_activity_type",
+        "op": "in",
+        "value": [
+          "manufacturing",
+          "trading",
+          "service",
+          "allied_agri"
+        ],
+        "label": "Activity is in an eligible manufacturing, trading, service or allied-agriculture sector"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Business/activity plan and estimated loan requirement",
+      "KYC and business identity documents requested by the participating lender",
+      "Business address/registration or activity evidence where applicable",
+      "Bank statements and financial records requested during lender appraisal"
+    ],
+    "steps": [
+      "Confirm that the activity and enterprise fit the current PMMY lender guidelines",
+      "Choose an appropriate loan category and participating bank/NBFC/MFI",
+      "Submit the application and supporting documents through the lender or official JanSamarth route",
+      "Complete lender appraisal; scheme discovery does not guarantee loan sanction"
+    ],
+    "application_url": "https://www.jansamarth.in/home",
+    "verification_status": "verified",
+    "verification_note": "Department of Financial Services PMMY page updated 8 January 2026 and DFS Annual Report 2025–26 describe eligible business sectors, collateral-free institutional lending and Tarun Plus conditions.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Department of Financial Services — Pradhan Mantri MUDRA Yojana",
+        "publisher": "Ministry of Finance, Government of India",
+        "url": "https://www.financialservices.gov.in/pradhan-mantri-mudra-yojana",
+        "checked_on": "2026-12-13",
+        "source_date": "Page updated 08 January 2026"
+      },
+      {
+        "title": "DFS Annual Report 2025–26 — PMMY",
+        "publisher": "Department of Financial Services",
+        "url": "https://financialservices.gov.in/sites/default/files/2026-05/DFS-ANNUAL-REPORT-ENGLISH-2025-26.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Annual Report 2025–26"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಮುದ್ರಾ ಯೋಜನೆ",
+        "description": "ಆದಾಯ ಸೃಷ್ಟಿಸುವ ಉತ್ಪಾದನೆ, ವ್ಯಾಪಾರ, ಸೇವೆ ಮತ್ತು ಕೃಷಿ-ಸಂಬಂಧಿತ ಚಟುವಟಿಕೆಗಳಲ್ಲಿ ತೊಡಗಿರುವ ಅರ್ಹ ಸಣ್ಣ, ಕಾರ್ಪೊರೇಟ್ ಅಲ್ಲದ ಉದ್ಯಮಗಳಿಗೆ ಬ್ಯಾಂಕ್ ಸಾಲ ಸೌಲಭ್ಯ.",
+        "benefits": "ಪಾಲ್ಗೊಳ್ಳುವ ಸಾಲದಾತರಿಂದ ಅವಧಿ ಸಾಲ ಮತ್ತು ಕಾರ್ಯನಿಧಿ ಸೌಲಭ್ಯ. ಸಾಲ ಮಂಜೂರು ಸಾಲದಾತರ ಪರಿಶೀಲನೆಗೆ ಒಳಪಟ್ಟಿರುತ್ತದೆ."
+      },
+      "hi": {
+        "name": "प्रधानमंत्री मुद्रा योजना",
+        "description": "आय-सृजन करने वाले विनिर्माण, व्यापार, सेवा और कृषि-संबद्ध गतिविधियों में लगे पात्र गैर-कॉर्पोरेट सूक्ष्म उद्यमों के लिए संस्थागत ऋण सुविधा।",
+        "benefits": "भाग लेने वाले ऋणदाताओं के माध्यम से सावधि ऋण और कार्यशील पूँजी। ऋण स्वीकृति ऋणदाता के मूल्यांकन पर निर्भर करती है।"
+      }
+    }
+  },
+  {
     "id": "self-pm-svanidhi",
     "name": "PM Street Vendor's AtmaNirbhar Nidhi (PM-SVANidhi)",
     "category": "self_employed",
@@ -693,81 +781,6 @@
       "hi": {
         "name": "पीएम स्वनिधि",
         "description": "पात्र रेहड़ी-पटरी विक्रेताओं के लिए कार्यशील पूँजी और वित्तीय समावेशन सहायता।"
-      }
-    }
-  },
-  {
-    "id": "self-pm-sym",
-    "name": "Pradhan Mantri Shram Yogi Maandhan (PM-SYM)",
-    "category": "self_employed",
-    "state": "All India",
-    "audiences": [
-      "self_employed"
-    ],
-    "description": "Voluntary contributory pension scheme for eligible unorganised workers, including many own-account and self-employed workers.",
-    "benefits": "Monthly pension after meeting contribution and age conditions; beneficiary and Central Government make matching contributions.",
-    "criteria": [
-      {
-        "field": "age",
-        "op": "between",
-        "value": [
-          18,
-          40
-        ],
-        "label": "Entry age is 18–40 years"
-      },
-      {
-        "field": "monthly_income",
-        "op": "lte",
-        "value": 15000,
-        "label": "Monthly income does not exceed ₹15,000"
-      },
-      {
-        "field": "covered_by_epfo_esic_nps",
-        "op": "eq",
-        "value": false,
-        "label": "Not covered by EPFO, ESIC or NPS"
-      },
-      {
-        "field": "income_tax_payer",
-        "op": "eq",
-        "value": false,
-        "label": "Not an income-tax payer"
-      }
-    ],
-    "any_of": [],
-    "exclusions": [],
-    "documents": [
-      "Age and income self-declaration",
-      "Bank account details for enrolment through official channels",
-      "Other identity/e-KYC documents as required at CSC/official portal"
-    ],
-    "steps": [
-      "Check the latest PM-SYM rules and contribution chart",
-      "Confirm age, monthly income and exclusion criteria",
-      "Enrol through an authorised CSC or official PM-SYM portal"
-    ],
-    "application_url": "https://maandhan.in/",
-    "verification_status": "manual_review",
-    "verification_note": "Official annual report describes voluntary contributory scheme and entry conditions; confirm latest contribution and administrative rules before recommendation.",
-    "last_verified": "2026-12-13",
-    "sources": [
-      {
-        "title": "Ministry of Labour & Employment — PM-SYM description",
-        "publisher": "Ministry of Labour and Employment",
-        "url": "https://www.labour.gov.in/static/uploads/2025/06/91e0210df5cca17eb6579e88e9a9c690.pdf",
-        "checked_on": "2026-12-13",
-        "source_date": "Annual Report 2024–25"
-      }
-    ],
-    "translations": {
-      "kn": {
-        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಶ್ರಮ ಯೋಗಿ ಮಾನ್-ಧನ್",
-        "description": "ಅಸಂಘಟಿತ ವಲಯದ ಅರ್ಹ ಕಾರ್ಮಿಕರಿಗೆ ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆ ಆಧಾರಿತ ಪಿಂಚಣಿ ಯೋಜನೆ."
-      },
-      "hi": {
-        "name": "प्रधानमंत्री श्रम योगी मानधन",
-        "description": "पात्र असंगठित श्रमिकों के लिए स्वैच्छिक अंशदायी पेंशन योजना।"
       }
     }
   },
@@ -1113,62 +1126,70 @@
     }
   },
   {
-    "id": "senior-ignoaps",
-    "name": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
+    "id": "senior-ayushman-vay-vandana",
+    "name": "Ayushman Vay Vandana — AB PM-JAY for Senior Citizens",
     "category": "senior_citizen",
     "state": "All India",
     "audiences": [
       "senior_citizen"
     ],
-    "description": "Central social-assistance pension for eligible older persons from BPL households. State-level amounts and application processes may add conditions/top-ups.",
-    "benefits": "Central assistance is supplemented or administered through State/UT arrangements; check current State pension amount.",
+    "description": "Ayushman Bharat PM-JAY health cover extended to all Indian citizens aged 70 years and above, irrespective of socio-economic status.",
+    "benefits": "Up to ₹5 lakh per family per year for secondary and tertiary care hospitalisation. For senior citizens aged 70+ in families already covered by AB PM-JAY, an additional top-up cover of up to ₹5 lakh per year is available exclusively for them.",
     "criteria": [
       {
         "field": "age",
         "op": "gte",
-        "value": 60,
-        "label": "Applicant is at least 60 years old"
+        "value": 70,
+        "label": "Applicant is at least 70 years old"
       },
       {
-        "field": "bpl_household",
+        "field": "indian_national",
         "op": "eq",
         "value": true,
-        "label": "Applicant belongs to a BPL household under the applicable identification process"
+        "label": "Applicant is an Indian citizen"
       }
     ],
     "any_of": [],
     "exclusions": [],
     "documents": [
-      "Age proof",
-      "BPL/eligible household record as accepted by State/UT",
-      "Bank/post-office account details through authorised channels"
+      "Aadhaar for enrolment and mandatory Aadhaar-based e-KYC, as specified by NHA",
+      "Additional details requested during official beneficiary verification"
     ],
     "steps": [
-      "Contact the State/UT social-welfare or pension office",
-      "Confirm current BPL identification and State top-up rules",
-      "Apply through the official State/UT pension process"
+      "Check the current Ayushman Vay Vandana enrolment instructions",
+      "Complete Aadhaar-based e-KYC through the official beneficiary portal or authorised channel",
+      "Confirm empanelled hospitals and family-level cover details before treatment"
     ],
-    "application_url": "https://nsap.nic.in/",
-    "verification_status": "manual_review",
-    "verification_note": "Central age/BPL basis is documented; State/UT pension rates, selection lists and current application rules need local verification.",
+    "application_url": "https://beneficiary.nha.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "PIB release dated 29 October 2026 confirms continuing nationwide implementation, age 70+ eligibility irrespective of socio-economic status and up to ₹5 lakh per family per year.",
     "last_verified": "2026-12-13",
     "sources": [
       {
-        "title": "Ministry of Rural Development — NSAP/IGNOAPS annual report",
-        "publisher": "Ministry of Rural Development",
-        "url": "https://rural.gov.in/sites/default/files/Annual%20Report%202023-24%20English.pdf",
+        "title": "PIB — Ayushman Vay Vandana completes two years (29 October 2026)",
+        "publisher": "Ministry of Health and Family Welfare, Government of India",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2330009&lang=1&reg=6",
         "checked_on": "2026-12-13",
-        "source_date": "Annual Report 2023–24"
+        "source_date": "29 October 2026"
+      },
+      {
+        "title": "NHA — Senior Citizen AB-PMJAY FAQs",
+        "publisher": "National Health Authority",
+        "url": "https://nha.gov.in/img/resources/English_FAQs_related_to_the_benefits_for_senior_citizens.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Official NHA FAQ"
       }
     ],
     "translations": {
       "kn": {
-        "name": "ಇಂದಿರಾ ಗಾಂಧಿ ರಾಷ್ಟ್ರೀಯ ವೃದ್ಧಾಪ್ಯ ಪಿಂಚಣಿ ಯೋಜನೆ",
-        "description": "ಅನ್ವಯಿಸುವ BPL ಕುಟುಂಬಗಳ ಹಿರಿಯ ನಾಗರಿಕರಿಗೆ ಕೇಂದ್ರ ಸಾಮಾಜಿಕ ಸಹಾಯ ಪಿಂಚಣಿ."
+        "name": "ಆಯುಷ್ಮಾನ್ ವಯ ವಂದನಾ — ಹಿರಿಯ ನಾಗರಿಕರಿಗೆ AB PM-JAY",
+        "description": "ಸಾಮಾಜಿಕ-ಆರ್ಥಿಕ ಸ್ಥಿತಿಯನ್ನು ಲೆಕ್ಕಿಸದೆ 70 ವರ್ಷ ಅಥವಾ ಅದಕ್ಕಿಂತ ಹೆಚ್ಚಿನ ವಯಸ್ಸಿನ ಎಲ್ಲಾ ಭಾರತೀಯ ನಾಗರಿಕರಿಗೆ ಆಯುಷ್ಮಾನ್ ಭಾರತ್ PM-JAY ಆರೋಗ್ಯ ರಕ್ಷಣೆ.",
+        "benefits": "ದ್ವಿತೀಯ ಮತ್ತು ತೃತೀಯ ಹಂತದ ಆಸ್ಪತ್ರೆ ಚಿಕಿತ್ಸೆಗೆ ಕುಟುಂಬಕ್ಕೆ ವರ್ಷಕ್ಕೆ ₹5 ಲಕ್ಷದವರೆಗೆ ಆರೋಗ್ಯ ರಕ್ಷಣೆ."
       },
       "hi": {
-        "name": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना",
-        "description": "लागू BPL परिवारों के वरिष्ठ नागरिकों के लिए केंद्रीय सामाजिक सहायता पेंशन।"
+        "name": "आयुष्मान वय वंदना — वरिष्ठ नागरिकों के लिए AB PM-JAY",
+        "description": "सामाजिक-आर्थिक स्थिति की परवाह किए बिना 70 वर्ष या उससे अधिक आयु के सभी भारतीय नागरिकों के लिए आयुष्मान भारत PM-JAY स्वास्थ्य सुरक्षा।",
+        "benefits": "द्वितीयक और तृतीयक अस्पताल उपचार के लिए प्रति परिवार प्रति वर्ष ₹5 लाख तक स्वास्थ्य कवर।"
       }
     }
   },
