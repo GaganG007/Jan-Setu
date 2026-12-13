@@ -234,6 +234,7 @@ async def application_readiness(payload: ReadinessRequest):
         "step_items": [{"id": f"{scheme['id']}:step:{index}", "label": item} for index, item in enumerate(steps)],
         "application_url": scheme.get("application_url"),
         "sources": scheme.get("sources", []),
+        "translations": scheme.get("translations", {}),
         "notice": "Preparation checklist only. Completing it does not submit an application or confirm eligibility. Confirm the latest official requirements before submitting.",
     }
 
