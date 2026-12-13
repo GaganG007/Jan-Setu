@@ -1,309 +1,1315 @@
 [
   {
-    "id": "central-pmss",
-    "name": "Post-Matric Scholarship catalogue",
+    "id": "student-pm-usp-csss",
+    "name": "PM-USP Central Sector Scholarship for College and University Students",
+    "category": "student",
     "state": "All India",
     "audiences": [
       "student"
     ],
-    "category": "Education",
-    "description": "A discovery pointer for post-matric scholarship opportunities. Actual eligibility differs by scheme, community, income, course and academic year.",
-    "benefits": "As specified in the current official notification.",
-    "criteria": [],
+    "description": "Merit-cum-means scholarship for eligible students pursuing regular college/university courses after Class XII.",
+    "benefits": "Financial assistance towards day-to-day higher-education expenses, subject to current guidelines.",
+    "criteria": [
+      {
+        "field": "class12_top_percentile",
+        "op": "eq",
+        "value": true,
+        "label": "Above the 80th percentile in the relevant Class XII board/stream"
+      },
+      {
+        "field": "regular_course",
+        "op": "eq",
+        "value": true,
+        "label": "Enrolled in a regular (not distance/correspondence) course"
+      },
+      {
+        "field": "annual_family_income",
+        "op": "lte",
+        "value": 450000,
+        "label": "Annual family income up to ₹4.5 lakh"
+      },
+      {
+        "field": "other_scholarship",
+        "op": "eq",
+        "value": false,
+        "label": "Not receiving another scholarship or fee reimbursement"
+      },
+      {
+        "field": "diploma_course",
+        "op": "eq",
+        "value": false,
+        "label": "Not enrolled in a diploma course"
+      },
+      {
+        "field": "post_class12_gap",
+        "op": "eq",
+        "value": false,
+        "label": "No disqualifying gap after Class XII"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
     "documents": [
-      "Current academic records",
-      "Income certificate if required by the scheme",
-      "Category certificate if required",
+      "Class XII marks/board details",
+      "Current admission and course proof",
+      "Income certificate",
       "Bank details only through the official application portal"
     ],
     "steps": [
-      "Read the current official notification",
-      "Confirm the applicable category and income conditions",
-      "Apply through the official portal if the scheme is open"
+      "Check the current PM-USP CSSS notification and application window",
+      "Confirm board percentile, course and income conditions",
+      "Apply through the National Scholarship Portal when the window is open"
     ],
-    "source": "https://scholarships.gov.in/",
-    "source_name": "National Scholarship Portal",
-    "verification": "Portal/catalogue pointer only. Select an individual scheme and verify its current official criteria before treating it as a potential match.",
+    "application_url": "https://scholarships.gov.in/",
+    "verification_status": "manual_review",
+    "verification_note": "Official FAQ located is for 2024–25; current 2026–27 conditions must be checked before automated matching.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Ministry of Education — PM-USP CSSS FAQ",
+        "publisher": "Ministry of Education",
+        "url": "https://www.education.gov.in/sites/upload_files/mhrd/files/upload_document/FAQs_PM_USP_CSSS_scheme.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "FAQ 2024–25"
+      }
+    ],
     "translations": {
       "kn": {
-        "name": "ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳ ಪಟ್ಟಿ",
-        "description": "ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳನ್ನು ಹುಡುಕಲು ಮಾರ್ಗದರ್ಶಿ. ನಿಜವಾದ ಅರ್ಹತೆ ಯೋಜನೆ, ಸಮುದಾಯ, ಆದಾಯ, ಕೋರ್ಸ್ ಮತ್ತು ಶೈಕ್ಷಣಿಕ ವರ್ಷದ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.",
-        "benefits": "ಪ್ರಸ್ತುತ ಅಧಿಕೃತ ಅಧಿಸೂಚನೆಯಲ್ಲಿ ತಿಳಿಸಿರುವಂತೆ.",
-        "documents": [
-          "ಪ್ರಸ್ತುತ ಶೈಕ್ಷಣಿಕ ದಾಖಲೆಗಳು",
-          "ಯೋಜನೆ ಕೇಳಿದರೆ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ",
-          "ಅಗತ್ಯವಿದ್ದರೆ ವರ್ಗ ಪ್ರಮಾಣಪತ್ರ",
-          "ಅಧಿಕೃತ ಅರ್ಜಿ ಪೋರ್ಟಲ್‌ನಲ್ಲಷ್ಟೇ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ನೀಡಿ"
-        ],
-        "steps": [
-          "ಪ್ರಸ್ತುತ ಅಧಿಕೃತ ಅಧಿಸೂಚನೆಯನ್ನು ಓದಿ",
-          "ಅನ್ವಯಿಸುವ ವರ್ಗ ಮತ್ತು ಆದಾಯದ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
-          "ಯೋಜನೆಗೆ ಅರ್ಜಿ ಸ್ವೀಕಾರ ಇದ್ದರೆ ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ"
-        ],
-        "verification": "ಪಟ್ಟಿ ಸೂಚನೆ ಮಾತ್ರ; ಯೋಜನೆಗೆ ಸಂಬಂಧಿಸಿದ ಪ್ರಸ್ತುತ ಅರ್ಹತೆ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+        "name": "PM-USP ಕಾಲೇಜು ಮತ್ತು ವಿಶ್ವವಿದ್ಯಾಲಯ ವಿದ್ಯಾರ್ಥಿವೇತನ",
+        "description": "12ನೇ ತರಗತಿಯ ನಂತರ ನಿಯಮಿತ ಕಾಲೇಜು/ವಿಶ್ವವಿದ್ಯಾಲಯ ಕೋರ್ಸ್ ಓದುತ್ತಿರುವ ಅರ್ಹ ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಮೆರಿಟ್-ಕಮ್-ಮೀನ್ಸ್ ವಿದ್ಯಾರ್ಥಿವೇತನ."
       },
       "hi": {
-        "name": "पोस्ट-मैट्रिक छात्रवृत्ति सूची",
-        "description": "पोस्ट-मैट्रिक छात्रवृत्ति अवसर खोजने के लिए एक शुरुआती सूची। वास्तविक पात्रता योजना, समुदाय, आय, पाठ्यक्रम और शैक्षणिक वर्ष के अनुसार बदलती है।",
-        "benefits": "वर्तमान आधिकारिक अधिसूचना के अनुसार।",
-        "documents": [
-          "वर्तमान शैक्षणिक रिकॉर्ड",
-          "योजना की मांग होने पर आय प्रमाणपत्र",
-          "आवश्यक होने पर श्रेणी प्रमाणपत्र",
-          "बैंक विवरण केवल आधिकारिक आवेदन पोर्टल पर दें"
-        ],
-        "steps": [
-          "वर्तमान आधिकारिक अधिसूचना पढ़ें",
-          "लागू श्रेणी और आय की शर्तें जाँचें",
-          "आवेदन खुले होने पर आधिकारिक पोर्टल से आवेदन करें"
-        ],
-        "verification": "यह केवल सूची-संदर्भ है; योजना-विशिष्ट वर्तमान पात्रता और तिथियाँ सत्यापित करें।"
+        "name": "PM-USP कॉलेज और विश्वविद्यालय छात्रवृत्ति",
+        "description": "कक्षा 12 के बाद नियमित कॉलेज/विश्वविद्यालय पाठ्यक्रम में पढ़ने वाले पात्र विद्यार्थियों के लिए मेरिट-कम-मीन्स छात्रवृत्ति।"
       }
     }
   },
   {
-    "id": "kar-ssp",
-    "name": "Karnataka State Scholarship Portal",
-    "state": "Karnataka",
+    "id": "student-top-class-sc",
+    "name": "Top Class Education for SC Students (2026–27)",
+    "category": "student",
+    "state": "All India",
     "audiences": [
       "student"
     ],
-    "category": "Education",
-    "description": "Karnataka scholarship service discovery. Specific scheme eligibility varies by department and notification.",
-    "benefits": "Varies by department and scheme.",
-    "criteria": [],
+    "description": "Financial support for SC students pursuing full-time studies beyond Class XII in institutions notified/empanelled by the Ministry.",
+    "benefits": "Financial support as specified in the 2026–27 guidelines, subject to institution slots and scheme conditions.",
+    "criteria": [
+      {
+        "field": "social_category",
+        "op": "eq",
+        "value": "SC",
+        "label": "Applicant belongs to the Scheduled Caste category"
+      },
+      {
+        "field": "course_after_class12",
+        "op": "eq",
+        "value": true,
+        "label": "Course is beyond Class XII"
+      },
+      {
+        "field": "full_time_course",
+        "op": "eq",
+        "value": true,
+        "label": "Enrolled in a full-time prescribed course"
+      },
+      {
+        "field": "institution_notified",
+        "op": "eq",
+        "value": true,
+        "label": "Institution is on the notified/empanelled list"
+      },
+      {
+        "field": "annual_family_income",
+        "op": "lte",
+        "value": 800000,
+        "label": "Annual family income up to ₹8 lakh"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
     "documents": [
-      "Identity proof only where officially required",
-      "Income/caste certificate where applicable",
+      "SC certificate",
+      "Admission proof from a notified institution",
+      "Income certificate",
       "Academic records"
     ],
     "steps": [
-      "Visit the Karnataka State Scholarship Portal",
-      "Select the applicable department scheme",
-      "Check the current notification and submit through the official process"
+      "Check the notified institution and available slot",
+      "Read the 2026–27 guidelines",
+      "Apply through the official scholarship portal"
     ],
-    "source": "https://ssp.postmatric.karnataka.gov.in/",
-    "source_name": "Karnataka SSP",
-    "verification": "Portal/catalogue pointer only. Select an individual scheme and verify its current official criteria before treating it as a potential match.",
+    "application_url": "https://scholarships.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "2026–27 guidelines are listed by the Ministry; slot availability and institution notification must be checked.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Department of Social Justice — Top Class Education for SC Students",
+        "publisher": "Department of Social Justice and Empowerment",
+        "url": "https://socialjustice.gov.in/schemes/27",
+        "checked_on": "2026-12-13",
+        "source_date": "2026–27 guidelines"
+      }
+    ],
     "translations": {
       "kn": {
-        "name": "ಕರ್ನಾಟಕ ರಾಜ್ಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್",
-        "description": "ಕರ್ನಾಟಕದ ವಿದ್ಯಾರ್ಥಿವೇತನ ಸೇವೆಗಳ ಮಾಹಿತಿ. ಪ್ರತಿ ಇಲಾಖೆಯ ಯೋಜನೆಗೆ ಅರ್ಹತೆ ಅಧಿಸೂಚನೆಯ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.",
-        "benefits": "ಇಲಾಖೆ ಮತ್ತು ಯೋಜನೆಯ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.",
-        "documents": [
-          "ಅಧಿಕೃತವಾಗಿ ಕೇಳಿದರೆ ಮಾತ್ರ ಗುರುತಿನ ದಾಖಲೆ",
-          "ಅನ್ವಯಿಸಿದರೆ ಆದಾಯ/ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ",
-          "ಶೈಕ್ಷಣಿಕ ದಾಖಲೆಗಳು"
-        ],
-        "steps": [
-          "ಕರ್ನಾಟಕ ರಾಜ್ಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ",
-          "ಅನ್ವಯಿಸುವ ಇಲಾಖೆಯ ಯೋಜನೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-          "ಪ್ರಸ್ತುತ ಅಧಿಸೂಚನೆ ಪರಿಶೀಲಿಸಿ ಅಧಿಕೃತ ವಿಧಾನದಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ"
-        ],
-        "verification": "ಪ್ರಸ್ತುತ ಯೋಜನೆ ಮತ್ತು ಇಲಾಖೆಯ ನಿಯಮಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+        "name": "SC ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಉನ್ನತ ಶಿಕ್ಷಣ ವಿದ್ಯಾರ್ಥಿವೇತನ",
+        "description": "12ನೇ ತರಗತಿಯ ನಂತರ ಅಧಿಸೂಚಿತ ಸಂಸ್ಥೆಗಳಲ್ಲಿ ಪೂರ್ಣಕಾಲಿಕ ಅಧ್ಯಯನ ಮಾಡುವ SC ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಆರ್ಥಿಕ ನೆರವು."
       },
       "hi": {
-        "name": "कर्नाटक राज्य छात्रवृत्ति पोर्टल",
-        "description": "कर्नाटक की छात्रवृत्ति सेवाओं की जानकारी। प्रत्येक विभाग की योजना के नियम अधिसूचना के अनुसार अलग होते हैं।",
-        "benefits": "विभाग और योजना के अनुसार अलग-अलग।",
-        "documents": [
-          "पहचान प्रमाण केवल आधिकारिक रूप से माँगे जाने पर",
-          "लागू होने पर आय/जाति प्रमाणपत्र",
-          "शैक्षणिक रिकॉर्ड"
-        ],
-        "steps": [
-          "कर्नाटक राज्य छात्रवृत्ति पोर्टल खोलें",
-          "संबंधित विभाग की योजना चुनें",
-          "वर्तमान अधिसूचना पढ़ें और आधिकारिक प्रक्रिया से आवेदन करें"
-        ],
-        "verification": "वर्तमान योजना और विभागीय नियम सत्यापित करें।"
+        "name": "SC विद्यार्थियों के लिए टॉप क्लास शिक्षा",
+        "description": "कक्षा 12 के बाद अधिसूचित संस्थानों में पूर्णकालिक अध्ययन करने वाले SC विद्यार्थियों के लिए वित्तीय सहायता।"
       }
     }
   },
   {
-    "id": "mah-mahadbt",
-    "name": "MahaDBT Post-Matric Scholarships",
+    "id": "student-maha-rajarshi-ebc",
+    "name": "Rajarshi Chhatrapati Shahu Maharaj Shikshan Shulkh Shishyavrutti (EBC/EWS)",
+    "category": "student",
     "state": "Maharashtra",
     "audiences": [
       "student"
     ],
-    "category": "Education",
-    "description": "Maharashtra's scholarship portal lists multiple department-specific post-matric schemes.",
-    "benefits": "Depends on the selected scheme.",
-    "criteria": [],
+    "description": "Maharashtra fee-support scheme for eligible EBC/EWS students admitted to eligible diploma, degree or postgraduate courses through CAP.",
+    "benefits": "Tuition and examination fee support at rates that vary by course, institution and student category.",
+    "criteria": [
+      {
+        "field": "state",
+        "op": "eq",
+        "value": "Maharashtra",
+        "label": "Maharashtra domicile"
+      },
+      {
+        "field": "economic_category",
+        "op": "in",
+        "value": [
+          "EBC",
+          "EWS"
+        ],
+        "label": "Belongs to the eligible EBC/EWS group"
+      },
+      {
+        "field": "admission_via_cap",
+        "op": "eq",
+        "value": true,
+        "label": "Admission through the Centralized Admission Process"
+      },
+      {
+        "field": "annual_family_income",
+        "op": "lte",
+        "value": 800000,
+        "label": "Annual family income up to ₹8 lakh"
+      },
+      {
+        "field": "other_scholarship",
+        "op": "eq",
+        "value": false,
+        "label": "Not receiving another scholarship/stipend"
+      },
+      {
+        "field": "family_beneficiaries",
+        "op": "lte",
+        "value": 2,
+        "label": "No more than two beneficiaries from the family in the current year"
+      },
+      {
+        "field": "previous_semester_attendance",
+        "op": "gte",
+        "value": 50,
+        "label": "At least 50% attendance in the previous semester (where applicable)"
+      },
+      {
+        "field": "education_gap_years",
+        "op": "lte",
+        "value": 1,
+        "label": "No gap of two or more years during the course"
+      },
+      {
+        "field": "institution_type",
+        "op": "not_in",
+        "value": [
+          "deemed_university",
+          "private_university"
+        ],
+        "label": "Institution is not an excluded deemed/private university"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
     "documents": [
-      "Domicile proof where required",
-      "Income certificate where required",
-      "Academic records",
-      "Category certificate where applicable"
+      "Maharashtra domicile certificate",
+      "Annual family income certificate",
+      "CAP allotment/admission document",
+      "Previous academic marksheets",
+      "Attendance proof where applicable"
     ],
     "steps": [
-      "Open MahaDBT",
-      "Choose the relevant department and scheme",
-      "Read its current eligibility rules before applying"
+      "Confirm the exact department/course variant on MahaDBT",
+      "Review the latest Government Resolution and eligibility conditions",
+      "Use the MahaDBT portal to find the applicable scheme and apply"
     ],
-    "source": "https://mahadbt.maharashtra.gov.in/",
-    "source_name": "MahaDBT",
-    "verification": "Portal/catalogue pointer only. Select an individual scheme and verify its current official criteria before treating it as a potential match.",
+    "application_url": "https://mahadbt.maharashtra.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "MahaDBT lists the current scheme variant and links eligibility to Government Resolutions; confirm department and course-specific conditions.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "MahaDBT — Rajarshi Chhatrapati Shahu Maharaj Scheme",
+        "publisher": "Government of Maharashtra — MahaDBT",
+        "url": "https://mahadbt.maharashtra.gov.in/SchemeData/SchemeData?str=E9DDFA703C38E51A7F4D327BDEB7125DE0BA4AE1C51180C272281017EBEF6F7C",
+        "checked_on": "2026-12-13",
+        "source_date": "GRs listed through 08 July 2024; live portal checked 2026-12-13"
+      }
+    ],
     "translations": {
       "kn": {
-        "name": "ಮಹಾDBT ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳು",
-        "description": "ಮಹಾರಾಷ್ಟ್ರದ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ವಿವಿಧ ಇಲಾಖೆಗಳ ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ಯೋಜನೆಗಳಿವೆ.",
-        "benefits": "ಆಯ್ಕೆ ಮಾಡಿದ ಯೋಜನೆಯ ಮೇಲೆ ಅವಲಂಬಿತವಾಗಿರುತ್ತದೆ.",
-        "documents": [
-          "ಅಗತ್ಯವಿದ್ದರೆ ನಿವಾಸ ಪ್ರಮಾಣಪತ್ರ",
-          "ಅಗತ್ಯವಿದ್ದರೆ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ",
-          "ಶೈಕ್ಷಣಿಕ ದಾಖಲೆಗಳು",
-          "ಅನ್ವಯಿಸಿದರೆ ವರ್ಗ ಪ್ರಮಾಣಪತ್ರ"
-        ],
-        "steps": [
-          "ಮಹಾDBT ತೆರೆಯಿರಿ",
-          "ಸಂಬಂಧಿತ ಇಲಾಖೆ ಮತ್ತು ಯೋಜನೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
-          "ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಪ್ರಸ್ತುತ ಅರ್ಹತಾ ನಿಯಮಗಳನ್ನು ಓದಿ"
-        ],
-        "verification": "ಯೋಜನೆಗೆ ಸಂಬಂಧಿಸಿದ ನಿಯಮಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+        "name": "ರಾಜರ್ಷಿ ಛತ್ರಪತಿ ಶಾಹೂ ಮಹಾರಾಜ ಶಿಕ್ಷಣ ಶುಲ್ಕ ವಿದ್ಯಾರ್ಥಿವೇತನ",
+        "description": "CAP ಮೂಲಕ ಪ್ರವೇಶ ಪಡೆದ ಅರ್ಹ EBC/EWS ವಿದ್ಯಾರ್ಥಿಗಳಿಗೆ ಮಹಾರಾಷ್ಟ್ರದ ಶಿಕ್ಷಣ ಶುಲ್ಕ ನೆರವು."
       },
       "hi": {
-        "name": "महाDBT पोस्ट-मैट्रिक छात्रवृत्तियाँ",
-        "description": "महाराष्ट्र के छात्रवृत्ति पोर्टल पर विभिन्न विभागों की पोस्ट-मैट्रिक योजनाएँ सूचीबद्ध हैं।",
-        "benefits": "चुनी गई योजना पर निर्भर करता है।",
-        "documents": [
-          "आवश्यक होने पर निवास प्रमाण",
-          "आवश्यक होने पर आय प्रमाणपत्र",
-          "शैक्षणिक रिकॉर्ड",
-          "लागू होने पर श्रेणी प्रमाणपत्र"
-        ],
-        "steps": [
-          "महाDBT खोलें",
-          "संबंधित विभाग और योजना चुनें",
-          "आवेदन करने से पहले वर्तमान पात्रता नियम पढ़ें"
-        ],
-        "verification": "योजना-विशिष्ट नियम सत्यापित करें।"
+        "name": "राजर्षि छत्रपति शाहू महाराज शिक्षा शुल्क छात्रवृत्ति",
+        "description": "CAP के माध्यम से प्रवेश लेने वाले पात्र EBC/EWS विद्यार्थियों के लिए महाराष्ट्र की शिक्षा शुल्क सहायता।"
       }
     }
   },
   {
-    "id": "hp-nsp",
-    "name": "Himachal Pradesh Scholarships",
-    "state": "Himachal Pradesh",
-    "audiences": [
-      "student"
-    ],
-    "category": "Education",
-    "description": "Catalogue pointer to scholarship listings. Individual scheme criteria must be checked on the official portal.",
-    "benefits": "Varies by scheme.",
-    "criteria": [],
-    "documents": [
-      "Check the selected scheme notification"
-    ],
-    "steps": [
-      "Search current Himachal Pradesh schemes on NSP",
-      "Open the relevant notification",
-      "Confirm eligibility and dates"
-    ],
-    "source": "https://scholarships.gov.in/",
-    "source_name": "National Scholarship Portal",
-    "verification": "Catalogue only; manual verification required.",
-    "translations": {
-      "kn": {
-        "name": "ಹಿಮಾಚಲ ಪ್ರದೇಶ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳು",
-        "description": "ವಿದ್ಯಾರ್ಥಿವೇತನಗಳ ಪಟ್ಟಿಗೆ ಮಾರ್ಗದರ್ಶಿ. ಪ್ರತಿ ಯೋಜನೆಯ ಅರ್ಹತೆಯನ್ನು ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಬೇಕು.",
-        "benefits": "ಯೋಜನೆಯ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.",
-        "documents": [
-          "ಆಯ್ಕೆ ಮಾಡಿದ ಯೋಜನೆಯ ಅಧಿಸೂಚನೆಯನ್ನು ಪರಿಶೀಲಿಸಿ"
-        ],
-        "steps": [
-          "NSPಯಲ್ಲಿ ಹಿಮಾಚಲ ಪ್ರದೇಶದ ಪ್ರಸ್ತುತ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ",
-          "ಸಂಬಂಧಿತ ಅಧಿಸೂಚನೆ ತೆರೆಯಿರಿ",
-          "ಅರ್ಹತೆ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ದೃಢೀಕರಿಸಿ"
-        ],
-        "verification": "ಪಟ್ಟಿ ಸೂಚನೆ ಮಾತ್ರ; ಕೈಯಾರೆ ಪರಿಶೀಲನೆ ಅಗತ್ಯ."
-      },
-      "hi": {
-        "name": "हिमाचल प्रदेश छात्रवृत्तियाँ",
-        "description": "छात्रवृत्ति सूची के लिए शुरुआती संदर्भ। प्रत्येक योजना की पात्रता आधिकारिक पोर्टल पर जाँचें।",
-        "benefits": "योजना के अनुसार अलग-अलग।",
-        "documents": [
-          "चुनी गई योजना की अधिसूचना देखें"
-        ],
-        "steps": [
-          "NSP पर हिमाचल प्रदेश की वर्तमान योजनाएँ खोजें",
-          "संबंधित अधिसूचना खोलें",
-          "पात्रता और तिथियों की पुष्टि करें"
-        ],
-        "verification": "केवल सूची-संदर्भ; मैन्युअल सत्यापन आवश्यक।"
-      }
-    }
-  },
-  {
-    "id": "central-pmkisan",
+    "id": "farmer-pm-kisan",
     "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "category": "farmer",
     "state": "All India",
     "audiences": [
       "farmer"
     ],
-    "category": "Agriculture",
-    "description": "Central income-support scheme for eligible landholding farmer families. A farmer occupation alone does not establish eligibility: cultivable land ownership and the scheme's exclusion rules must be verified.",
-    "benefits": "See the official portal for current benefit, instalment and beneficiary-status information.",
+    "description": "Income-support scheme for eligible landholding farmer families, subject to land records and exclusion categories.",
+    "benefits": "₹6,000 per year in three equal instalments, subject to official verification and scheme rules.",
     "criteria": [
       {
-        "field": "occupation",
+        "field": "landholding_farmer_family",
         "op": "eq",
-        "value": "farmer",
-        "label": "Applicant identifies as a farmer"
+        "value": true,
+        "label": "Eligible farmer family holds cultivable land as recorded by the State/UT"
       },
       {
-        "field": "cultivable_land",
+        "field": "institutional_landholder",
         "op": "eq",
-        "value": "yes",
-        "label": "Farmer family has cultivable land recorded in official land records"
+        "value": false,
+        "label": "Not an institutional landholder"
+      },
+      {
+        "field": "income_tax_payer",
+        "op": "eq",
+        "value": false,
+        "label": "No income-tax payer in the excluded farmer-family category"
+      },
+      {
+        "field": "constitutional_post_holder",
+        "op": "eq",
+        "value": false,
+        "label": "No excluded current/former constitutional office holder in the farmer family"
+      },
+      {
+        "field": "government_employee_excluded",
+        "op": "eq",
+        "value": false,
+        "label": "No excluded serving/retired government employee in the farmer family"
+      },
+      {
+        "field": "professional_practice_excluded",
+        "op": "eq",
+        "value": false,
+        "label": "No excluded registered professional in active practice in the farmer family"
       }
     ],
+    "any_of": [],
+    "exclusions": [],
     "documents": [
-      "Review the current official PM-KISAN guidelines",
-      "Check the relevant State/UT land records",
-      "Use only the official portal for beneficiary checks and required documents"
+      "State land-record verification",
+      "Bank account details through the official portal only",
+      "e-KYC and other documents as required by current instructions"
     ],
     "steps": [
-      "Read the official scheme guidelines and exclusion categories",
-      "Confirm that cultivable land ownership is recorded as required",
-      "Check beneficiary status and current instructions on the official PM-KISAN portal"
+      "Read the latest PM-KISAN guidelines and exclusions",
+      "Check farmer-family and land-record status with the State/UT",
+      "Use the official portal for e-KYC and beneficiary status"
     ],
-    "source": "https://pmkisan.gov.in/",
-    "source_name": "PM-KISAN official portal",
-    "verification": "Preliminary profile matching only. State verification and all exclusion conditions apply.",
+    "application_url": "https://pmkisan.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "The portal lists the ₹6,000 annual benefit, landholding farmer-family definition and exclusion categories.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "PM-KISAN Official Scheme and Exclusion Information",
+        "publisher": "Department of Agriculture and Farmers Welfare",
+        "url": "https://pmkisan.gov.in/",
+        "checked_on": "2026-12-13",
+        "source_date": "Live official portal checked 2026-12-13"
+      }
+    ],
     "translations": {
       "kn": {
-        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ (PM-KISAN)",
-        "description": "ಅರ್ಹ ಭೂಹಿಡುವಳಿ ರೈತ ಕುಟುಂಬಗಳಿಗೆ ಕೇಂದ್ರದ ಆದಾಯ ಬೆಂಬಲ ಯೋಜನೆ. ರೈತ ಎಂಬ ಉದ್ಯೋಗ ಮಾತ್ರದಿಂದ ಅರ್ಹತೆ ಸಾಬೀತಾಗುವುದಿಲ್ಲ; ಕೃಷಿಯೋಗ್ಯ ಭೂಮಿಯ ದಾಖಲೆ ಮತ್ತು ಯೋಜನೆಯ ಹೊರತಾಗಿಸುವ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಬೇಕು.",
-        "benefits": "ಪ್ರಸ್ತುತ ನೆರವು, ಕಂತುಗಳು ಮತ್ತು ಫಲಾನುಭವಿ ಸ್ಥಿತಿಗಾಗಿ ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ನೋಡಿ.",
-        "documents": [
-          "ಪ್ರಸ್ತುತ ಅಧಿಕೃತ PM-KISAN ಮಾರ್ಗಸೂಚಿಗಳನ್ನು ಓದಿ",
-          "ಸಂಬಂಧಿತ ರಾಜ್ಯ/ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶದ ಭೂ ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
-          "ಫಲಾನುಭವಿ ಪರಿಶೀಲನೆ ಮತ್ತು ಅಗತ್ಯ ದಾಖಲೆಗಳಿಗೆ ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ಮಾತ್ರ ಬಳಸಿ"
-        ],
-        "steps": [
-          "ಅಧಿಕೃತ ಯೋಜನಾ ಮಾರ್ಗಸೂಚಿ ಮತ್ತು ಹೊರತಾಗಿಸುವ ಷರತ್ತುಗಳನ್ನು ಓದಿ",
-          "ಅಗತ್ಯವಿರುವಂತೆ ಕೃಷಿಯೋಗ್ಯ ಭೂಮಿಯ ಮಾಲೀಕತ್ವ ದಾಖಲಾಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ",
-          "ಅಧಿಕೃತ PM-KISAN ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಫಲಾನುಭವಿ ಸ್ಥಿತಿ ಮತ್ತು ಪ್ರಸ್ತುತ ಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ"
-        ],
-        "verification": "ಇದು ಪ್ರಾಥಮಿಕ ಪ್ರೊಫೈಲ್ ಹೊಂದಾಣಿಕೆ ಮಾತ್ರ. ರಾಜ್ಯದ ಪರಿಶೀಲನೆ ಮತ್ತು ಎಲ್ಲಾ ಹೊರತಾಗಿಸುವ ಷರತ್ತುಗಳು ಅನ್ವಯಿಸುತ್ತವೆ."
+        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ",
+        "description": "ರಾಜ್ಯ/ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶದ ಭೂ ದಾಖಲೆಗಳು ಮತ್ತು ಹೊರತಾಗಿಸುವ ನಿಯಮಗಳಿಗೆ ಒಳಪಟ್ಟ ಅರ್ಹ ಭೂಹಿಡುವಳಿ ರೈತ ಕುಟುಂಬಗಳಿಗೆ ಆದಾಯ ನೆರವು."
       },
       "hi": {
-        "name": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
-        "description": "पात्र भूमि-धारक किसान परिवारों के लिए केंद्र की आय-सहायता योजना। केवल किसान होना पात्रता साबित नहीं करता; खेती योग्य भूमि के रिकॉर्ड और योजना के अपवर्जन नियमों की जाँच आवश्यक है।",
-        "benefits": "वर्तमान सहायता, किस्तों और लाभार्थी स्थिति के लिए आधिकारिक पोर्टल देखें।",
-        "documents": [
-          "वर्तमान आधिकारिक PM-KISAN दिशानिर्देश पढ़ें",
-          "संबंधित राज्य/केंद्रशासित प्रदेश के भूमि रिकॉर्ड जाँचें",
-          "लाभार्थी जाँच और आवश्यक दस्तावेज़ों के लिए केवल आधिकारिक पोर्टल का उपयोग करें"
+        "name": "प्रधानमंत्री किसान सम्मान निधि",
+        "description": "राज्य/केंद्रशासित प्रदेश के भूमि रिकॉर्ड और अपवर्जन शर्तों के अधीन पात्र भूमि-धारक किसान परिवारों के लिए आय सहायता।"
+      }
+    }
+  },
+  {
+    "id": "farmer-pmfby",
+    "name": "Pradhan Mantri Fasal Bima Yojana (PMFBY)",
+    "category": "farmer",
+    "state": "All India",
+    "audiences": [
+      "farmer"
+    ],
+    "description": "Crop insurance for farmers growing notified crops in notified areas, including eligible sharecroppers and tenant farmers with insurable interest and accepted documents.",
+    "benefits": "Crop insurance coverage under the notified season, crop, area and sum-insured rules.",
+    "criteria": [
+      {
+        "field": "crop_in_notified_list",
+        "op": "eq",
+        "value": true,
+        "label": "Crop is notified for the farmer's area and season"
+      },
+      {
+        "field": "area_notified",
+        "op": "eq",
+        "value": true,
+        "label": "Farm location is in a notified area"
+      },
+      {
+        "field": "insurable_interest",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant has insurable interest in the crop"
+      },
+      {
+        "field": "cultivation_document_available",
+        "op": "eq",
+        "value": true,
+        "label": "Required land/tenancy/cultivation evidence is available"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Land record, land possession certificate or State-accepted tenancy/sharecropping proof",
+      "Sowing certificate or self-declaration where permitted",
+      "Bank/passbook and other enrolment documents as specified by the season"
+    ],
+    "steps": [
+      "Check the current State/UT season notification for crop and area",
+      "Confirm the accepted farmer category and documents",
+      "Apply before the notified cut-off through an official channel"
+    ],
+    "application_url": "https://pmfby.gov.in/",
+    "verification_status": "manual_review",
+    "verification_note": "Crop and area notifications, enrolment windows and State-accepted tenant documents are season-specific; do not auto-confirm without the live notification.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "PMFBY — Official Downloads and Revised Operational Guidelines",
+        "publisher": "Department of Agriculture and Farmers Welfare",
+        "url": "https://pmfby.gov.in/downloads",
+        "checked_on": "2026-12-13",
+        "source_date": "2023 operational guidelines and live portal"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಫಸಲ್ ಬಿಮಾ ಯೋಜನೆ",
+        "description": "ಅಧಿಸೂಚಿತ ಬೆಳೆ ಮತ್ತು ಪ್ರದೇಶದಲ್ಲಿ ಬೆಳೆ ಬೆಳೆಸುವ ರೈತರಿಗೆ ಬೆಳೆ ವಿಮೆ; ಹಂಚಿಕೆದಾರರು ಮತ್ತು ಬಾಡಿಗೆ ರೈತರೂ ಷರತ್ತುಗಳಿಗೆ ಒಳಪಟ್ಟಿರಬಹುದು."
+      },
+      "hi": {
+        "name": "प्रधानमंत्री फसल बीमा योजना",
+        "description": "अधिसूचित क्षेत्र में अधिसूचित फसल उगाने वाले किसानों के लिए फसल बीमा; बटाईदार और किरायेदार किसान भी शर्तों के अधीन पात्र हो सकते हैं।"
+      }
+    }
+  },
+  {
+    "id": "farmer-kcc",
+    "name": "Kisan Credit Card (KCC)",
+    "category": "farmer",
+    "state": "All India",
+    "audiences": [
+      "farmer"
+    ],
+    "description": "Bank credit facility for farmers' cultivation and allied-activity credit needs. Official scheme guidance includes owner cultivators, tenant farmers, oral lessees, sharecroppers and eligible joint-liability groups.",
+    "benefits": "Credit limit and terms are assessed by the participating bank based on land, cropping pattern and activity.",
+    "criteria": [
+      {
+        "field": "farmer_type",
+        "op": "in",
+        "value": [
+          "owner_cultivator",
+          "tenant_farmer",
+          "oral_lessee",
+          "sharecropper",
+          "farmer_jlg"
         ],
-        "steps": [
-          "आधिकारिक योजना दिशानिर्देश और अपवर्जन श्रेणियाँ पढ़ें",
-          "आवश्यकता के अनुसार खेती योग्य भूमि का स्वामित्व रिकॉर्ड में दर्ज होने की पुष्टि करें",
-          "आधिकारिक PM-KISAN पोर्टल पर लाभार्थी स्थिति और वर्तमान निर्देश जाँचें"
+        "label": "Applicant is in an eligible farmer/tenant/sharecropper/JLG category"
+      },
+      {
+        "field": "agricultural_activity",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant undertakes crop cultivation or eligible allied activity"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Land or cultivation records / State-accepted tenant or sharecropper documents",
+      "Cropping pattern and scale-of-finance details",
+      "Bank KYC documents requested by the lender"
+    ],
+    "steps": [
+      "Approach a participating bank/cooperative/RRB",
+      "Ask for the KCC eligibility and scale-of-finance requirements for your crop/activity",
+      "Submit documents and await bank assessment"
+    ],
+    "application_url": "https://www.nabard.org/",
+    "verification_status": "manual_review",
+    "verification_note": "NABARD's public circular provides eligible farmer categories; bank policy and current operational rules must be reconfirmed.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "NABARD — Revised Kisan Credit Card Scheme Guidelines",
+        "publisher": "NABARD / Government of India",
+        "url": "https://www.nabard.org/auth/writereaddata/tender/E-2012Cir%2071.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Revised guidelines circular; current bank rules require confirmation"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್",
+        "description": "ಬೆಳೆ ಮತ್ತು ಕೃಷಿ ಸಂಬಂಧಿತ ಚಟುವಟಿಕೆಗಳಿಗೆ ರೈತರಿಗೆ ಬ್ಯಾಂಕ್ ಸಾಲ ಸೌಲಭ್ಯ."
+      },
+      "hi": {
+        "name": "किसान क्रेडिट कार्ड",
+        "description": "किसानों को खेती और संबंधित गतिविधियों के लिए बैंक ऋण सुविधा।"
+      }
+    }
+  },
+  {
+    "id": "farmer-telangana-rythu-bharosa",
+    "name": "Telangana Rythu Bharosa",
+    "category": "farmer",
+    "state": "Telangana",
+    "audiences": [
+      "farmer"
+    ],
+    "description": "Telangana agricultural investment-support programme described by State district administration; land eligibility and current benefit rules require State-level confirmation.",
+    "benefits": "Benefit amounts and eligible land are governed by current Telangana notifications.",
+    "criteria": [
+      {
+        "field": "state",
+        "op": "eq",
+        "value": "Telangana",
+        "label": "Telangana resident"
+      },
+      {
+        "field": "cultivable_land_verified",
+        "op": "eq",
+        "value": true,
+        "label": "Cultivable land is verified in the State's land-record system"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Current State land-record/ownership or accepted tenancy documents",
+      "Farmer registration details as required by the State"
+    ],
+    "steps": [
+      "Check the latest Telangana Agriculture Department notification",
+      "Confirm current eligibility, land rules and application/beneficiary process",
+      "Use the official State agriculture department channel"
+    ],
+    "application_url": "https://www.telangana.gov.in/departments/agriculture-and-co-operation/",
+    "verification_status": "manual_review",
+    "verification_note": "District-level information is not sufficient for a nationwide automated decision; obtain current State-wide GO and land/tenant rules.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Telangana District Administration — Rythu Bharosa information",
+        "publisher": "Government of Telangana — District Administration",
+        "url": "https://mulugu.telangana.gov.in/scheme/rythu-bharosa-agriculture-support/",
+        "checked_on": "2026-12-13",
+        "source_date": "District scheme page; current State GO must be checked"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ತೆಲಂಗಾಣ ರೈತು ಭರೋಸಾ",
+        "description": "ತೆಲಂಗಾಣದ ಕೃಷಿ ಹೂಡಿಕೆ ನೆರವು ಕಾರ್ಯಕ್ರಮ; ಭೂ ಅರ್ಹತೆ ಮತ್ತು ಪ್ರಸ್ತುತ ನಿಯಮಗಳನ್ನು ರಾಜ್ಯ ಅಧಿಸೂಚನೆಯಿಂದ ದೃಢೀಕರಿಸಬೇಕು."
+      },
+      "hi": {
+        "name": "तेलंगाना रायथु भरोसा",
+        "description": "तेलंगाना की कृषि निवेश सहायता योजना; भूमि पात्रता और वर्तमान नियमों की राज्य अधिसूचना से पुष्टि आवश्यक है।"
+      }
+    }
+  },
+  {
+    "id": "self-pmegp",
+    "name": "Prime Minister's Employment Generation Programme (PMEGP)",
+    "category": "self_employed",
+    "state": "All India",
+    "audiences": [
+      "self_employed"
+    ],
+    "description": "Credit-linked subsidy programme for eligible individuals setting up new micro-enterprises in rural or urban areas.",
+    "benefits": "Margin-money subsidy rates vary by applicant category and rural/urban project location; bank finance and own contribution apply.",
+    "criteria": [
+      {
+        "field": "age",
+        "op": "gte",
+        "value": 18,
+        "label": "Applicant is above 18 years"
+      },
+      {
+        "field": "new_enterprise",
+        "op": "eq",
+        "value": true,
+        "label": "Project is a new viable enterprise"
+      },
+      {
+        "field": "prior_government_subsidy",
+        "op": "eq",
+        "value": false,
+        "label": "Applicant/unit has not already availed an excluded similar subsidy"
+      },
+      {
+        "field": "project_type",
+        "op": "in",
+        "value": [
+          "manufacturing",
+          "service"
         ],
-        "verification": "यह केवल प्रारंभिक प्रोफ़ाइल मिलान है। राज्य सत्यापन और सभी अपवर्जन शर्तें लागू होती हैं।"
+        "label": "Project is in an eligible activity"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Project report",
+      "Education proof where project-cost thresholds trigger it",
+      "Category certificate where relevant",
+      "Bank and identity documents required by the portal"
+    ],
+    "steps": [
+      "Check current PMEGP project-cost limits and ineligible activities",
+      "Prepare the project report and beneficiary contribution",
+      "Apply through the official PMEGP portal and complete bank appraisal"
+    ],
+    "application_url": "https://kviconline.gov.in/pmegpeportal/",
+    "verification_status": "verified",
+    "verification_note": "Official PMEGP portal states applicants must be above 18 and assistance is for new enterprises; check current detailed guidelines for project thresholds and exclusions.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "PMEGP Official Portal — Terms and Eligibility",
+        "publisher": "Ministry of MSME / KVIC",
+        "url": "https://pmegp.msme.gov.in/Home/TermsAndConditions",
+        "checked_on": "2026-12-13",
+        "source_date": "Live official portal checked 2026-12-13"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಉದ್ಯೋಗ ಸೃಜನ ಕಾರ್ಯಕ್ರಮ",
+        "description": "ಗ್ರಾಮೀಣ ಅಥವಾ ನಗರ ಪ್ರದೇಶಗಳಲ್ಲಿ ಹೊಸ ಸೂಕ್ಷ್ಮ ಉದ್ಯಮ ಸ್ಥಾಪಿಸಲು ಅರ್ಹ ವ್ಯಕ್ತಿಗಳಿಗೆ ಸಾಲ-ಸಂಬಂಧಿತ ಸಹಾಯಧನ ಕಾರ್ಯಕ್ರಮ."
+      },
+      "hi": {
+        "name": "प्रधानमंत्री रोजगार सृजन कार्यक्रम",
+        "description": "ग्रामीण या शहरी क्षेत्रों में नया सूक्ष्म उद्यम स्थापित करने वाले पात्र व्यक्तियों के लिए ऋण-संबद्ध सब्सिडी कार्यक्रम।"
+      }
+    }
+  },
+  {
+    "id": "self-pm-svanidhi",
+    "name": "PM Street Vendor's AtmaNirbhar Nidhi (PM-SVANidhi)",
+    "category": "self_employed",
+    "state": "All India",
+    "audiences": [
+      "self_employed"
+    ],
+    "description": "Working-capital and financial-inclusion support for eligible street vendors, including coverage expansion under current restructured guidelines.",
+    "benefits": "Loan and incentive structure follows the latest MoHUA guidelines; availability depends on vendor identification and lender process.",
+    "criteria": [
+      {
+        "field": "street_vendor",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant is a street vendor"
+      },
+      {
+        "field": "vendor_identification",
+        "op": "any_of",
+        "value": [
+          [
+            "certificate_of_vending"
+          ],
+          [
+            "ulb_survey_identified"
+          ]
+        ],
+        "label": "Has a Certificate of Vending/ID or is included in the ULB identification survey"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Certificate of Vending/ID or ULB survey identification details",
+      "Current bank-account and KYC documents requested by the lender"
+    ],
+    "steps": [
+      "Check the latest 2026 PM-SVANidhi operational and credit-card guidelines",
+      "Confirm vendor identification with the Urban Local Body",
+      "Apply through the official scheme platform/participating lender"
+    ],
+    "application_url": "https://pmsvanidhi.mohua.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "MoHUA lists 2026 loan operations and credit-card guidelines; street-vendor identification remains a prerequisite.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "MoHUA — PM-SVANidhi Guidelines (including 2026 updates)",
+        "publisher": "Ministry of Housing and Urban Affairs",
+        "url": "https://www.mohua.gov.in/documents/guidelines/guidelines-pradhan-mantri-street-vendors-atmanirbhar-nidhi-pm-svanidhi-scheme-UTM0EDNtQWa",
+        "checked_on": "2026-12-13",
+        "source_date": "Loan Operations and Credit Card Guidelines 19 Jan 2026"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "PM ಬೀದಿ ವ್ಯಾಪಾರಿಗಳ ಆತ್ಮನಿರ್ಭರ್ ನಿಧಿ",
+        "description": "ಅರ್ಹ ಬೀದಿ ವ್ಯಾಪಾರಿಗಳಿಗೆ ಕಾರ್ಯಾಚರಣಾ ಬಂಡವಾಳ ಮತ್ತು ಹಣಕಾಸು ಒಳಗೊಳ್ಳುವಿಕೆ ನೆರವು."
+      },
+      "hi": {
+        "name": "पीएम स्वनिधि",
+        "description": "पात्र रेहड़ी-पटरी विक्रेताओं के लिए कार्यशील पूँजी और वित्तीय समावेशन सहायता।"
+      }
+    }
+  },
+  {
+    "id": "self-pm-sym",
+    "name": "Pradhan Mantri Shram Yogi Maandhan (PM-SYM)",
+    "category": "self_employed",
+    "state": "All India",
+    "audiences": [
+      "self_employed"
+    ],
+    "description": "Voluntary contributory pension scheme for eligible unorganised workers, including many own-account and self-employed workers.",
+    "benefits": "Monthly pension after meeting contribution and age conditions; beneficiary and Central Government make matching contributions.",
+    "criteria": [
+      {
+        "field": "age",
+        "op": "between",
+        "value": [
+          18,
+          40
+        ],
+        "label": "Entry age is 18–40 years"
+      },
+      {
+        "field": "monthly_income",
+        "op": "lte",
+        "value": 15000,
+        "label": "Monthly income does not exceed ₹15,000"
+      },
+      {
+        "field": "covered_by_epfo_esic_nps",
+        "op": "eq",
+        "value": false,
+        "label": "Not covered by EPFO, ESIC or NPS"
+      },
+      {
+        "field": "income_tax_payer",
+        "op": "eq",
+        "value": false,
+        "label": "Not an income-tax payer"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Age and income self-declaration",
+      "Bank account details for enrolment through official channels",
+      "Other identity/e-KYC documents as required at CSC/official portal"
+    ],
+    "steps": [
+      "Check the latest PM-SYM rules and contribution chart",
+      "Confirm age, monthly income and exclusion criteria",
+      "Enrol through an authorised CSC or official PM-SYM portal"
+    ],
+    "application_url": "https://maandhan.in/",
+    "verification_status": "manual_review",
+    "verification_note": "Official annual report describes voluntary contributory scheme and entry conditions; confirm latest contribution and administrative rules before recommendation.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Ministry of Labour & Employment — PM-SYM description",
+        "publisher": "Ministry of Labour and Employment",
+        "url": "https://www.labour.gov.in/static/uploads/2025/06/91e0210df5cca17eb6579e88e9a9c690.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Annual Report 2024–25"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಶ್ರಮ ಯೋಗಿ ಮಾನ್-ಧನ್",
+        "description": "ಅಸಂಘಟಿತ ವಲಯದ ಅರ್ಹ ಕಾರ್ಮಿಕರಿಗೆ ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆ ಆಧಾರಿತ ಪಿಂಚಣಿ ಯೋಜನೆ."
+      },
+      "hi": {
+        "name": "प्रधानमंत्री श्रम योगी मानधन",
+        "description": "पात्र असंगठित श्रमिकों के लिए स्वैच्छिक अंशदायी पेंशन योजना।"
+      }
+    }
+  },
+  {
+    "id": "unemployed-ddu-gky",
+    "name": "Deen Dayal Upadhyaya Grameen Kaushalya Yojana (DDU-GKY 2.0)",
+    "category": "unemployed",
+    "state": "All India",
+    "audiences": [
+      "unemployed"
+    ],
+    "description": "Placement-linked skill training for poor rural youth. Training availability depends on State Rural Livelihood Missions and approved projects.",
+    "benefits": "Skill training and placement support; duration and job roles depend on approved projects.",
+    "criteria": [
+      {
+        "field": "rural_resident",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant is from a rural area"
+      },
+      {
+        "field": "poor_household_identified",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant meets the scheme's rural-poor identification process"
+      },
+      {
+        "field": "age",
+        "op": "between",
+        "value": [
+          15,
+          35
+        ],
+        "label": "Age is 15–35 years, subject to notified special-group relaxations"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Rural residence and household eligibility evidence as accepted by SRLM/PIA",
+      "Age and education documents",
+      "Additional documents required by the State Rural Livelihood Mission"
+    ],
+    "steps": [
+      "Check current DDU-GKY 2.0 batches and State project availability",
+      "Contact the State Rural Livelihood Mission or authorised Project Implementing Agency",
+      "Confirm eligibility and training course before enrolment"
+    ],
+    "application_url": "https://kaushal.rural.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "DDU-GKY 2.0 guidelines apply from 1 April 2025; a 2026 PIB release confirms rollout across participating States/UTs. Poverty identification and active batch availability require State verification.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Ministry of Rural Development — DDU-GKY 2.0 Guidelines",
+        "publisher": "Ministry of Rural Development",
+        "url": "https://www.kaushal.rural.gov.in/assets/files/Deen%20Dayal%20Upadhyaya%20Grameen%20Kaushal%20Yojana.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "DDU-GKY 2.0 notification 05 May 2025; rollout update 25 Sep 2026"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ದೀನ್ ದಯಾಳ್ ಉಪಾಧ್ಯಾಯ ಗ್ರಾಮೀಣ ಕೌಶಲ್ಯ ಯೋಜನೆ 2.0",
+        "description": "ಬಡ ಗ್ರಾಮೀಣ ಯುವಕರಿಗೆ ಉದ್ಯೋಗ-ಸಂಬಂಧಿತ ಕೌಶಲ್ಯ ತರಬೇತಿ ಮತ್ತು ಉದ್ಯೋಗ ಸಂಪರ್ಕ ನೆರವು."
+      },
+      "hi": {
+        "name": "दीन दयाल उपाध्याय ग्रामीण कौशल्य योजना 2.0",
+        "description": "गरीब ग्रामीण युवाओं के लिए प्लेसमेंट-संबद्ध कौशल प्रशिक्षण।"
+      }
+    }
+  },
+  {
+    "id": "unemployed-pmkvY4",
+    "name": "Pradhan Mantri Kaushal Vikas Yojana 4.0 (PMKVY 4.0)",
+    "category": "unemployed",
+    "state": "All India",
+    "audiences": [
+      "unemployed"
+    ],
+    "description": "Industry-relevant short-term skill training, special projects and recognition of prior learning for youth and other eligible candidates.",
+    "benefits": "Training and assessment/certification under an available eligible job role; course availability varies by centre and State.",
+    "criteria": [
+      {
+        "field": "indian_national",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant is an Indian national"
+      },
+      {
+        "field": "age",
+        "op": "between",
+        "value": [
+          15,
+          45
+        ],
+        "label": "Age is within the 15–45 target range for short-term training/special projects"
+      },
+      {
+        "field": "job_role_eligible",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant meets the job-role/course-specific eligibility conditions"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Identity and Aadhaar e-KYC through the official Skill India Digital process",
+      "Education/experience documents required by the selected job role"
+    ],
+    "steps": [
+      "Search active PMKVY 4.0 courses on Skill India Digital",
+      "Check job-role-specific criteria and training-centre availability",
+      "Register through the official Skill India Digital Hub"
+    ],
+    "application_url": "https://www.skillindiadigital.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "MSDE lists PMKVY 4.0 and its guidelines; candidate criteria also depend on the selected job role.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "MSDE — PMKVY 4.0 scheme and guidelines",
+        "publisher": "Ministry of Skill Development and Entrepreneurship",
+        "url": "https://www.msde.gov.in/offerings/schemes-and-services/details/pradhan-mantri-kaushal-vikas-yojana-4-0-pmkvy-4-0-2021-ITO3ATMtQWa",
+        "checked_on": "2026-12-13",
+        "source_date": "Official scheme page checked 2026-12-13"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಕೌಶಲ್ಯ ವಿಕಾಸ ಯೋಜನೆ 4.0",
+        "description": "ಯುವಕರಿಗೆ ಉದ್ಯಮಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಕೌಶಲ್ಯ ತರಬೇತಿ, ಮೌಲ್ಯಮಾಪನ ಮತ್ತು ಪ್ರಮಾಣೀಕರಣ."
+      },
+      "hi": {
+        "name": "प्रधानमंत्री कौशल विकास योजना 4.0",
+        "description": "युवाओं के लिए उद्योग-संबंधित कौशल प्रशिक्षण, आकलन और प्रमाणन।"
+      }
+    }
+  },
+  {
+    "id": "unemployed-maha-cmykpy",
+    "name": "Maharashtra Mukhyamantri Yuva Karya Prashikshan Yojana",
+    "category": "unemployed",
+    "state": "Maharashtra",
+    "audiences": [
+      "unemployed"
+    ],
+    "description": "Work-experience training and stipend programme for eligible Maharashtra jobseekers. Current intake and continuation must be confirmed before recommendation.",
+    "benefits": "Stipend shown in the 29 April 2025 notification: ₹6,000 (Class XII), ₹8,000 (ITI/Diploma), ₹10,000 (degree/postgraduate) per month for the notified training period.",
+    "criteria": [
+      {
+        "field": "state",
+        "op": "eq",
+        "value": "Maharashtra",
+        "label": "Maharashtra domicile"
+      },
+      {
+        "field": "age",
+        "op": "between",
+        "value": [
+          18,
+          35
+        ],
+        "label": "Age is 18–35 years"
+      },
+      {
+        "field": "unemployed",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant is seeking employment and is not currently employed"
+      },
+      {
+        "field": "education_level",
+        "op": "in",
+        "value": [
+          "12th",
+          "ITI",
+          "Diploma",
+          "Degree",
+          "Postgraduate"
+        ],
+        "label": "Has an eligible education level"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Maharashtra domicile and age proof",
+      "Education certificates",
+      "Documents listed by the current Mahaswayam notification"
+    ],
+    "steps": [
+      "Check whether the scheme is accepting applications and whether current guidelines remain in force",
+      "Review the latest Skills, Employment, Entrepreneurship and Innovation Department notification",
+      "Apply only through the official Mahaswayam portal when intake is open"
+    ],
+    "application_url": "https://rojgar.mahaswayam.gov.in/",
+    "verification_status": "manual_review",
+    "verification_note": "2025 notification confirms age and stipend bands; the previous district listing shows a closed 2024 intake. Current 2026 intake/status must be verified before suggesting as open.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Maharashtra Government Gazette — CM Yuva Karya Prashikshan notification",
+        "publisher": "Government of Maharashtra — Skills, Employment, Entrepreneurship and Innovation Department",
+        "url": "https://www.mahaswayam.gov.in/public/upload_excel/GR/127.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Notification dated 29 Apr 2025; current intake not established"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಮಹಾರಾಷ್ಟ್ರ ಮುಖ್ಯಮಂತ್ರಿ ಯುವ ಕಾರ್ಯ ತರಬೇತಿ ಯೋಜನೆ",
+        "description": "ಮಹಾರಾಷ್ಟ್ರದ ಅರ್ಹ ಉದ್ಯೋಗ ಹುಡುಕುವವರಿಗೆ ಕೆಲಸದ ಅನುಭವ ತರಬೇತಿ ಮತ್ತು ಭತ್ಯೆ; ಪ್ರಸ್ತುತ ಪ್ರವೇಶ ಸ್ಥಿತಿಯನ್ನು ದೃಢೀಕರಿಸಬೇಕು."
+      },
+      "hi": {
+        "name": "महाराष्ट्र मुख्यमंत्री युवा कार्य प्रशिक्षण योजना",
+        "description": "महाराष्ट्र के पात्र नौकरी चाहने वालों के लिए कार्य-अनुभव प्रशिक्षण और वजीफा; वर्तमान प्रवेश स्थिति सत्यापित करें।"
+      }
+    }
+  },
+  {
+    "id": "employed-epf",
+    "name": "Employees' Provident Fund (EPF)",
+    "category": "employed",
+    "state": "All India",
+    "audiences": [
+      "employed"
+    ],
+    "description": "Retirement savings and linked social-security framework for employees in covered establishments. Coverage depends on establishment applicability and membership rules.",
+    "benefits": "Provident fund savings and applicable linked benefits under EPF/EPS/EDLI rules.",
+    "criteria": [
+      {
+        "field": "establishment_covered",
+        "op": "eq",
+        "value": true,
+        "label": "Employer/establishment is covered under EPF law"
+      },
+      {
+        "field": "monthly_wages",
+        "op": "lte",
+        "value": 25000,
+        "label": "For new mandatory coverage, monthly wage is within the ₹25,000 ceiling effective 17 Sep 2026"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "UAN/member details where already enrolled",
+      "Employer and wage particulars",
+      "Documents requested by the employer/EPFO"
+    ],
+    "steps": [
+      "Ask the employer whether the establishment is EPF-covered",
+      "Check current EPFO FAQs on the revised wage ceiling",
+      "Use the EPFO member portal for account, passbook and claim services"
+    ],
+    "application_url": "https://www.epfindia.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "PIB reports the statutory mandatory-coverage wage ceiling increased to ₹25,000 per month effective 17 September 2026; establishment coverage and existing membership rules also apply.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "PIB / Ministry of Labour — revised EPFO wage ceiling effective 17 Sep 2026",
+        "publisher": "Ministry of Labour and Employment / EPFO",
+        "url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2310973",
+        "checked_on": "2026-12-13",
+        "source_date": "17 Sep 2026"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಉದ್ಯೋಗಿಗಳ ಭವಿಷ್ಯ ನಿಧಿ",
+        "description": "ಅನ್ವಯಿಸುವ ಸಂಸ್ಥೆಗಳಲ್ಲಿನ ಉದ್ಯೋಗಿಗಳಿಗೆ ನಿವೃತ್ತಿ ಉಳಿತಾಯ ಮತ್ತು ಸಂಬಂಧಿತ ಸಾಮಾಜಿಕ ಭದ್ರತೆ."
+      },
+      "hi": {
+        "name": "कर्मचारी भविष्य निधि",
+        "description": "लागू प्रतिष्ठानों के कर्मचारियों के लिए सेवानिवृत्ति बचत और संबंधित सामाजिक सुरक्षा।"
+      }
+    }
+  },
+  {
+    "id": "employed-esic",
+    "name": "Employees' State Insurance (ESI) Scheme",
+    "category": "employed",
+    "state": "All India",
+    "audiences": [
+      "employed"
+    ],
+    "description": "Health insurance and social-security benefits for employees in factories/establishments covered under the ESI Act and notified areas.",
+    "benefits": "Medical and cash benefits subject to ESI Act, contribution and coverage rules.",
+    "criteria": [
+      {
+        "field": "establishment_covered_esic",
+        "op": "eq",
+        "value": true,
+        "label": "Establishment and work location are covered by ESI"
+      },
+      {
+        "field": "monthly_wages",
+        "op": "lte",
+        "value": 21000,
+        "label": "Monthly wages are within the ₹21,000 ceiling (₹25,000 for persons with disabilities)"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Employer/establishment details",
+      "Wage and employee particulars",
+      "IP number and documents requested by ESIC/employer"
+    ],
+    "steps": [
+      "Ask the employer whether the establishment and area are ESI-covered",
+      "Check the current ESIC wage ceiling and coverage FAQ",
+      "Use the official ESIC portal for IP and benefit services"
+    ],
+    "application_url": "https://www.esic.gov.in/",
+    "verification_status": "verified",
+    "verification_note": "ESIC source states ₹21,000 monthly wage ceiling (₹25,000 for persons with disability); coverage depends on the establishment and notified area.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "ESIC — official employee coverage guide and FAQ",
+        "publisher": "Employees' State Insurance Corporation",
+        "url": "https://esic.gov.in/attachments/publicationfile/6f07d59519cd08df9f2dfd9f5da8ac03.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Official coverage guide 2026"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಉದ್ಯೋಗಿಗಳ ರಾಜ್ಯ ವಿಮಾ ಯೋಜನೆ",
+        "description": "ESI ಕಾಯ್ದೆಗೆ ಒಳಪಡುವ ಸಂಸ್ಥೆಗಳ ಉದ್ಯೋಗಿಗಳಿಗೆ ಆರೋಗ್ಯ ವಿಮೆ ಮತ್ತು ಸಾಮಾಜಿಕ ಭದ್ರತಾ ಪ್ರಯೋಜನಗಳು."
+      },
+      "hi": {
+        "name": "कर्मचारी राज्य बीमा योजना",
+        "description": "ESI अधिनियम के अंतर्गत आने वाले प्रतिष्ठानों के कर्मचारियों के लिए स्वास्थ्य बीमा और सामाजिक सुरक्षा लाभ।"
+      }
+    }
+  },
+  {
+    "id": "senior-ignoaps",
+    "name": "Indira Gandhi National Old Age Pension Scheme (IGNOAPS)",
+    "category": "senior_citizen",
+    "state": "All India",
+    "audiences": [
+      "senior_citizen"
+    ],
+    "description": "Central social-assistance pension for eligible older persons from BPL households. State-level amounts and application processes may add conditions/top-ups.",
+    "benefits": "Central assistance is supplemented or administered through State/UT arrangements; check current State pension amount.",
+    "criteria": [
+      {
+        "field": "age",
+        "op": "gte",
+        "value": 60,
+        "label": "Applicant is at least 60 years old"
+      },
+      {
+        "field": "bpl_household",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant belongs to a BPL household under the applicable identification process"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Age proof",
+      "BPL/eligible household record as accepted by State/UT",
+      "Bank/post-office account details through authorised channels"
+    ],
+    "steps": [
+      "Contact the State/UT social-welfare or pension office",
+      "Confirm current BPL identification and State top-up rules",
+      "Apply through the official State/UT pension process"
+    ],
+    "application_url": "https://nsap.nic.in/",
+    "verification_status": "manual_review",
+    "verification_note": "Central age/BPL basis is documented; State/UT pension rates, selection lists and current application rules need local verification.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Ministry of Rural Development — NSAP/IGNOAPS annual report",
+        "publisher": "Ministry of Rural Development",
+        "url": "https://rural.gov.in/sites/default/files/Annual%20Report%202023-24%20English.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Annual Report 2023–24"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಇಂದಿರಾ ಗಾಂಧಿ ರಾಷ್ಟ್ರೀಯ ವೃದ್ಧಾಪ್ಯ ಪಿಂಚಣಿ ಯೋಜನೆ",
+        "description": "ಅನ್ವಯಿಸುವ BPL ಕುಟುಂಬಗಳ ಹಿರಿಯ ನಾಗರಿಕರಿಗೆ ಕೇಂದ್ರ ಸಾಮಾಜಿಕ ಸಹಾಯ ಪಿಂಚಣಿ."
+      },
+      "hi": {
+        "name": "इंदिरा गांधी राष्ट्रीय वृद्धावस्था पेंशन योजना",
+        "description": "लागू BPL परिवारों के वरिष्ठ नागरिकों के लिए केंद्रीय सामाजिक सहायता पेंशन।"
+      }
+    }
+  },
+  {
+    "id": "senior-rvy",
+    "name": "Rashtriya Vayoshri Yojana (RVY)",
+    "category": "senior_citizen",
+    "state": "All India",
+    "audiences": [
+      "senior_citizen"
+    ],
+    "description": "Assistive devices and assisted-living aids for eligible senior citizens with age-related disabilities/infirmities.",
+    "benefits": "Free assistive devices such as walking aids, hearing aids, wheelchairs, dentures and spectacles, subject to assessment and distribution camps.",
+    "criteria": [
+      {
+        "field": "age",
+        "op": "gte",
+        "value": 60,
+        "label": "Applicant is at least 60 years old"
+      },
+      {
+        "field": "age_related_disability",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant has an eligible age-related disability/infirmity"
+      },
+      {
+        "field": "senior_income_eligible",
+        "op": "eq",
+        "value": true,
+        "label": "Meets the current BPL or income eligibility condition"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Age proof",
+      "BPL/income eligibility proof",
+      "Assessment by authorised medical/ALIMCO team where required"
+    ],
+    "steps": [
+      "Check the latest RVY guidelines and current distribution camps",
+      "Contact the District Social Welfare Office/authorised implementing agency",
+      "Attend assessment and follow the official distribution process"
+    ],
+    "application_url": "https://socialjustice.gov.in/",
+    "verification_status": "manual_review",
+    "verification_note": "The 2025–26 annual report confirms ongoing implementation; the currently applicable income/category threshold and local camp process must be rechecked against current guidelines.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Department of Social Justice — RVY programme and 2025–26 report",
+        "publisher": "Department of Social Justice and Empowerment",
+        "url": "https://socialjustice.gov.in/writereaddata/UploadFile/58421681720758.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Annual Report 2025–26; revised guidelines require review"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ರಾಷ್ಟ್ರೀಯ ವಯೋಶ್ರೀ ಯೋಜನೆ",
+        "description": "ವಯೋಸಹಜ ಅಂಗವೈಕಲ್ಯ/ದೌರ್ಬಲ್ಯ ಹೊಂದಿರುವ ಅರ್ಹ ಹಿರಿಯರಿಗೆ ಸಹಾಯಕ ಸಾಧನಗಳು."
+      },
+      "hi": {
+        "name": "राष्ट्रीय वयोश्री योजना",
+        "description": "आयु-संबंधी दिव्यांगता/अशक्तता वाले पात्र वरिष्ठ नागरिकों के लिए सहायक उपकरण।"
+      }
+    }
+  },
+  {
+    "id": "senior-karnataka-sandhya",
+    "name": "Karnataka Sandhya Suraksha Yojane",
+    "category": "senior_citizen",
+    "state": "Karnataka",
+    "audiences": [
+      "senior_citizen"
+    ],
+    "description": "Karnataka social-security pension programme described for eligible senior citizens in specified occupational groups and subject to non-receipt of other pensions.",
+    "benefits": "State pension support; amount and income ceiling must be confirmed from the latest State order.",
+    "criteria": [
+      {
+        "field": "state",
+        "op": "eq",
+        "value": "Karnataka",
+        "label": "Karnataka residence"
+      },
+      {
+        "field": "age",
+        "op": "gte",
+        "value": 65,
+        "label": "Applicant is at least 65 years old"
+      },
+      {
+        "field": "other_pension",
+        "op": "eq",
+        "value": false,
+        "label": "Not receiving another public/private pension"
+      },
+      {
+        "field": "occupational_group",
+        "op": "in",
+        "value": [
+          "small_farmer",
+          "marginal_farmer",
+          "agricultural_labourer",
+          "weaver",
+          "unorganised_worker"
+        ],
+        "label": "Belongs to an eligible occupational group"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Age and residence proof",
+      "Income and occupational-group proof",
+      "Proof of non-receipt of another pension as required"
+    ],
+    "steps": [
+      "Check the latest Karnataka Revenue Department / Seva Sindhu rules",
+      "Confirm current income limit and occupational group",
+      "Apply through the authorised State pension channel"
+    ],
+    "application_url": "https://sevasindhu.karnataka.gov.in/",
+    "verification_status": "manual_review",
+    "verification_note": "The available official annual report is 2023–24 and lists age/occupation/non-pension criteria; current income threshold and benefit amount require a newer order.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Karnataka Revenue Department — Social Security and Pension Annual Report",
+        "publisher": "Government of Karnataka — Revenue Department",
+        "url": "https://revenue.karnataka.gov.in/uploads/media_to_upload1712395448.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Annual Report 2023–24; latest State order not verified"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಕರ್ನಾಟಕ ಸಂಧ್ಯಾ ಸುರಕ್ಷಾ ಯೋಜನೆ",
+        "description": "ನಿಗದಿತ ವೃತ್ತಿ ಗುಂಪುಗಳ ಅರ್ಹ ಹಿರಿಯ ನಾಗರಿಕರಿಗೆ ಕರ್ನಾಟಕದ ಸಾಮಾಜಿಕ ಭದ್ರತಾ ಪಿಂಚಣಿ."
+      },
+      "hi": {
+        "name": "कर्नाटक संध्या सुरक्षा योजना",
+        "description": "निर्धारित व्यवसाय समूहों के पात्र वरिष्ठ नागरिकों के लिए कर्नाटक की सामाजिक सुरक्षा पेंशन।"
       }
     }
   }
