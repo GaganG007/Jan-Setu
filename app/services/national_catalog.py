@@ -103,6 +103,17 @@ SOURCE_DIRECTORY: list[dict[str, Any]] = [
         "notes": "Official directory for service discovery and routing citizens to department portals.",
     },
     {
+        "id": "lgd",
+        "name": "Local Government Directory (LGD) — Ministry of Panchayati Raj",
+        "source_type": "official_geography_directory",
+        "website_url": "https://lgdirectory.gov.in/",
+        "documentation_url": "https://panchayat.gov.in/en/lgd/",
+        "publisher": "Ministry of Panchayati Raj, Government of India",
+        "coverage": "States, districts, sub-districts, villages, rural and urban local bodies, Panchayats and wards",
+        "integration_status": "open_dataset_import",
+        "notes": "Use official LGD codes as stable locality identifiers. The Open Government Data Platform publishes LGD datasets with monthly granularity; import the relevant official CSV/API export and record the dataset update date.",
+    },
+    {
         "id": "data-gov-in",
         "name": "Open Government Data Platform India",
         "source_type": "open_data",
