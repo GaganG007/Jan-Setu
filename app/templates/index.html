@@ -11,7 +11,7 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
   <a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a>
-  <nav><a href="#how" data-i18n="navHow">How it works</a><a href="#discover" data-i18n="navDiscover">Discover schemes</a><a href="#assistant" data-i18n="navAssistant">Ask JanSethu</a></nav>
+  <nav><a href="#how" data-i18n="navHow">How it works</a><a href="#discover" data-i18n="navDiscover">Discover schemes</a><a href="#national-directory">India-wide directory</a><a href="#assistant" data-i18n="navAssistant">Ask JanSethu</a></nav>
   <div class="nav-actions">
     <select id="lang" class="ghost language-select" aria-label="Choose language">
       <option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option>
@@ -80,9 +80,59 @@
     </form>
     <div id="results" class="results" aria-live="polite" aria-atomic="true"><div class="empty-icon">✳</div><h3 data-i18n="emptyTitle">Your discovery starts here.</h3><p data-i18n="emptyDescription">Complete your state and occupation to see relevant scheme opportunities. Unrelated schemes will be filtered out.</p></div>
   </div>
+  <section class="national-directory section" id="national-directory" aria-labelledby="national-directory-title">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">JANSETHU 3.0 / INDIA-WIDE DIRECTORY</div>
+        <h2 id="national-directory-title">Government support, <em>across India.</em></h2>
+      </div>
+      <p>Explore the records currently indexed and verified by JanSethu. Coverage is expanded through official sources and human review.</p>
+    </div>
+    <div class="national-coverage" id="national-coverage" aria-live="polite"><p>Loading catalogue coverage…</p></div>
+    <details class="national-coverage-details">
+      <summary>View indexed coverage by State / UT</summary>
+      <div id="national-coverage-by-region"><p>Loading regional coverage…</p></div>
+    </details>
+    <form id="national-catalog-form" class="national-catalog-form">
+      <label>What are you exploring?
+        <select id="national-type">
+          <option value="">Schemes and services</option>
+          <option value="scheme">Government schemes</option>
+          <option value="service">Certificates and government services</option>
+        </select>
+      </label>
+      <label>State / Union Territory
+        <select id="national-region"><option value="">All India</option></select>
+      </label>
+      <label>District (optional)
+        <select id="national-district" disabled><option value="">Select State / UT first</option></select>
+      </label>
+      <label>Search
+        <input id="national-query" type="search" maxlength="120" placeholder="Income certificate, scholarship, pension…">
+      </label>
+      <button class="button" type="submit">Search directory ↗</button>
+    </form>
+    <div id="national-records" class="national-records" aria-live="polite"><p>Search to explore verified government records.</p></div>
+    <div class="national-pagination">
+      <p id="national-result-count" aria-live="polite"></p>
+      <button id="national-load-more" class="ghost" type="button" hidden>Load more</button>
+    </div>
+    <div class="national-source-directory" id="national-source-directory"></div>
+  </section>
   <div class="assistant-panel" id="assistant">
     <div class="assistant-copy"><div class="eyebrow" data-i18n="assistantEyebrow">VOICE-FIRST MULTILINGUAL HELP</div><h3 data-i18n="assistantTitle">Ask JanSethu in your language.</h3><p data-i18n="assistantDescription">Ask about scheme eligibility, documents or next steps. Voice input is optional; you can always type.</p></div>
     <div class="assistant-controls">
+      <label class="assistant-region-label" for="assistant-region">State / Union Territory <span>(required when procedures vary)</span></label>
+      <select id="assistant-region" class="assistant-region-select"><option value="">Ask me if location is needed</option></select>
+      <label class="assistant-region-label" for="assistant-district">District <span>(required for district-specific services)</span></label>
+      <select id="assistant-district" class="assistant-region-select" disabled><option value="">Select State / UT first</option></select>
+      <div class="assistant-suggestions" aria-label="Example questions">
+        <span>TRY ASKING</span>
+        <button type="button" data-assistant-query="How do I apply for an income certificate?">Income certificate</button>
+        <button type="button" data-assistant-query="What documents are needed for a caste certificate?">Caste certificate</button>
+        <button type="button" data-assistant-query="What is the eligibility for PM-KISAN?">PM-KISAN</button>
+        <button type="button" data-assistant-query="How do I apply for a scholarship?">Scholarships</button>
+      </div>
       <form id="assistant-form" class="assistant-form">
         <input id="assistant-query" type="text" maxlength="1500" placeholder="Ask about a scheme…" data-i18n-placeholder="assistantPlaceholder" required>
         <button class="button" type="submit" data-i18n="askButton">Ask</button>
@@ -101,5 +151,6 @@
 <dialog id="readiness-dialog" class="readiness-dialog" aria-labelledby="readiness-title"><div class="dialog-head"><h3 id="readiness-title" data-i18n="readinessTitle">Application readiness</h3><button type="button" class="ghost" id="close-readiness" aria-label="Close">✕</button></div><div id="readiness-content"></div></dialog>
 <footer><a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a><p data-i18n="footerDisclaimer">Independent information prototype. Not affiliated with any government department.</p><span><a href="/admin" data-i18n="adminPortal">Scheme verification admin</a> · © 2026 JanSethu</span></footer>
 <script src="/static/app.js"></script>
+<script src="/static/national.js"></script>
 <script src="/static/voice.js"></script>
 </body></html>
