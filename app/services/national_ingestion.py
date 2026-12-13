@@ -234,6 +234,16 @@ def normalize_import_record(
             "source_record_id": str(external_id) if external_id is not None else None,
         }
     record.setdefault("id", _slug(f"{source_id}-{record.get('title')}"))
+    # Canonical JSON imports also pass through the same geographic/type
+    # normalisation; never trust a publisher's display label as an internal ID.
+    record["region_id"] = _normalise_region(record.get("region_id") or defaults.get("region_id", "india"))
+    record["scope"] = _normalise_scope(record.get("scope") or defaults.get("scope"), record["region_id"])
+    record_type_raw = str(record.get("record_type") or defaults.get("record_type") or "scheme").strip().casefold().replace(" ", "_")
+    record["record_type"] = {
+        "government_scheme": "scheme",
+        "government_service": "service",
+        "citizen_service": "service",
+    }.get(record_type_raw, record_type_raw)
     import_source = {
         "title": source.get("title") or source.get("name") or source_id,
         "publisher": source.get("publisher") or "Government source",
@@ -284,6 +294,19 @@ def _normalise_region(value: Any) -> str:
     folded = raw.casefold().replace("_", " ").replace("-", " ")
     if folded in {"india", "all india", "central", "central government", "national"}:
         return "india"
+    aliases = {
+        "delhi": "delhi",
+        "nct of delhi": "delhi",
+        "delhi nct": "delhi",
+        "jammu & kashmir": "jammu-kashmir",
+        "jammu and kashmir": "jammu-kashmir",
+        "andaman & nicobar islands": "andaman-nicobar",
+        "andaman and nicobar islands": "andaman-nicobar",
+        "dadra & nagar haveli and daman & diu": "dadra-nagar-haveli-daman-diu",
+        "dadra and nagar haveli and daman and diu": "dadra-nagar-haveli-daman-diu",
+    }
+    if folded in aliases:
+        return aliases[folded]
     direct = raw.casefold().replace("_", "-").replace(" ", "-")
     if direct in REGION_BY_ID:
         return direct
