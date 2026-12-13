@@ -1,6 +1,9 @@
 import csv
 import io
 import json
+from urllib.parse import parse_qs, urlparse
+
+import pytest
 
 from app import database
 from app.main import SEED_SCHEMES
@@ -185,3 +188,85 @@ def test_field_mapping_converts_numeric_provider_ids_to_stable_slugs(monkeypatch
     assert result["accepted"] == 1
     assert result["invalid"] == 0
     assert result["errors"] == []
+
+
+def _provider_scheme(index: int):
+    return {
+        "id": f"central-pagination-scheme-{index}",
+        "record_type": "scheme",
+        "scope": "central",
+        "region_id": "india",
+        "category": "general",
+        "title": f"Pagination Test Scheme {index}",
+        "summary": "A canonical record for testing the authorised API connector.",
+        "department": "Government of India Test Department",
+        "eligibility": ["Meets the source-published conditions."],
+        "documents": ["The document list published by the authority."],
+        "steps": ["Follow the official instructions."],
+        "official_url": "https://example.gov.in/scheme",
+        "sources": [{
+            "title": "Official scheme page",
+            "publisher": "Government of India",
+            "url": "https://example.gov.in/scheme",
+        }],
+    }
+
+
+def _configure_mock_myscheme(monkeypatch):
+    monkeypatch.setenv("MYSCHEME_API_URL", "https://api.example.gov.in/v1/schemes")
+    monkeypatch.setenv("MYSCHEME_API_TOKEN", "test-issued-token")
+    monkeypatch.setenv("MYSCHEME_API_AUTH_HEADER", "Authorization")
+    monkeypatch.setenv("MYSCHEME_API_AUTH_PREFIX", "Bearer")
+    monkeypatch.setenv("MYSCHEME_RESPONSE_PATH", "items")
+    monkeypatch.setenv("MYSCHEME_PAGE_PARAM", "page")
+    monkeypatch.setenv("MYSCHEME_PAGE_SIZE_PARAM", "per_page")
+    monkeypatch.setenv("MYSCHEME_PAGE_START", "1")
+    monkeypatch.setenv("MYSCHEME_PAGE_SIZE", "2")
+    monkeypatch.setenv("MYSCHEME_MAX_PAGES", "5")
+    monkeypatch.setenv("MYSCHEME_HAS_MORE_PATH", "paging.more")
+    monkeypatch.delenv("MYSCHEME_NEXT_PAGE_PATH", raising=False)
+
+
+def test_myscheme_connector_reads_all_configured_pages(monkeypatch):
+    _configure_mock_myscheme(monkeypatch)
+    pages = {
+        1: {"items": [_provider_scheme(1), _provider_scheme(2)], "paging": {"more": True}},
+        2: {"items": [_provider_scheme(3)], "paging": {"more": False}},
+    }
+    requested_pages = []
+
+    def fake_request(endpoint, headers, timeout=20):
+        query = parse_qs(urlparse(endpoint).query)
+        requested_pages.append((query.get("page", [""])[0], query.get("per_page", [""])[0]))
+        page_number = int(query["page"][0])
+        return json.dumps(pages[page_number]).encode("utf-8")
+
+    monkeypatch.setattr("app.services.national_ingestion._configured_api_request", fake_request)
+    result = sync_myscheme("test-admin", dry_run=True)
+
+    assert requested_pages == [("1", "2"), ("2", "2")]
+    assert result["source_pages_read"] == 2
+    assert result["accepted"] == 3
+    assert result["inserted"] == 0
+    assert result["dry_run"] is True
+
+
+def test_myscheme_connector_stops_and_rejects_repeated_page(monkeypatch):
+    _configure_mock_myscheme(monkeypatch)
+    repeated_payload = {
+        "items": [_provider_scheme(1)],
+        "paging": {"more": True},
+    }
+    monkeypatch.setattr(
+        "app.services.national_ingestion._configured_api_request",
+        lambda endpoint, headers, timeout=20: json.dumps(repeated_payload).encode("utf-8"),
+    )
+    with pytest.raises(ValueError, match="same page twice"):
+        sync_myscheme("test-admin", dry_run=True)
+
+
+def test_myscheme_pagination_settings_are_bounded(monkeypatch):
+    _configure_mock_myscheme(monkeypatch)
+    monkeypatch.setenv("MYSCHEME_MAX_PAGES", "500")
+    with pytest.raises(ValueError, match="outside supported limits"):
+        sync_myscheme("test-admin", dry_run=True)
