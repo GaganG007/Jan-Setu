@@ -243,7 +243,8 @@
       source: {
         title: $("lgd-source-title").value.trim(),
         publisher: $("lgd-source-publisher").value.trim(),
-        url: sourceUrl
+        url: sourceUrl,
+        source_updated_on: $("lgd-source-updated").value
       },
       mapping: parseJsonField("lgd-import-mapping","LGD field mapping"),
       defaults: parseJsonField("lgd-import-defaults","LGD default values"),
@@ -348,7 +349,7 @@
     $("lgd-import-result").insertAdjacentHTML("afterbegin","<p class='field-hint'>LGD import inputs changed. Preview again before committing.</p>");
   };
   [
-    "lgd-source-id","lgd-source-title","lgd-source-publisher","lgd-source-url",
+    "lgd-source-id","lgd-source-title","lgd-source-publisher","lgd-source-url","lgd-source-updated",
     "lgd-import-format","lgd-import-content","lgd-import-mapping","lgd-import-defaults"
   ].forEach(id=>{
     $(id).addEventListener("input",invalidateLgdPreview);
