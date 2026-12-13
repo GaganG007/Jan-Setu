@@ -457,43 +457,6 @@ def list_verified_location_units(
     }
 
 
-def list_verified_districts(region_id: str | None = None) -> list[dict[str, str]]:
-    expire_stale_national_records()
-    if region_id and region_id not in REGION_BY_ID:
-        raise ValueError("District list requires a valid State/UT region_id")
-    found: dict[str, dict[str, str]] = {}
-    with connect() as db:
-        location_clauses = ["status='verified'", "unit_type='district'"]
-        location_params: list[Any] = []
-        if region_id:
-            location_clauses.append("region_id=?")
-            location_params.append(region_id)
-        location_rows = db.execute(
-            f"""SELECT lgd_code, name_english, region_id, data_json
-                FROM national_location_units WHERE {' AND '.join(location_clauses)}
-                ORDER BY name_english COLLATE NOCASE""",
-            location_params,
-        ).fetchall()
-        for row in location_rows:
-            record = json.loads(row["data_json"])
-            district_id = str(record.get("district_id") or re.sub(r"[^a-z0-9]+", "-", row["name_english"].casefold()).strip("-"))
-            found[district_id] = {"id": district_id, "name": row["name_english"], "lgd_code": row["lgd_code"]}
-        clauses = ["status='verified'", "json_extract(data_json, '$.district_id') IS NOT NULL"]
-        params: list[Any] = []
-        if region_id:
-            clauses.append("region_id=?")
-            params.append(region_id)
-        rows = db.execute(
-            f"""SELECT DISTINCT json_extract(data_json, '$.district_id') AS district_id,
-                       json_extract(data_json, '$.district_name') AS district_name
-                FROM national_catalog_records WHERE {' AND '.join(clauses)}""",
-            params,
-        ).fetchall()
-        for row in rows:
-            district_id = str(row["district_id"])
-            found.setdefault(district_id, {"id": district_id, "name": row["district_name"] or district_id})
-    return sorted(found.values(), key=lambda item: item["name"].casefold())
-
 def list_sources() -> list[dict[str, Any]]:
     with connect() as db:
         rows = db.execute(
