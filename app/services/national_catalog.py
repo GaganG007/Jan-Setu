@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlparse
 
@@ -58,6 +58,17 @@ SCOPES = {"central", "state", "union_territory", "district", "local_body"}
 STATUSES = {"draft", "needs_review", "verified", "outdated", "archived"}
 
 SOURCE_DIRECTORY: list[dict[str, Any]] = [
+    {
+        "id": "apisetu",
+        "name": "API Setu — Government API Marketplace",
+        "source_type": "authorised_api_marketplace",
+        "website_url": "https://www.apisetu.gov.in/",
+        "documentation_url": "https://docs.apisetu.gov.in/document-central/explore-apisetu/Overview.html",
+        "publisher": "National e-Governance Division (NeGD), MeitY",
+        "coverage": "Discoverable APIs from participating Central and State government publishers",
+        "integration_status": "subscription_and_publisher_approval_required",
+        "notes": "API access depends on consumer registration, API subscription and approval by the API publisher. Credentials and endpoint details must be obtained from the approved subscription.",
+    },
     {
         "id": "myscheme",
         "name": "myScheme — Government of India",
@@ -173,7 +184,7 @@ def initialize_national_catalog() -> None:
             )
 
 def list_regions() -> list[dict[str, str]]:
-    return [{"id": "india", "name": "All India", "kind": "country"}, *REGIONS]
+    return [{"id": "india", "name": "Central Government / All India", "kind": "country"}, *REGIONS]
 
 def list_sources() -> list[dict[str, Any]]:
     with connect() as db:
@@ -206,6 +217,10 @@ def validate_national_record(raw: Any, expected_id: str | None = None) -> dict[s
             raise ValueError(f"{scope} records need a matching region_id")
     if scope in {"district", "local_body"} and region_id not in REGION_BY_ID:
         raise ValueError("District/local-body records must identify their parent State or Union Territory")
+    if scope == "district" and not str(record.get("district_id", "")).strip():
+        raise ValueError("District-scoped records need a district_id")
+    if scope == "local_body" and not str(record.get("local_body_id", "")).strip():
+        raise ValueError("Local-body records need a local_body_id")
     for field in ("title", "summary", "department", "category"):
         if not isinstance(record.get(field), str) or not record[field].strip():
             raise ValueError(f"{field} is required")
@@ -353,6 +368,40 @@ def verify_national_record(
         )
         return updated
 
+REVIEW_FRESHNESS_DAYS = 90
+
+def expire_stale_national_records() -> int:
+    """Move verified national records past the review window to outdated."""
+    cutoff = (datetime.now(timezone.utc) - timedelta(days=REVIEW_FRESHNESS_DAYS)).isoformat(timespec="seconds")
+    now = _now()
+    changed = 0
+    with connect() as db:
+        rows = db.execute(
+            """SELECT record_id, data_json, last_verified FROM national_catalog_records
+               WHERE status='verified' AND (last_verified IS NULL OR last_verified < ?)""",
+            (cutoff,),
+        ).fetchall()
+        for row in rows:
+            old_data = json.loads(row["data_json"])
+            new_data = dict(old_data)
+            new_data["status"] = "outdated"
+            new_data["review_due_reason"] = f"Verification is older than {REVIEW_FRESHNESS_DAYS} days."
+            db.execute(
+                """UPDATE national_catalog_records SET status='outdated', data_json=?, updated_at=?
+                   WHERE record_id=?""",
+                (json.dumps(new_data, ensure_ascii=False), now, row["record_id"]),
+            )
+            db.execute(
+                """INSERT INTO national_catalog_audit
+                   (record_id, actor, action, old_value_json, new_value_json, reviewer_note, created_at)
+                   VALUES (?, 'system', 'record_outdated_after_review_window', ?, ?, ?, ?)""",
+                (row["record_id"], json.dumps(old_data, ensure_ascii=False),
+                 json.dumps(new_data, ensure_ascii=False),
+                 f"Verification review window elapsed ({REVIEW_FRESHNESS_DAYS} days).", now),
+            )
+            changed += 1
+    return changed
+
 def search_national_catalog(
     record_type: str | None = None,
     region_id: str | None = None,
@@ -361,6 +410,7 @@ def search_national_catalog(
     limit: int = 30,
     offset: int = 0,
 ) -> dict[str, Any]:
+    expire_stale_national_records()
     if record_type and record_type not in RECORD_TYPES:
         raise ValueError("type must be scheme or service")
     if region_id and region_id not in {"india", *REGION_BY_ID.keys()}:
@@ -400,6 +450,7 @@ def search_national_catalog(
 
 def verified_national_records(region_id: str | None = None, limit: int = 10000) -> list[dict[str, Any]]:
     """Return verified records for retrieval; regional views also include Central records."""
+    expire_stale_national_records()
     clauses = ["status='verified'"]
     params: list[Any] = []
     if region_id:
@@ -420,6 +471,7 @@ def verified_national_records(region_id: str | None = None, limit: int = 10000) 
     return [_record_from_row(row) for row in rows]
 
 def get_national_record(record_id: str) -> dict[str, Any] | None:
+    expire_stale_national_records()
     with connect() as db:
         row = db.execute(
             "SELECT data_json FROM national_catalog_records WHERE record_id=? AND status='verified'",
@@ -432,6 +484,7 @@ def list_admin_national_records(
     status: str | None = None,
     limit: int = 100,
 ) -> list[dict[str, Any]]:
+    expire_stale_national_records()
     clauses = ["1=1"]
     params: list[Any] = []
     if record_type:
@@ -453,6 +506,7 @@ def list_admin_national_records(
     return [_record_from_row(row) for row in rows]
 
 def national_catalog_coverage() -> dict[str, Any]:
+    expire_stale_national_records()
     with connect() as db:
         rows = db.execute(
             """SELECT region_id, record_type, status, COUNT(*) AS count
@@ -469,7 +523,7 @@ def national_catalog_coverage() -> dict[str, Any]:
         elif row["status"] == "outdated":
             region["outdated"] += row["count"]
     return {
-        "regions_total": len(REGIONS),
+        "regions_total": len(list_regions()),
         "states_total": sum(item["kind"] == "state" for item in REGIONS),
         "union_territories_total": sum(item["kind"] == "union_territory" for item in REGIONS),
         "records_total": sum(item["schemes"] + item["services"] for item in counts.values()),
