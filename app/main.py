@@ -26,13 +26,20 @@ from app.services.assistant import answer_question
 from app.services.scheme_catalog import applicable_to_profile
 from app.services.application_readiness import build_readiness
 from app.services.scheme_verification import update_scheme_verification
+from app.services.national_catalog import (
+    initialize_national_catalog, list_regions, list_sources,
+    national_catalog_coverage, search_national_catalog, get_national_record,
+    validate_national_record, save_national_record, verify_national_record,
+    list_admin_national_records, list_national_audit,
+)
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
 
 initialize_database(SEED_SCHEMES)
+initialize_national_catalog()
 SCHEMES = list_schemes()
 
-app = FastAPI(title="JanSethu", version="2.1.0")
+app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
 security = HTTPBasic(auto_error=False)
@@ -154,7 +161,7 @@ async def health():
     schemes = list_schemes()
     return {
         "status": "ok",
-        "version": "2.1.0",
+        "version": "3.0.0-alpha.1",
         "scheme_records": len(schemes),
         "verified_records": sum(s.get("verification_status") == "verified" for s in schemes),
         "manual_review_records": sum(s.get("verification_status") != "verified" for s in schemes),
@@ -163,6 +170,116 @@ async def health():
 @app.get("/api/schemes")
 async def schemes():
     return {"schemes": list_schemes()}
+
+@app.get("/api/v3/regions")
+async def national_regions():
+    return {"regions": list_regions()}
+
+@app.get("/api/v3/sources")
+async def national_sources():
+    return {"sources": list_sources()}
+
+@app.get("/api/v3/coverage")
+async def national_coverage():
+    return national_catalog_coverage()
+
+@app.get("/api/v3/catalog")
+async def national_catalog(
+    type: str | None = None,
+    region: str | None = None,
+    category: str | None = None,
+    q: str | None = None,
+    limit: int = 30,
+    offset: int = 0,
+):
+    try:
+        return search_national_catalog(
+            record_type=type, region_id=region, category=category,
+            query=q, limit=limit, offset=offset,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.get("/api/v3/catalog/{record_id}")
+async def national_catalog_record(record_id: str):
+    record = get_national_record(record_id)
+    if not record:
+        raise HTTPException(status_code=404, detail="Verified catalogue record not found")
+    return record
+
+@app.get("/api/admin/v3/catalog")
+async def admin_national_catalog(
+    type: str | None = None,
+    status: str | None = None,
+    limit: int = 100,
+    actor: str = Depends(require_admin),
+):
+    try:
+        return {"records": list_admin_national_records(type, status, limit)}
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.get("/api/admin/v3/audit")
+async def admin_national_catalog_audit(
+    limit: int = 100,
+    actor: str = Depends(require_admin),
+):
+    return {"events": list_national_audit(limit)}
+
+@app.post("/api/admin/v3/catalog")
+async def create_national_catalog_record(
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    try:
+        record = validate_national_record(payload.get("record", payload))
+        saved = save_national_record(record, actor, str(payload.get("reviewer_note", "")))
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return {
+        "record": saved,
+        "message": "Catalogue record saved in needs_review. Verify its official evidence before publication.",
+    }
+
+@app.put("/api/admin/v3/catalog/{record_id}")
+async def edit_national_catalog_record(
+    record_id: str,
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    try:
+        record = validate_national_record(payload.get("record", payload), expected_id=record_id)
+        saved = save_national_record(
+            record, actor, str(payload.get("reviewer_note", "")), expected_id=record_id,
+        )
+    except KeyError as error:
+        raise HTTPException(status_code=404, detail="Catalogue record not found") from error
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    return {
+        "record": saved,
+        "message": "Catalogue record updated and returned to needs_review.",
+    }
+
+@app.post("/api/admin/v3/catalog/{record_id}/verification")
+async def review_national_catalog_record(
+    record_id: str,
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    try:
+        updated = verify_national_record(
+            record_id=record_id,
+            status=str(payload.get("status", "")),
+            actor=actor,
+            reviewer_note=str(payload.get("reviewer_note", "")),
+            evidence_url=payload.get("evidence_url"),
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    if updated is None:
+        raise HTTPException(status_code=404, detail="Catalogue record not found")
+    return {"record": updated, "message": "Catalogue verification state updated and audit event recorded."}
 
 @app.post("/api/match")
 async def match(payload: MatchRequest):
