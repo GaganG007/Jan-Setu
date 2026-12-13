@@ -142,3 +142,21 @@ def test_national_assistant_asks_for_region_before_state_specific_guidance(monke
     assert response.status_code == 200
     assert response.json()["needs_clarification"] is True
     assert "Karnataka" in response.json()["clarification_question"]
+
+
+def test_national_import_rejects_invalid_field_mapping(monkeypatch, tmp_path):
+    _isolate_catalog_db(monkeypatch, tmp_path)
+    auth = ("catalog-admin", "a-long-test-password")
+    monkeypatch.setenv("JANSETHU_ADMIN_USERNAME", auth[0])
+    monkeypatch.setenv("JANSETHU_ADMIN_PASSWORD", auth[1])
+    response = client.post(
+        "/api/admin/v3/ingest",
+        auth=auth,
+        json={
+            "source_id": "invalid-mapping-test",
+            "mapping": ["not", "an", "object"],
+            "records": [],
+        },
+    )
+    assert response.status_code == 422
+    assert "mapping must be an object" in response.json()["detail"]
