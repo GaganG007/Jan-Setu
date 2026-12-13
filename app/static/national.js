@@ -8,6 +8,12 @@
   const recordsBox = document.querySelector("#national-records");
   const coverageBox = document.querySelector("#national-coverage");
   const sourcesBox = document.querySelector("#national-source-directory");
+  const coverageByRegionBox = document.querySelector("#national-coverage-by-region");
+  const resultCountBox = document.querySelector("#national-result-count");
+  const loadMoreButton = document.querySelector("#national-load-more");
+  const pageSize = 30;
+  let currentOffset = 0;
+  let currentTotal = 0;
 
   if (!regionSelect || !assistantRegionSelect || !form || !recordsBox) return;
 
@@ -106,15 +112,36 @@
       const response = await fetch("/api/v3/coverage");
       if (!response.ok) throw new Error("Coverage unavailable");
       const data = await response.json();
-      const verified = (data.by_region || []).reduce((total, region) => total + Number(region.verified || 0), 0);
-      const review = (data.by_region || []).reduce((total, region) => total + Number(region.needs_review || 0), 0);
+      const rows = data.by_region || [];
+      const verified = rows.reduce((total, region) => total + Number(region.verified || 0), 0);
+      const review = rows.reduce((total, region) => total + Number(region.needs_review || 0), 0);
+      const outdated = rows.reduce((total, region) => total + Number(region.outdated || 0), 0);
       coverageBox.innerHTML =
         "<b>" + escapeHtml(data.states_total) + " States · " +
         escapeHtml(data.union_territories_total) + " UTs</b>" +
         "<span>" + escapeHtml(verified) + " verified · " +
-        escapeHtml(review) + " awaiting review</span>";
+        escapeHtml(review) + " awaiting review · " +
+        escapeHtml(outdated) + " outdated</span>";
+
+      if (coverageByRegionBox) {
+        coverageByRegionBox.innerHTML =
+          "<div class='national-coverage-scroll'><table><thead><tr>" +
+          "<th>Region</th><th>Schemes</th><th>Services</th><th>Verified</th><th>Review</th><th>Outdated</th>" +
+          "</tr></thead><tbody>" +
+          rows.map(region => {
+            const label = regionNames.get(region.id) || (region.id === "india" ? "Central / All India" : region.id);
+            return "<tr><th scope='row'>" + escapeHtml(label) + "</th>" +
+              "<td>" + escapeHtml(region.schemes || 0) + "</td>" +
+              "<td>" + escapeHtml(region.services || 0) + "</td>" +
+              "<td>" + escapeHtml(region.verified || 0) + "</td>" +
+              "<td>" + escapeHtml(region.needs_review || 0) + "</td>" +
+              "<td>" + escapeHtml(region.outdated || 0) + "</td></tr>";
+          }).join("") +
+          "</tbody></table></div>";
+      }
     } catch (error) {
       coverageBox.textContent = "Coverage statistics are currently unavailable.";
+      if (coverageByRegionBox) coverageByRegionBox.textContent = "Regional coverage is currently unavailable.";
     }
   }
 
@@ -126,18 +153,20 @@
     }).join("") + "</ul>";
   }
 
-  function renderRecords(data) {
+  function renderRecords(data, append = false) {
     const records = data.records || [];
     if (!records.length) {
-      recordsBox.innerHTML =
-        "<div class='national-empty'><b>No verified records match this search yet.</b>" +
-        "<p>Unverified imports are not shown as confirmed public guidance. You can browse official directories while the reviewed catalogue expands.</p>" +
-        "<a target='_blank' rel='noopener noreferrer' href='https://www.myscheme.gov.in/'>myScheme ↗</a> · " +
-        "<a target='_blank' rel='noopener noreferrer' href='https://web.umang.gov.in/'>UMANG ↗</a> · " +
-        "<a target='_blank' rel='noopener noreferrer' href='https://www.india.gov.in/services/'>National Portal Services ↗</a></div>";
+      if (!append) {
+        recordsBox.innerHTML =
+          "<div class='national-empty'><b>No verified records match this search yet.</b>" +
+          "<p>Unverified imports are not shown as confirmed public guidance. You can browse official directories while the reviewed catalogue expands.</p>" +
+          "<a target='_blank' rel='noopener noreferrer' href='https://www.myscheme.gov.in/'>myScheme ↗</a> · " +
+          "<a target='_blank' rel='noopener noreferrer' href='https://web.umang.gov.in/'>UMANG ↗</a> · " +
+          "<a target='_blank' rel='noopener noreferrer' href='https://www.india.gov.in/services/'>National Portal Services ↗</a></div>";
+      }
       return;
     }
-    recordsBox.innerHTML = records.map(record => {
+    const cards = records.map(record => {
       const source = (record.sources || [])[0] || {};
       const applicationUrl = safeUrl(record.application_url);
       const officialUrl = safeUrl(record.official_url || source.url);
@@ -170,11 +199,18 @@
         (officialUrl ? " · <a target='_blank' rel='noopener noreferrer' href='" + escapeHtml(officialUrl) + "'>Official source ↗</a>" : "") + "</span>" +
         "</div><div class='national-card-sources'>" + sourceLinks + "</div></article>";
     }).join("");
+    if (append) recordsBox.insertAdjacentHTML("beforeend", cards);
+    else recordsBox.innerHTML = cards;
   }
 
   async function searchCatalog(event) {
     if (event) event.preventDefault();
-    recordsBox.innerHTML = "<p>Searching verified national records…</p>";
+    currentOffset = 0;
+    currentTotal = 0;
+    await fetchCatalogPage(false);
+  }
+
+  async function fetchCatalogPage(append) {
     const params = new URLSearchParams();
     const type = document.querySelector("#national-type").value;
     const region = regionSelect.value;
@@ -184,14 +220,32 @@
     if (region) params.set("region", region);
     if (district) params.set("district", district);
     if (query) params.set("q", query);
-    params.set("limit", "30");
+    params.set("limit", String(pageSize));
+    params.set("offset", String(currentOffset));
+
+    if (!append) {
+      recordsBox.innerHTML = "<p>Searching verified national records…</p>";
+      if (resultCountBox) resultCountBox.textContent = "";
+    }
+    if (loadMoreButton) loadMoreButton.disabled = true;
     try {
       const response = await fetch("/api/v3/catalog?" + params.toString());
       const data = await response.json();
       if (!response.ok) throw new Error(data.detail || "Directory search failed.");
-      renderRecords(data);
+      renderRecords(data, append);
+      currentOffset += (data.records || []).length;
+      currentTotal = Number(data.total || 0);
+      if (resultCountBox) {
+        resultCountBox.textContent = "Showing " + currentOffset + " of " + currentTotal + " verified records";
+      }
+      if (loadMoreButton) {
+        loadMoreButton.hidden = currentOffset >= currentTotal;
+        loadMoreButton.disabled = false;
+      }
     } catch (error) {
-      recordsBox.textContent = error.message || "Directory search failed. Please retry.";
+      if (!append) recordsBox.textContent = error.message || "Directory search failed. Please retry.";
+      else if (resultCountBox) resultCountBox.textContent = error.message || "Could not load more records.";
+      if (loadMoreButton) loadMoreButton.disabled = false;
     }
   }
 
@@ -214,12 +268,23 @@
   }
 
   form.addEventListener("submit", searchCatalog);
+  loadMoreButton?.addEventListener("click", () => fetchCatalogPage(true));
   regionSelect.addEventListener("change", async () => {
     await loadDirectoryDistricts(regionSelect.value);
     searchCatalog();
   });
   directoryDistrictSelect?.addEventListener("change", () => searchCatalog());
   assistantRegionSelect.addEventListener("change", () => loadDistricts(assistantRegionSelect.value));
+  document.querySelector(".assistant-suggestions")?.addEventListener("click", event => {
+    const button = event.target.closest("[data-assistant-query]");
+    if (!button) return;
+    const queryInput = document.querySelector("#assistant-query");
+    const assistantForm = document.querySelector("#assistant-form");
+    if (queryInput && assistantForm) {
+      queryInput.value = button.dataset.assistantQuery || "";
+      assistantForm.requestSubmit();
+    }
+  });
   document.querySelector("#national-type").addEventListener("change", () => searchCatalog());
   loadRegions().then(() => {
     loadCoverage();
