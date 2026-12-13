@@ -7,6 +7,23 @@
 <main class="admin-page" id="admin-content">
   <div class="admin-head"><div><div class="eyebrow">DATA QUALITY & AUDIT</div><h1>Scheme verification desk</h1><p class="lead">Review official evidence before marking a scheme as verified. Every status change is recorded in the audit log.</p></div><button class="button small" id="refresh-admin">Refresh records ↻</button></div>
   <div id="admin-error" aria-live="polite"></div>
+  <section class="national-admin">
+    <div class="admin-editor-head"><div><div class="eyebrow">JANSETHU 3.0 / NATIONAL DATA PIPELINE</div><h2>Pan-India catalogue ingestion</h2><p class="field-hint">Import official scheme and service records, preview validation and duplicates, then save them to the review queue. Imported records are never published automatically.</p></div><button type="button" class="button small" id="refresh-national">Refresh national data ↻</button></div>
+    <div class="national-admin-metrics" id="national-admin-metrics" aria-live="polite">Loading national catalogue coverage…</div>
+    <form id="national-import-form" class="national-import-form">
+      <label>Source ID<input id="national-source-id" type="text" value="manual-official-import" maxlength="80" pattern="[a-z0-9][a-z0-9-]{0,79}" required></label>
+      <label>Default record type<select id="national-default-type"><option value="scheme">Government scheme</option><option value="service">Citizen service</option></select></label>
+      <label class="national-file-label">JSON or CSV file<input id="national-import-file" type="file" accept=".json,.csv,application/json,text/csv" required></label>
+      <label class="national-mapping-label">Optional field mapping (JSON)<textarea id="national-field-map" rows="4" spellcheck="false" placeholder='{"title":"schemeName","summary":"description","department":"ministry","category":"category","scope":"scope","region_id":"regionId","eligibility":"eligibility","documents":"documents","steps":"steps","sources":"sources"}'></textarea></label>
+      <div class="national-import-actions"><button type="submit" class="button" id="national-preview-button">Preview import</button><button type="button" class="button" id="national-commit-button" disabled>Import reviewed preview</button><button type="button" class="ghost" id="myscheme-sync-button">Preview authorised myScheme API</button></div>
+      <p class="field-hint">For CSV, array/object columns such as eligibility, documents, steps and sources must contain valid JSON. For myScheme API sync, configure the approved endpoint and credentials in local .env first.</p>
+    </form>
+    <div id="national-import-result" class="national-import-result" aria-live="polite"></div>
+    <div class="national-queue-head"><h3>National catalogue review queue</h3><label>Show <select id="national-review-status"><option value="needs_review">Needs review</option><option value="verified">Verified</option><option value="outdated">Outdated</option><option value="archived">Archived</option></select></label></div>
+    <div id="national-review-list" class="national-review-list"><p>Loading records…</p></div>
+    <h3 class="national-runs-title">Recent import runs</h3><div id="national-import-runs" class="national-import-runs"><p>Loading import history…</p></div>
+    <h3 class="national-runs-title">National catalogue audit history</h3><div id="national-audit-list" class="national-import-runs"><p>Loading audit history…</p></div>
+  </section>
   <div class="admin-summary"><div class="admin-stat"><b id="count-total">—</b><span>Total scheme records</span></div><div class="admin-stat"><b id="count-verified">—</b><span>Verified records</span></div><div class="admin-stat"><b id="count-review">—</b><span>Needs review / outdated</span></div></div>
   <section class="admin-editor">
     <div class="admin-editor-head"><div><h2>Add a scheme record</h2><p class="field-hint">Paste a complete scheme JSON object. New and edited records automatically return to manual review.</p></div></div>
@@ -37,5 +54,5 @@
   <h2 style="margin-top:34px">Recent audit history</h2><div id="audit-list" class="audit-list"><p>Loading audit history…</p></div>
 </main>
 <footer><a class="brand" href="/"><span class="brand-mark">J</span><span>JanSethu<small>PUBLIC BENEFITS, MADE CLEAR</small></span></a><p>Admin access is protected by HTTP Basic authentication. Use HTTPS when deployed.</p><span>© 2026 JanSethu</span></footer>
-<script src="/static/admin.js"></script>
+<script src="/static/admin.js"></script>\n<script src="/static/admin-national.js"></script>
 </body></html>
