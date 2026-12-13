@@ -395,3 +395,6 @@ body.dark .scheme-json-editor summary{color:#aabaff}
   .national-pagination{align-items:flex-start;flex-direction:column}
   .assistant-suggestions{align-items:flex-start}
 }
+
+.national-admin-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+.lgd-review-card .national-review-meta{overflow-wrap:anywhere}
