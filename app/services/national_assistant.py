@@ -283,7 +283,7 @@ def answer_national_question(
             "temperature": 0.1,
             "messages": [
                 {"role": "system", "content": system},
-                {"role": "user", "content": "Question: " + query + "\\nVerified records: " + json.dumps(context, ensure_ascii=False)},
+                {"role": "user", "content": "Question: " + query + "\nVerified records: " + json.dumps(context, ensure_ascii=False)},
             ],
         }
         try:
@@ -307,7 +307,7 @@ def answer_national_question(
         except (urllib.error.URLError, TimeoutError, KeyError, ValueError, IndexError):
             pass
 
-    answer = "\\n\\n".join(_fallback_answer(record, language) for record in relevant)
+    answer = "\n\n".join(_fallback_answer(record, language) for record in relevant)
     return {
         "answer": answer,
         "sources": [source for record in relevant for source in record.get("sources", [])],
