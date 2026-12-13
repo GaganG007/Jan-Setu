@@ -292,3 +292,64 @@ body.dark .scheme-json-editor summary{color:#aabaff}
   .national-records{grid-template-columns:1fr}
   .national-record-footer{align-items:flex-start;flex-direction:column}
 }
+
+
+/* JanSethu 3.0 operator console */
+.national-admin{margin:34px 0;padding:23px;border:1px solid var(--line);border-radius:13px;background:var(--paper)}
+.national-admin .admin-editor-head{display:flex;align-items:flex-start;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.national-admin .admin-editor-head h2{margin:10px 0}
+.national-admin-metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:9px;margin:20px 0}
+.national-admin-metrics>div{padding:13px;border:1px solid var(--line);border-radius:9px;background:var(--bg)}
+.national-admin-metrics b,.national-admin-metrics span{display:block}
+.national-admin-metrics b{font:800 22px Manrope;color:var(--teal)}
+.national-admin-metrics span{font-size:9px;color:var(--muted);margin-top:4px}
+.national-import-form{display:grid;grid-template-columns:1fr 1fr;gap:13px;padding:18px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.national-import-form label{display:block;font-size:10px;font-weight:700;color:var(--muted)}
+.national-import-form input,.national-import-form select,.national-import-form textarea{display:block;width:100%;margin-top:7px;padding:10px 11px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:12px 'DM Sans'}
+.national-import-form textarea{font:11px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;resize:vertical}
+.national-import-form .national-file-label,.national-import-form .national-mapping-label,.national-import-actions,.national-import-form>.field-hint{grid-column:1/-1}
+.national-import-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.national-import-actions button{min-height:42px}
+.national-import-result{margin:13px 0}
+.national-import-summary{padding:14px;border-radius:8px;border:1px solid var(--line);background:var(--mint)}
+.national-import-summary b{font:700 14px Manrope;color:var(--teal)}
+.national-import-summary p{margin:7px 0;font-size:11px}
+.national-import-summary span{font-size:10px;color:var(--muted)}
+.national-import-result details{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:8px}
+.national-import-result summary{cursor:pointer;font-size:11px;font-weight:700}
+.national-import-result li{font-size:10px;line-height:1.5;margin:4px 0;overflow-wrap:anywhere}
+.national-queue-head{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin:30px 0 14px}
+.national-queue-head h3,.national-runs-title{font:700 17px Manrope;margin:0}
+.national-queue-head label{font-size:10px;color:var(--muted);font-weight:700}
+.national-queue-head select{padding:8px;border:1px solid var(--line);border-radius:7px;background:var(--bg);color:var(--ink)}
+.national-review-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.national-review-card{min-width:0;padding:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.national-review-top{display:flex;gap:7px;align-items:center}
+.national-review-card h4{font:700 14px/1.45 Manrope;margin:10px 0 6px}
+.national-review-card p{font-size:10px;color:var(--muted);line-height:1.6;overflow-wrap:anywhere}
+.national-review-meta{font-weight:700}
+.national-review-controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.national-review-card label{display:block;margin:10px 0;font-size:10px;font-weight:700;color:var(--muted)}
+.national-review-card input,.national-review-card select,.national-review-card textarea{display:block;width:100%;margin-top:6px;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:11px 'DM Sans'}
+.national-review-card textarea{resize:vertical}
+.national-review-card>.button{min-height:38px;padding:10px 12px;margin:5px 0}
+.national-json-editor{margin-top:12px;padding-top:10px;border-top:1px solid var(--line)}
+.national-json-editor summary{cursor:pointer;font-size:10px;font-weight:700;color:var(--teal)}
+.national-json-editor textarea{font:10px/1.45 ui-monospace,SFMono-Regular,Consolas,monospace}
+.national-run-card{padding:12px 0;border-bottom:1px solid var(--line)}
+.national-run-card b,.national-run-card span{display:block}
+.national-run-card b{font-size:11px}
+.national-run-card span,.national-run-card p{font-size:9px;color:var(--muted);margin:5px 0 0}
+.national-runs-title{margin:28px 0 12px}
+@media(max-width:900px){
+  .national-admin-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .national-review-list{grid-template-columns:1fr}
+}
+@media(max-width:560px){
+  .national-admin{padding:15px}
+  .national-import-form{grid-template-columns:1fr;padding:13px}
+  .national-import-form .national-file-label,.national-import-form .national-mapping-label,.national-import-actions,.national-import-form>.field-hint{grid-column:auto}
+  .national-import-actions{align-items:stretch;flex-direction:column}
+  .national-admin-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .national-review-controls{grid-template-columns:1fr}
+}
