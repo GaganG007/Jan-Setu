@@ -625,6 +625,7 @@ async function loadReadiness(schemeId) {
       "<p class='field-hint'>" + escapeHtml(t("localProgressNote")) + "</p>" +
       "<h4>" + escapeHtml(t("documentsChecklist")) + "</h4><div class='readiness-items'>" + renderReadinessItems(documents,"document",state) + "</div>" +
       "<h4>" + escapeHtml(t("stepsChecklist")) + "</h4><div class='readiness-items'>" + renderReadinessItems(steps,"step",state) + "</div>" +
+      "<button type='button' class='ghost reset-readiness' data-reset-readiness>" + escapeHtml(t("resetChecklist")) + "</button>" +
       "<p class='field-hint'>" + escapeHtml(t("nextStepHint")) + "</p>" +
       (checks ? "<h4>" + escapeHtml(t("eligibilityChecks")) + "</h4><ul class='check-list'>" + checks + "</ul>" : "") +
       "<h4>" + escapeHtml(t("officialNotification")) + "</h4>" + sourceLinks +
@@ -642,6 +643,15 @@ readinessContent.addEventListener("change", event => {
   const state = readReadinessState(schemeId);
   state[input.dataset.checkId] = input.checked;
   saveReadinessState(schemeId,state);
+  updateReadinessProgress();
+});
+readinessContent.addEventListener("click", event => {
+  if (!event.target.closest("[data-reset-readiness]")) return;
+  const firstCheck = readinessContent.querySelector("input[data-check-id]");
+  if (!firstCheck) return;
+  const schemeId = firstCheck.dataset.checkId.split(":")[0];
+  try { localStorage.removeItem(readinessStorageKey(schemeId)); } catch (error) {}
+  readinessContent.querySelectorAll("input[data-check-id]").forEach(input => { input.checked = false; });
   updateReadinessProgress();
 });
 
