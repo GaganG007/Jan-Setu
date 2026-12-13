@@ -655,3 +655,43 @@ def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> dict[str, 
         except (ValueError, TypeError, KeyError):
             skipped += 1
     return {"imported": imported, "skipped": skipped}
+
+
+def bootstrap_curated_national_records(records: list[dict[str, Any]]) -> dict[str, int]:
+    """Load source-reviewed seed records once; all subsequent edits require re-review."""
+    imported = 0
+    skipped = 0
+    for raw in records:
+        try:
+            record = validate_national_record(raw)
+            with connect() as db:
+                exists = db.execute(
+                    "SELECT 1 FROM national_catalog_records WHERE record_id=?",
+                    (record["id"],),
+                ).fetchone()
+            if exists:
+                skipped += 1
+                continue
+            saved = save_national_record(
+                record,
+                "curated-seed",
+                "Initial curated seed: official district administration source reviewed for this release.",
+            )
+            evidence_url = (saved.get("sources") or [{}])[0].get("url")
+            verified = verify_national_record(
+                record_id=saved["id"],
+                status="verified",
+                actor="curated-seed",
+                reviewer_note=(
+                    "Official district administration source reviewed for the initial JanSethu 3.0 seed. "
+                    "Scope is restricted to the named district; all unspecified fees or timelines remain unstated."
+                ),
+                evidence_url=evidence_url,
+            )
+            if verified:
+                imported += 1
+            else:
+                skipped += 1
+        except (ValueError, TypeError, KeyError):
+            skipped += 1
+    return {"imported": imported, "skipped": skipped}
