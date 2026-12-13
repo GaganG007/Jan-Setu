@@ -51,8 +51,19 @@
       "Tumkur income certificate",
       "Tumakuru income proof"
     ],
-    "languages": ["en"],
-    "tags": ["income certificate", "revenue", "certificate", "tumakuru"]
+    "languages": [
+      "en"
+    ],
+    "tags": [
+      "income certificate",
+      "revenue",
+      "certificate",
+      "tumakuru"
+    ],
+    "district_aliases": [
+      "Tumakuru",
+      "Tumkur"
+    ]
   },
   {
     "id": "karnataka-bidar-income-certificate",
@@ -99,7 +110,17 @@
       "income certificate Bidar",
       "Bidar income proof"
     ],
-    "languages": ["en"],
-    "tags": ["income certificate", "revenue", "certificate", "bidar"]
+    "languages": [
+      "en"
+    ],
+    "tags": [
+      "income certificate",
+      "revenue",
+      "certificate",
+      "bidar"
+    ],
+    "district_aliases": [
+      "Bidar"
+    ]
   }
 ]
