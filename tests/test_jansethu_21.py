@@ -91,6 +91,8 @@ def test_readiness_api_returns_stable_checklist_items():
     assert all(item["id"].startswith("student-top-class-sc:document:") for item in payload["document_items"])
     assert all(item["id"].startswith("student-top-class-sc:step:") for item in payload["step_items"])
     assert payload["review_due"] is False
+    assert payload["translations"]["kn"]["documents"]
+    assert payload["translations"]["hi"]["steps"]
 
 
 def test_admin_can_create_edit_and_force_reverification(monkeypatch, tmp_path):
