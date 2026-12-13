@@ -114,7 +114,7 @@ def test_national_catalog_sources_and_coverage_endpoints():
     sources = client.get("/api/v3/sources")
     assert sources.status_code == 200
     source_ids = {item["id"] for item in sources.json()["sources"]}
-    assert {"myscheme", "umang", "india-gov-services", "data-gov-in"} <= source_ids
+    assert {"myscheme", "umang", "india-gov-services", "data-gov-in", "lgd"} <= source_ids
 
     coverage = client.get("/api/v3/coverage")
     assert coverage.status_code == 200

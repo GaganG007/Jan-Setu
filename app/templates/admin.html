@@ -35,7 +35,123 @@
   <div class="admin-catalogue-head"><h2>Scheme catalogue</h2><label class="admin-search-label" for="scheme-search">Filter records</label><input id="scheme-search" type="search" placeholder="Search scheme, state or category"></div>
   <div id="scheme-list" class="admin-list"><p>Loading scheme records…</p></div>
   <h2 style="margin-top:34px">Recent audit history</h2><div id="audit-list" class="audit-list"><p>Loading audit history…</p></div>
+
+  <section class="admin-editor national-admin-editor" id="national-ingestion">
+    <div class="admin-editor-head"><div>
+      <div class="eyebrow">JANSETHU 3.0 / DATA OPERATIONS</div>
+      <h2>National catalogue import centre</h2>
+      <p class="field-hint">Preview JSON/CSV imports, inspect mapping errors and duplicates, then commit records into the review queue. Imports are never published automatically.</p>
+    </div></div>
+    <div class="national-import-grid">
+      <label>Source ID<input id="national-source-id" value="manual-official-import" maxlength="80"></label>
+      <label>Source name<input id="national-source-name" value="Official government catalogue export" maxlength="180"></label>
+      <label>Publisher / department<input id="national-source-publisher" value="Government department" maxlength="180"></label>
+      <label>Official source URL<input id="national-source-url" type="url" placeholder="https://official.gov.in/source" required></label>
+      <label>Format<select id="national-import-format"><option value="json">JSON</option><option value="csv">CSV</option></select></label>
+    </div>
+    <label for="national-import-content">JSON / CSV content</label>
+    <textarea id="national-import-content" rows="12" spellcheck="false" placeholder='Paste an array of official records or CSV with a header row.'></textarea>
+    <label for="national-import-mapping">Field mapping JSON</label>
+    <textarea id="national-import-mapping" rows="10" spellcheck="false">{
+  "external_id": ["id", "scheme_id", "service_id"],
+  "title": "title",
+  "record_type": "record_type",
+  "scope": "scope",
+  "region_id": "region_id",
+  "district_id": "district_id",
+  "district_name": "district_name",
+  "summary": "summary",
+  "department": "department",
+  "category": "category",
+  "eligibility": "eligibility",
+  "documents": "documents",
+  "steps": "steps",
+  "benefits": "benefits",
+  "fees": "fees",
+  "processing_time": "processing_time",
+  "validity": "validity",
+  "official_url": "official_url",
+  "application_url": "application_url",
+  "tags": "tags"
+}</textarea>
+    <label for="national-import-defaults">Default values JSON (used when the source has no mapped field)</label>
+    <textarea id="national-import-defaults" rows="4" spellcheck="false">{
+  "record_type": "scheme",
+  "scope": "central",
+  "region_id": "india",
+  "category": "general",
+  "department": "Government of India"
+}</textarea>
+    <div class="admin-actions">
+      <button class="button" type="button" id="national-import-preview">Preview import</button>
+      <button class="button" type="button" id="national-import-commit" disabled>Commit valid rows to review queue</button>
+      <button class="ghost" type="button" id="national-myscheme-preview">Preview authorised myScheme API</button>
+    </div>
+    <p class="field-hint">myScheme API sync requires publisher-authorised API Setu access and the matching endpoint, credentials and field mapping in the server's local .env. Never paste API keys into this form.</p>
+    <div id="national-import-result" class="national-import-result" aria-live="polite"><p>No import preview yet.</p></div>
+    <h3>Import history</h3>
+    <div id="national-import-runs" class="audit-list"><p>Loading imports…</p></div>
+  </section>
+
+  <section class="admin-editor national-review-editor" id="national-review">
+    <div class="admin-editor-head"><div>
+      <div class="eyebrow">HUMAN VERIFICATION GATE</div>
+      <h2>National schemes and citizen services</h2>
+      <p class="field-hint">Only verified records appear in the public national directory or power assistant answers. Editing a record returns it to review.</p>
+    </div><button class="ghost" type="button" id="national-review-refresh">Refresh review queue ↻</button></div>
+    <div class="national-review-filters">
+      <label>Type<select id="national-review-type"><option value="">All records</option><option value="scheme">Schemes</option><option value="service">Services</option></select></label>
+      <label>Status<select id="national-review-status"><option value="">All statuses</option><option value="needs_review">Needs review</option><option value="verified">Verified</option><option value="outdated">Outdated</option><option value="archived">Archived</option></select></label>
+    </div>
+    <div id="national-review-list" class="national-review-list"><p>Loading national records…</p></div>
+    <h3>National catalogue audit</h3>
+    <div id="national-audit-list" class="audit-list"><p>Loading audit events…</p></div>
+  </section>
+
+  <section class="admin-editor national-admin-editor" id="lgd-import">
+    <div class="admin-editor-head"><div>
+      <div class="eyebrow">LOCAL GOVERNMENT DIRECTORY / MINISTRY OF PANCHAYATI RAJ</div>
+      <h2>Import official LGD location codes</h2>
+      <p class="field-hint">Import district, sub-district, village, block, Panchayat, municipality and ward exports. Location records remain in review until verified.</p>
+    </div></div>
+    <div class="national-import-grid">
+      <label>Dataset ID<input id="lgd-source-id" value="lgd-districts" maxlength="80"></label>
+      <label>Dataset title<input id="lgd-source-title" value="Local Government Directory (LGD) — Districts" maxlength="180"></label>
+      <label>Publisher<input id="lgd-source-publisher" value="Ministry of Panchayati Raj, Government of India" maxlength="180"></label>
+      <label>Official dataset URL<input id="lgd-source-url" type="url" value="https://data.gov.in/resource/local-government-directory-lgd-districts" required></label>
+      <label>Dataset last-updated date<input id="lgd-source-updated" type="date"></label>
+      <label>Export format<select id="lgd-import-format"><option value="csv">CSV</option><option value="json">JSON</option></select></label>
+    </div>
+    <label for="lgd-import-content">Official LGD CSV / JSON export</label>
+    <textarea id="lgd-import-content" rows="10" spellcheck="false" placeholder="Paste one LGD dataset export here. Large datasets can be imported in state-wise batches."></textarea>
+    <label for="lgd-import-mapping">Field mapping JSON (district CSV default)</label>
+    <textarea id="lgd-import-mapping" rows="8" spellcheck="false">{
+  "lgd_code": ["districtCode", "district_code", "lgd_code"],
+  "unit_type": "unit_type",
+  "region_id": ["stateNameEnglish", "state_name_english", "state_name"],
+  "name_english": ["districtNameEnglish", "district_name_english", "district_name"],
+  "name_local": ["districtNameLocal", "district_name_local"],
+  "district_name": ["districtNameEnglish", "district_name_english", "district_name"],
+  "state_code": ["stateCode", "state_code"],
+  "parent_lgd_code": ["stateCode", "state_code"]
+}</textarea>
+    <label for="lgd-import-defaults">Default values JSON</label>
+    <textarea id="lgd-import-defaults" rows="3" spellcheck="false">{
+  "unit_type": "district"
+}</textarea>
+    <div class="admin-actions">
+      <button class="button" type="button" id="lgd-import-preview">Preview LGD import</button>
+      <button class="button" type="button" id="lgd-import-commit" disabled>Commit LGD units to review</button>
+    </div>
+    <p class="field-hint">Official OGD LGD datasets are updated monthly. Record the source's update date and import districts first; then add sub-district, village and local-body datasets in manageable batches. Do not use private or unofficial district lists as the source of official location codes.</p>
+    <div id="lgd-import-result" class="national-import-result" aria-live="polite"><p>No LGD import preview yet.</p></div>
+    <div class="admin-catalogue-head"><h3>LGD location review queue</h3><label class="admin-search-label" for="lgd-review-type">Unit type</label>
+      <select id="lgd-review-type"><option value="">All unit types</option><option value="district">District</option><option value="subdistrict">Sub-district</option><option value="block">Block</option><option value="village">Village</option><option value="panchayat">Panchayat</option><option value="rural_local_body">Rural local body</option><option value="urban_local_body">Urban local body</option><option value="ward">Ward</option></select>
+    </div>
+    <div id="lgd-review-list" class="national-review-list"><p>Loading LGD location queue…</p></div>
+  </section>
 </main>
 <footer><a class="brand" href="/"><span class="brand-mark">J</span><span>JanSethu<small>PUBLIC BENEFITS, MADE CLEAR</small></span></a><p>Admin access is protected by HTTP Basic authentication. Use HTTPS when deployed.</p><span>© 2026 JanSethu</span></footer>
 <script src="/static/admin.js"></script>
+<script src="/static/national-admin.js"></script>
 </body></html>

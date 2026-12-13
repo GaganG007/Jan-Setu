@@ -31,16 +31,29 @@ from app.services.national_catalog import (
     initialize_national_catalog, list_regions, list_sources,
     national_catalog_coverage, search_national_catalog, get_national_record,
     validate_national_record, save_national_record, verify_national_record,
-    list_admin_national_records, list_national_audit,
+    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes,
+    bootstrap_curated_records, verified_national_records, expire_stale_national_records,
+    verify_lgd_location, list_admin_lgd_locations, search_verified_lgd_locations,
+    lgd_location_coverage,
+)
+from app.services.national_ingestion import (
+    initialize_ingestion, parse_import_content, ingest_records,
+    sync_myscheme, list_import_runs, ingest_lgd_locations,
 )
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
+with (ROOT / "data" / "national_services_seed.json").open(encoding="utf-8") as file:
+    SEED_NATIONAL_SERVICES = json.load(file)
 
 initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
+bootstrap_legacy_schemes(list_schemes())
+bootstrap_curated_records(SEED_NATIONAL_SERVICES)
+expire_stale_national_records(review_after_days=90)
+initialize_ingestion()
 SCHEMES = list_schemes()
 
-app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")
+app = FastAPI(title="JanSethu", version="3.0.0-alpha.2")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
 security = HTTPBasic(auto_error=False)
@@ -160,12 +173,20 @@ async def admin_page(request: Request, actor: str = Depends(require_admin)):
 @app.get("/health")
 async def health():
     schemes = list_schemes()
+    coverage = national_catalog_coverage()
     return {
         "status": "ok",
-        "version": "3.0.0-alpha.1",
-        "scheme_records": len(schemes),
-        "verified_records": sum(s.get("verification_status") == "verified" for s in schemes),
-        "manual_review_records": sum(s.get("verification_status") != "verified" for s in schemes),
+        "version": "3.0.0-alpha.2",
+        "legacy_scheme_records": len(schemes),
+        "legacy_verified_records": sum(s.get("verification_status") == "verified" and not s.get("review_due") for s in schemes),
+        "national_catalogue": {
+            "records_total": coverage["records_total"],
+            "states_total": coverage["states_total"],
+            "union_territories_total": coverage["union_territories_total"],
+            "verified_records": sum(region["verified"] for region in coverage["by_region"]),
+            "needs_review_records": sum(region["needs_review"] for region in coverage["by_region"]),
+            "outdated_records": sum(region["outdated"] for region in coverage["by_region"]),
+        },
     }
 
 @app.get("/api/schemes")
@@ -182,12 +203,51 @@ async def national_sources():
 
 @app.get("/api/v3/coverage")
 async def national_coverage():
-    return national_catalog_coverage()
+    coverage = national_catalog_coverage()
+    coverage["local_government_directory"] = lgd_location_coverage()
+    return coverage
+
+@app.get("/api/v3/districts")
+async def national_districts(region: str):
+    try:
+        records = verified_national_records(region_id=region, limit=10000)
+        localities = search_verified_lgd_locations(region_id=region, unit_type="district", limit=100)
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    districts = {}
+    for record in records:
+        district_id = record.get("district_id")
+        if district_id and record.get("district_name"):
+            districts[district_id] = {"id": district_id, "name": record["district_name"]}
+    for record in localities.get("records", []):
+        district_id = record.get("district_id")
+        district_name = record.get("district_name") or record.get("name_english")
+        if district_id and district_name:
+            districts[district_id] = {"id": district_id, "name": district_name}
+    return {"districts": sorted(districts.values(), key=lambda item: item["name"].casefold())}
+
+@app.get("/api/v3/locations")
+async def national_locations(
+    region: str | None = None,
+    type: str | None = None,
+    district: str | None = None,
+    q: str | None = None,
+    limit: int = 50,
+    offset: int = 0,
+):
+    try:
+        return search_verified_lgd_locations(
+            region_id=region, unit_type=type, district_id=district,
+            query=q, limit=limit, offset=offset,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 @app.get("/api/v3/catalog")
 async def national_catalog(
     type: str | None = None,
     region: str | None = None,
+    district: str | None = None,
     category: str | None = None,
     q: str | None = None,
     limit: int = 30,
@@ -195,7 +255,7 @@ async def national_catalog(
 ):
     try:
         return search_national_catalog(
-            record_type=type, region_id=region, category=category,
+            record_type=type, region_id=region, district_id=district, category=category,
             query=q, limit=limit, offset=offset,
         )
     except ValueError as error:
@@ -226,6 +286,112 @@ async def admin_national_catalog_audit(
     actor: str = Depends(require_admin),
 ):
     return {"events": list_national_audit(limit)}
+
+
+@app.get("/api/admin/v3/locations")
+async def admin_lgd_locations(
+    region: str | None = None,
+    type: str | None = None,
+    status: str | None = None,
+    limit: int = 300,
+    actor: str = Depends(require_admin),
+):
+    try:
+        return {"records": list_admin_lgd_locations(region_id=region, unit_type=type, status=status, limit=limit)}
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.post("/api/admin/v3/locations/ingest")
+async def admin_ingest_lgd_locations(
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    try:
+        import_format = str(payload.get("format", "csv")).casefold()
+        raw_records = payload.get("records")
+        if raw_records is None:
+            raw_records = parse_import_content(str(payload.get("content", "")), import_format)
+        if not isinstance(raw_records, list) or any(not isinstance(item, dict) for item in raw_records):
+            raise ValueError("LGD records must be an array of objects")
+        return ingest_lgd_locations(
+            raw_records=raw_records,
+            source=payload.get("source") or {},
+            mapping=payload.get("mapping") or {},
+            defaults=payload.get("defaults") or {},
+            source_id=str(payload.get("source_id") or "lgd-official-import"),
+            import_format=import_format,
+            dry_run=payload.get("dry_run", True) is not False,
+            actor=actor,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.post("/api/admin/v3/locations/{lgd_code}/verification")
+async def admin_verify_lgd_location(
+    lgd_code: str,
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    try:
+        updated = verify_lgd_location(
+            lgd_code=lgd_code,
+            status=str(payload.get("status", "")),
+            actor=actor,
+            reviewer_note=str(payload.get("reviewer_note", "")),
+            evidence_url=payload.get("evidence_url"),
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+    if updated is None:
+        raise HTTPException(status_code=404, detail="LGD location not found")
+    return {"record": updated, "message": "LGD location review status updated and audit event recorded."}
+
+@app.get("/api/admin/v3/ingest/runs")
+async def admin_national_ingestion_runs(
+    limit: int = 50,
+    actor: str = Depends(require_admin),
+):
+    return {"runs": list_import_runs(limit)}
+
+@app.post("/api/admin/v3/ingest")
+async def admin_import_national_catalog(
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    try:
+        import_format = str(payload.get("format", "json")).casefold()
+        raw_records = payload.get("records")
+        if raw_records is None:
+            raw_records = parse_import_content(str(payload.get("content", "")), import_format)
+        if not isinstance(raw_records, list) or any(not isinstance(item, dict) for item in raw_records):
+            raise ValueError("records must be an array of objects")
+        result = ingest_records(
+            raw_records=raw_records,
+            source=payload.get("source") or {},
+            mapping=payload.get("mapping") or {},
+            defaults=payload.get("defaults") or {},
+            source_id=str(payload.get("source_id") or "manual-import"),
+            import_format=import_format,
+            dry_run=payload.get("dry_run", True) is not False,
+            actor=actor,
+        )
+        return result
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.post("/api/admin/v3/ingest/myscheme")
+async def admin_sync_myscheme(
+    payload: dict[str, Any] | None = None,
+    actor: str = Depends(require_admin),
+):
+    payload = payload or {}
+    try:
+        return sync_myscheme(
+            dry_run=payload.get("dry_run", True) is not False,
+            actor=actor,
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 @app.post("/api/admin/v3/catalog")
 async def create_national_catalog_record(
@@ -369,6 +535,7 @@ async def national_assistant(payload: NationalAssistantRequest):
             query=payload.query,
             language=payload.language,
             region_id=payload.region_id,
+            district_id=payload.district_id,
         )
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error

@@ -1,0 +1,185 @@
+[
+  {
+    "id": "service-income-certificate-tumakuru",
+    "record_type": "service",
+    "scope": "district",
+    "region_id": "karnataka",
+    "district_id": "tumakuru",
+    "district_name": "Tumakuru",
+    "category": "certificates",
+    "title": "Income Certificate — Tumakuru, Karnataka",
+    "summary": "District-specific instructions for applying online or in person for an income certificate through Karnataka's Nadakacheri process.",
+    "department": "Tumakuru District Administration, Government of Karnataka",
+    "eligibility": [
+      "The Tumakuru District Administration page states that an employed person who needs an income certificate is eligible to apply. The page does not detail every case-specific eligibility check; confirm your circumstances with the issuing authority."
+    ],
+    "documents": [
+      "Income proof such as salary slip or bank statement.",
+      "Age proof such as school leaving certificate or birth certificate.",
+      "Address proof such as ration card, bank passbook or passport.",
+      "Identity proof such as voter ID, driving licence or Aadhaar.",
+      "Passport-size photographs for the application form.",
+      "Caste certificate if the applicant belongs to a minority community, as stated on the district page.",
+      "Aadhaar card."
+    ],
+    "steps": [
+      "Online: Open the official Nadakacheri portal and choose the required certificate service.",
+      "Submit the online application and upload the documents requested by the portal.",
+      "The Tumakuru district page states an online payment of ₹15 for the application.",
+      "The local Nadakacheri operator forwards the uploaded documents to the Village Accountant (VA) or Revenue Inspector (RI).",
+      "The VA/RI carries out physical verification and submits a report.",
+      "The case worker updates the application based on the report and forwards it to the signing authority. The district page identifies the Deputy Tahsildar (DT) and Tahsildar (TAH) as certificate signing authorities, and notes that income/residence certificates are signed by the DT.",
+      "The signing authority digitally signs and approves or rejects the certificate. If approved, use the official portal's certificate-print option.",
+      "Offline alternative: download and print Form F, complete it and submit it at the Tahsildar office. The district page states that this route provides the certificate after 21 days."
+    ],
+    "benefits": "Official proof of income for purposes that request an income certificate.",
+    "fees": "The Tumakuru district page states an online application payment of ₹15. Confirm the current fee on the portal before paying.",
+    "processing_time": "For the offline route, the district page states 21 days. It does not specify an online service-level timeline.",
+    "validity": "The district page states validity up to 12 months from the date of issue.",
+    "official_url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+    "application_url": "https://nadakacheri.karnataka.gov.in/",
+    "sources": [
+      {
+        "title": "Apply For Income Certificate",
+        "publisher": "Tumakuru District Administration, Government of Karnataka",
+        "url": "https://tumkur.nic.in/en/service/apply-for-income-certificate/",
+        "checked_on": "2026-12-13",
+        "source_date": "District page last updated 10 August 2026; checked 13 December 2026"
+      }
+    ],
+    "tags": [
+      "income certificate",
+      "certificate",
+      "karnataka",
+      "tumakuru",
+      "nadakacheri"
+    ],
+    "languages": [
+      "en"
+    ],
+    "verification_note": "The official Tumakuru District Administration page was checked on 13 December 2026. Eligibility wording, listed documents, online fee and validity are transcribed from that page; it states 21 days for the offline route only. Re-check the portal before applying.",
+    "last_verified": "2026-12-13",
+    "status": "verified"
+  },
+  {
+    "id": "service-caste-certificate-tumakuru",
+    "record_type": "service",
+    "scope": "district",
+    "region_id": "karnataka",
+    "district_id": "tumakuru",
+    "district_name": "Tumakuru",
+    "category": "certificates",
+    "title": "Caste Certificate — Tumakuru, Karnataka",
+    "summary": "Tumakuru District Administration guidance for applying for a caste certificate through the Karnataka Nadakacheri service.",
+    "department": "Tumakuru District Administration, Government of Karnataka",
+    "eligibility": [
+      "The district page lists citizens covered by OBC, MBC, SC or ST communities.",
+      "For children, the page says the applicant should have completed 3 years."
+    ],
+    "documents": [
+      "Application form.",
+      "Ration card, voter card or name in the voter list (one of these).",
+      "A caste report from the Patwari or Sarpanch, as stated on the district page.",
+      "Income report.",
+      "Residence proof.",
+      "Caste or religion report.",
+      "For women, caste certificate before marriage, where applicable.",
+      "Self-declaration confirming the supplied information."
+    ],
+    "steps": [
+      "Open the official Nadakacheri public portal.",
+      "Choose Apply Online and enter the mobile number requested by the portal.",
+      "Choose New Request and select Caste Certificate.",
+      "Choose English or Kannada and complete the application form.",
+      "Upload the documents requested by the portal.",
+      "Save the application and keep the acknowledgement slip and application number sent by SMS.",
+      "Pay using one of the payment methods offered by the official portal.",
+      "Use the acknowledgement number and the portal's status feature to check progress.",
+      "The Tumakuru district page states that the certificate is provided within 30 days of the issue date by the concerned authority."
+    ],
+    "benefits": "Official caste-category documentation for purposes that request a caste certificate.",
+    "fees": "The Tumakuru District Administration page lists a fee of ₹40. Confirm the current amount on the portal before paying.",
+    "processing_time": "The district page states 30 days from the issue date by the concerned authority.",
+    "validity": "",
+    "official_url": "https://tumkur.nic.in/en/service/caste-certificate/",
+    "application_url": "https://ajsk.karnataka.gov.in/NK5_Online/Login/Login_Public",
+    "sources": [
+      {
+        "title": "Caste Certificate",
+        "publisher": "Tumakuru District Administration, Government of Karnataka",
+        "url": "https://tumkur.nic.in/en/service/caste-certificate/",
+        "checked_on": "2026-12-13",
+        "source_date": "Last updated 10 August 2026; checked 13 December 2026"
+      }
+    ],
+    "tags": [
+      "caste certificate",
+      "certificate",
+      "karnataka",
+      "tumakuru",
+      "nadakacheri"
+    ],
+    "languages": [
+      "en"
+    ],
+    "verification_note": "Checked the official Tumakuru District Administration service page on 13 December 2026. Eligibility, listed documents, application steps, fee and stated 30-day period follow the page. Confirm current instructions on the Nadakacheri portal before applying.",
+    "last_verified": "2026-12-13",
+    "status": "verified"
+  },
+  {
+    "id": "service-income-certificate-bidar",
+    "record_type": "service",
+    "scope": "district",
+    "region_id": "karnataka",
+    "district_id": "bidar",
+    "district_name": "Bidar",
+    "category": "certificates",
+    "title": "Income Certificate — Bidar, Karnataka",
+    "summary": "Bidar District Administration instructions for applying for an income certificate at the nearest Atalji Janasnehi Kendra (AJSK).",
+    "department": "Bidar District Administration, Government of Karnataka",
+    "eligibility": [
+      "The cited Bidar District Administration page does not specify eligibility criteria. Confirm requirements with the nearest AJSK centre or issuing Tahsildar office."
+    ],
+    "documents": [
+      "Prescribed application form stating the total family income and its sources.",
+      "For government or private employees: original salary certificate or a copy attested by a Gazetted Officer.",
+      "Ration card or Election Identity Card.",
+      "Attested copy of PAN card or driving licence."
+    ],
+    "steps": [
+      "Prepare the prescribed application form with total family income and its sources.",
+      "Collect the documents listed by the Bidar District Administration.",
+      "Submit the application, supporting documents and prescribed fee at the nearest AJSK centre.",
+      "For the current application channel, confirm the official Nadakacheri link with the Bidar District Administration or nearest AJSK centre; the district page currently links to the Nadakacheri portal."
+    ],
+    "benefits": "Official income documentation for purposes that request an income certificate.",
+    "fees": "The Bidar District Administration page refers to a prescribed fee but does not state the amount. Confirm the current fee with the AJSK centre before paying.",
+    "processing_time": "Not stated on the cited Bidar District Administration page.",
+    "validity": "",
+    "official_url": "https://bidar.nic.in/en/service/income-certificate/",
+    "application_url": "",
+    "sources": [
+      {
+        "title": "Income Certificate",
+        "publisher": "Bidar District Administration, Government of Karnataka",
+        "url": "https://bidar.nic.in/en/service/income-certificate/",
+        "checked_on": "2026-12-13",
+        "source_date": "Last updated 6 August 2026; checked 13 December 2026"
+      }
+    ],
+    "tags": [
+      "income certificate",
+      "certificate",
+      "karnataka",
+      "bidar",
+      "ajsk",
+      "nadakacheri"
+    ],
+    "languages": [
+      "en"
+    ],
+    "verification_note": "Checked the official Bidar District Administration page on 13 December 2026. The page lists documents and submission through the nearest AJSK centre but does not state specific eligibility, fee amount or processing time; those fields remain explicitly unknown.",
+    "last_verified": "2026-12-13",
+    "status": "verified"
+  }
+]

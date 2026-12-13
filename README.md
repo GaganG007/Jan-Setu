@@ -136,46 +136,164 @@ CI additionally checks JavaScript syntax for the public app, voice module and ad
 - The public UI adds a skip link, keyboard focus states, reduced-motion support and improved mobile navigation. The assistant feature has not been expanded in this release.
 
 
-## JanSethu 3.0 development: national catalogue foundation
+## JanSethu 3.0 — pan-India schemes and citizen services
 
-This branch begins the pan-India expansion. The 3.0 foundation keeps **government schemes** and **citizen-facing government services** as separate record types while sharing one region directory, source registry, verification workflow and audit trail.
+JanSethu 3.0 introduces a unified directory for **government schemes** and **citizen-facing government services**. They remain separate record types because a benefit scheme (such as a scholarship) and a service (such as an income certificate) need different eligibility, document, fee and application fields.
 
-### Current foundation
+### What works in this branch
 
-- A national region registry for all 28 States and 8 Union Territories, plus an All India option.
-- Separate scheme and service catalogue record types.
-- Geographic scopes for Central, State, Union Territory, district and local-body records.
-- A source directory referencing myScheme, UMANG, the National Portal of India services directory and data.gov.in.
-- Public catalogue search that returns only human-verified records.
-- Protected admin endpoints to create/edit records, move them into review, verify or retire them, and inspect the audit log.
-- Per-region coverage counts for scheme/service records and their review states.
+- A national location registry containing India, all 28 States and all 8 Union Territories.
+- A searchable public directory for verified schemes and services, with State/UT and district filters, pagination, source links and regional coverage counters.
+- A separate LGD-coded administrative geography directory for States, districts, sub-districts, blocks, villages, Panchayats, municipalities and wards. Official LGD exports can be imported in manageable batches, reviewed and exposed through public lookup only after verification.
+- A retrieval-grounded assistant at `POST /api/v3/assistant`. It searches only human-verified records, structures responses around eligibility, documents, steps, benefits, fees and processing times, and marks unknown fields instead of inventing them.
+- State/UT and district clarification. A district-only procedure is not shown as a statewide procedure; citizens must select the relevant location.
+- English, Kannada and Hindi answer headings, browser voice input/output, typed-chat fallback and example questions. A record is only translated where reviewed translations exist; otherwise the source-language text is shown with a notice.
+- The existing 18-scheme catalogue is mirrored into the national catalogue without promoting records that are still in manual review.
+- Three district-scoped service examples from official Karnataka district pages: income certificate for Tumakuru, caste certificate for Tumakuru and income certificate for Bidar. Each has a source URL and an explicit review record. Details such as fees and timelines are shown only where the district page states them.
+- JSON/CSV bulk import with field mapping, normalization, validation, full-catalogue duplicate detection, dry-run preview, import history and an explicit commit action.
+- An optional myScheme API connector for a publisher-authorised endpoint. It will not run until the endpoint, credential and exact field mapping are configured on the server.
+- A protected national review queue with source/evidence checks, edit-to-review behaviour, verification status changes and an audit trail.
+- A 90-day JanSethu freshness policy: national records older than the review window are moved to `outdated` and removed from public search until re-verified.
 
-### 3.0 API endpoints
+### Coverage is not yet exhaustive
 
-- `GET /api/v3/regions` — India, States and Union Territories.
-- `GET /api/v3/sources` — configured official discovery/source directory.
-- `GET /api/v3/coverage` — region-by-region catalogue and verification counts.
-- `GET /api/v3/catalog?type=scheme|service&region=karnataka&q=income` — search verified records.
-- `GET /api/v3/catalog/{record_id}` — fetch a verified record.
-- `POST /api/v3/assistant` — retrieve verified scheme/service records and provide grounded guidance; asks for State/UT when needed.
-- `GET /api/admin/v3/catalog` — protected review catalogue.
-- `POST /api/admin/v3/catalog` and `PUT /api/admin/v3/catalog/{record_id}` — protected record creation/editing; both require re-review.
-- `POST /api/admin/v3/catalog/{record_id}/verification` — protected verification state change.
-- `GET /api/admin/v3/audit` — protected catalogue audit history.
+**Pan-India is the architecture and geographic scope, not a claim that JanSethu currently contains every government scheme or service.** The live catalogue starts from the 18 existing scheme records and the three district-scoped Karnataka service examples. Coverage counters show what is indexed and verified by region; empty regions are visible as gaps.
 
-### Data-ingestion and completeness status
+The myScheme portal currently displays thousands of Central and State/UT scheme entries (its own live count can change). myScheme documents search and scheme-detail APIs, but API Setu consumers must register, subscribe and receive publisher approval before using protected APIs. JanSethu therefore provides a configurable connector but does not pretend that API access is already granted:
+- [myScheme live catalogue](https://www.myscheme.gov.in/)
+- [myScheme Search API documentation](https://docs.myscheme.in/category/search-versioned-api)
+- [myScheme Schemes API documentation](https://docs.myscheme.in/category/schemes-versioned-api)
+- [API Setu consumer overview](https://docs.apisetu.gov.in/document-central/explore-apisetu/Overview.html)
+- [API Setu consumer SOP](https://cdn.apisetu.gov.in/portal/assets/SOP-APISETU.pdf)
 
-**The national catalogue is not yet bulk-populated.** The current code adds the region/source registry, record model, APIs and review controls; it does not claim to contain every Indian scheme or citizen service.
+UMANG and the National Portal of India are included as official service-discovery references, not assumed to be unrestricted bulk APIs:
+- [UMANG](https://web.umang.gov.in/)
+- [National Portal of India — Services](https://www.india.gov.in/services/)
+- [Open Government Data Platform](https://data.gov.in/)
+- [Local Government Directory](https://lgdirectory.gov.in/)
+- [OGD Platform — LGD catalogue](https://data.gov.in/catalog/local-government-directory-lgd)
+- [OGD Platform — LGD Districts dataset](https://data.gov.in/resource/local-government-directory-lgd-districts)
 
-myScheme publishes search and scheme-detail API documentation. Its official guidance says third-party platforms should register through API Setu to obtain authorised API access. JanSethu must complete that access process and follow its terms before scheduled ingestion. See:
-- https://docs.myscheme.in/category/search-versioned-api
-- https://docs.myscheme.in/category/schemes-versioned-api
-- https://www.myscheme.gov.in/
+No unapproved scraping is used. A record retrieved or imported from a source is not automatically public. Every new or edited record enters `needs_review`; a reviewer must check the issuing department's page and attach evidence before publication.
 
-UMANG and the National Portal of India are included as official service-discovery references. The current build does not assume that their complete catalogues are available through an unauthenticated public API, and it does not use unapproved scraping as a substitute.
+### Run on Windows
 
-No imported record becomes public merely because it was retrieved from a source. It must carry source provenance and pass JanSethu's human verification process. Coverage counters must be used to communicate gaps; "pan-India" describes the target coverage, not a claim that the catalogue is already exhaustive.
+Requirements: Python 3.11+, Git and a modern browser.
 
-### Run this branch
+```powershell
+git clone https://github.com/GaganG007/Jan-Setu.git
+cd Jan-Setu
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install --upgrade pip
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+Copy-Item .env.example .env
+```
 
-Use the existing Windows instructions above. The local `/health` endpoint reports the development version as `3.0.0-alpha.1`.
+Edit `.env` and set a unique admin username and strong password. Then run:
+
+```powershell
+.\.venv\Scripts\python.exe -m uvicorn app.main:app --reload
+```
+
+Open:
+- Public site: http://127.0.0.1:8000
+- Protected admin and import centre: http://127.0.0.1:8000/admin
+- API documentation: http://127.0.0.1:8000/docs
+- Health and coverage: http://127.0.0.1:8000/health
+
+You can also double-click `RUN_WINDOWS.bat`. The first run creates the virtual environment and installs dependencies.
+
+### Configure the optional grounded LLM
+
+JanSethu's template-based answer works without an AI key. For generated explanations, set the following in the local `.env` file:
+
+```dotenv
+OPENAI_API_KEY=your_key_here
+OPENAI_BASE_URL=https://api.openai.com/v1
+OPENAI_MODEL=gpt-4o-mini
+```
+
+The national assistant sends the question and selected verified catalogue records to the configured model provider, not the citizen profile. The model is instructed not to invent eligibility, documents, fees, timings or steps. If the model is unavailable, the verified-record template fallback remains available. Never commit `.env` or expose API keys in frontend code.
+
+### Configure the optional myScheme connector
+
+Complete the relevant publisher/API Setu access process first. Then configure the exact approved endpoint and response mapping on the server in `.env`:
+
+```dotenv
+MYSCHEME_API_URL=
+MYSCHEME_API_KEY=
+MYSCHEME_CLIENT_ID=
+MYSCHEME_BEARER_TOKEN=
+MYSCHEME_DATA_PATH=
+MYSCHEME_SOURCE_URL=https://www.myscheme.gov.in/
+MYSCHEME_FIELD_MAPPING_JSON=
+```
+
+Only use credential/header names and response-field paths supplied for the API subscription you actually receive. Start with **Preview authorised myScheme API** in the admin import centre. Inspect record validity, duplicates and errors before committing; all imported rows enter review. Never paste secrets into the admin webpage or commit them to Git.
+
+### Manual JSON/CSV import
+
+1. Open `/admin` and authenticate.
+2. In **National catalogue import centre**, enter a stable source ID, publisher and official HTTPS source URL.
+3. Paste JSON/CSV content and set field mapping/defaults. Canonical JanSethu JSON records can be imported directly.
+4. Choose **Preview import**. Inspect valid rows, duplicates and validation errors.
+5. Commit only after reviewing the preview. If any input changes, the preview is invalidated and must be run again.
+6. Open the National review queue. Check the original issuing department page, correct the record if necessary, then verify it with an evidence URL and a meaningful reviewer note.
+7. Only after verification will it appear in the public directory and assistant retrieval.
+
+### Key API endpoints
+
+Public:
+- `GET /health` — app version and national coverage counts.
+- `GET /api/v3/regions` — India, 28 States and 8 UTs.
+- `GET /api/v3/sources` — source directory and integration status.
+- `GET /api/v3/coverage` — region-level schemes, services and verification counts.
+- `GET /api/v3/districts?region=karnataka` — districts with verified district-level records.
+- `GET /api/v3/locations?region=karnataka&type=district&q=tumakuru` — verified LGD-coded locality search.
+- `GET /api/v3/catalog?type=service&region=karnataka&district=tumakuru&q=income` — verified record search.
+- `GET /api/v3/catalog/{record_id}` — one verified record.
+- `POST /api/v3/assistant` — grounded scheme/service question answering with `query`, `language`, optional `region_id` and optional `district_id`.
+- Existing `POST /api/match`, `POST /api/readiness` and `POST /api/assistant` — the original 2.1 scheme-finder and checklist APIs.
+
+Protected admin (HTTP Basic):
+- `GET /api/admin/v3/catalog` and `GET /api/admin/v3/audit` — review queue and audit history.
+- `POST /api/admin/v3/catalog`, `PUT /api/admin/v3/catalog/{record_id}` — create/edit; edits return to review.
+- `POST /api/admin/v3/catalog/{record_id}/verification` — verify, return to review, mark outdated or archive.
+- `POST /api/admin/v3/ingest` — preview/commit JSON or CSV.
+- `POST /api/admin/v3/ingest/myscheme` — preview/commit from configured authorised myScheme API.
+- `GET /api/admin/v3/ingest/runs` — import history.
+- `POST /api/admin/v3/locations/ingest` — preview/commit official LGD JSON/CSV exports; new units enter review.
+- `GET /api/admin/v3/locations` and `POST /api/admin/v3/locations/{lgd_code}/verification` — protected locality review and verification.
+
+### Data, privacy and safety
+
+- Public APIs and assistant retrieval only use records with `status=verified`.
+- New and edited records are always saved as `needs_review`.
+- Verification evidence must be HTTPS and match a cited source host or an official government domain; reviewer notes are required.
+- Records more than 90 days past their JanSethu verification date are moved to `outdated`. This is an internal freshness policy, not a government expiry rule.
+- State and district procedures retain their geographic scope. Unknown fees, time limits, validity and eligibility are shown as unknown, not guessed.
+- The public eligibility form does not save profile answers. Checklist progress is stored in browser-local storage only. No Aadhaar number, bank credential, OTP or document upload is requested.
+- Browser speech recognition support and data handling vary by browser. Typed chat is always available.
+- JanSethu is an independent information prototype, not a government portal and not a substitute for the issuing authority's decision.
+
+### Tests and CI
+
+Run locally:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+node --check app/static/app.js
+node --check app/static/voice.js
+node --check app/static/admin.js
+node --check app/static/national.js
+node --check app/static/national-admin.js
+```
+
+GitHub Actions runs the Python test suite and JavaScript syntax checks on pushes and pull requests to `main`.
+
+### Hackathon preparation
+
+See:
+- [Hackathon pitch and demo script](docs/HACKATHON_PITCH.md)
+- [Architecture and data flow](docs/ARCHITECTURE.md)
+- [Data governance and source ingestion](docs/DATA_GOVERNANCE.md)
