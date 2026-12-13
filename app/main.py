@@ -76,6 +76,8 @@ def _validate_scheme_record(raw: Any, expected_id: str | None = None) -> dict[st
         if not isinstance(source, dict):
             raise ValueError(f"Source {index + 1} must be an object")
         url = source.get("url", "")
+        if not isinstance(url, str):
+            raise ValueError(f"Source {index + 1} must include a URL string")
         parsed = urlparse(url)
         if parsed.scheme != "https" or not parsed.hostname:
             raise ValueError(f"Source {index + 1} must use a valid HTTPS URL")
@@ -83,6 +85,8 @@ def _validate_scheme_record(raw: Any, expected_id: str | None = None) -> dict[st
             raise ValueError(f"Source {index + 1} needs a title and publisher")
     application_url = record.get("application_url")
     if application_url:
+        if not isinstance(application_url, str):
+            raise ValueError("Application URL must be a URL string")
         parsed = urlparse(application_url)
         if parsed.scheme != "https" or not parsed.hostname:
             raise ValueError("Application URL must use a valid HTTPS URL")
@@ -106,7 +110,19 @@ def _profile_dict(profile: Any) -> dict[str, Any]:
 def _is_applicable(profile: dict[str, Any], scheme: dict[str, Any]) -> bool:
     return applicable_to_profile(profile, scheme)
 
-def require_admin(credentials: HTTPBasicCredentials | None = Depends(security)) -> str:
+def require_admin(
+    request: Request,
+    credentials: HTTPBasicCredentials | None = Depends(security),
+) -> str:
+    origin = request.headers.get("origin")
+    fetch_site = request.headers.get("sec-fetch-site", "").casefold()
+    request_host = request.headers.get("host", "").casefold()
+    if fetch_site == "cross-site":
+        raise HTTPException(status_code=403, detail="Cross-site admin requests are not allowed")
+    if origin:
+        origin_host = urlparse(origin).netloc.casefold()
+        if not origin_host or origin_host != request_host:
+            raise HTTPException(status_code=403, detail="Admin requests must originate from this site")
     username = os.getenv("JANSETHU_ADMIN_USERNAME")
     password = os.getenv("JANSETHU_ADMIN_PASSWORD")
     if not username or not password:
