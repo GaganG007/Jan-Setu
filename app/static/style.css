@@ -326,3 +326,19 @@ body.dark .scheme-json-editor summary{color:#aabaff}
 .national-review-editor h3{font:700 13px Manrope;margin:20px 0 8px}
 @media(max-width:800px){.national-import-grid,.national-review-list,.import-preview-list{grid-template-columns:1fr}.national-import-grid label:nth-child(4){grid-column:auto}}
 @media(max-width:520px){.national-import-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.national-review-filters{grid-template-columns:1fr}}
+
+
+/* LGD administrative hierarchy browser and review */
+.locality-directory{margin-top:22px;padding:20px;border:1px solid var(--line);border-radius:11px;background:var(--bg)}
+.locality-directory h3{font:700 16px Manrope;margin:8px 0}
+.locality-directory>p{font-size:10px;line-height:1.6;color:var(--muted)}
+.locality-form{display:grid;grid-template-columns:1fr 1fr 1fr 1.25fr auto;gap:9px;align-items:end;margin:14px 0}
+.locality-form label{font-size:10px;font-weight:700;color:var(--muted)}
+.locality-form select,.locality-form input{display:block;width:100%;min-width:0;min-height:41px;margin-top:6px;padding:9px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);font:11px 'DM Sans'}
+.locality-form button{min-height:41px;padding:10px 13px;white-space:nowrap}
+.locality-results{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.locality-results .locality-card{min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--paper)}
+.locality-card h5{font:700 12px Manrope;margin:8px 0}
+.locality-card p{font-size:9px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
+@media(max-width:1050px){.locality-form{grid-template-columns:repeat(2,minmax(0,1fr))}.locality-form button{grid-column:1/-1}}
+@media(max-width:700px){.locality-directory{padding:14px}.locality-form,.locality-results{grid-template-columns:1fr}.locality-form button{grid-column:auto}}
