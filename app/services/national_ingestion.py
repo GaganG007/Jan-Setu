@@ -1,0 +1,321 @@
+"""Controlled ingestion for JanSethu's national catalogue.
+
+No website scraping is performed. Imports must be supplied as canonical JSON/CSV
+or retrieved from an explicitly configured, authorised API endpoint.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import io
+import json
+import os
+import re
+import urllib.error
+import urllib.parse
+import urllib.request
+from datetime import datetime, timezone
+from typing import Any
+
+from app.database import connect
+from app.services.national_catalog import (
+    REGION_BY_ID, REGIONS, validate_national_record, save_national_record,
+)
+
+MAX_IMPORT_RECORDS = 5000
+MAX_IMPORT_BYTES = 10 * 1024 * 1024
+JSON_COLUMNS = {"eligibility", "documents", "steps", "sources", "tags", "languages", "translations"}
+
+def _now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds")
+
+def _get_path(data: Any, path: str) -> Any:
+    current = data
+    for part in str(path).split("."):
+        if isinstance(current, dict):
+            current = current.get(part)
+        elif isinstance(current, list) and part.isdigit() and int(part) < len(current):
+            current = current[int(part)]
+        else:
+            return None
+    return current
+
+def _slug(value: str) -> str:
+    text = re.sub(r"[^a-z0-9]+", "-", value.casefold()).strip("-")
+    return text[:90].strip("-") or "record"
+
+def _normalise_record(raw: dict[str, Any], source_id: str, mapping: dict[str, str] | None = None,
+                      default_type: str = "scheme") -> dict[str, Any]:
+    if all(key in raw for key in ("id", "record_type", "scope", "region_id", "title", "summary", "department", "category", "eligibility", "documents", "steps", "sources")):
+        record = dict(raw)
+    else:
+        if not mapping:
+            raise ValueError("The source record is not in JanSethu's canonical format. Provide a field mapping before importing.")
+        record = {target: _get_path(raw, source_path) for target, source_path in mapping.items()}
+        record["record_type"] = record.get("record_type") or default_type
+        external_id = str(record.get("external_id") or record.get("id") or "").strip()
+        record["id"] = str(record.get("id") or f"{source_id}-{_slug(external_id or str(record.get('title') or 'record'))}")
+        state_value = record.get("region_id") or record.get("state")
+        if not record.get("region_id") and state_value:
+            state_folded = str(state_value).strip().casefold()
+            match = next((item for item in REGIONS if item["name"].casefold() == state_folded or item["id"].replace("-", " ") == state_folded), None)
+            if match:
+                record["region_id"] = match["id"]
+                record["scope"] = "state" if match["kind"] == "state" else "union_territory"
+        if not record.get("scope") and not record.get("region_id"):
+            record["scope"] = "central"
+            record["region_id"] = "india"
+        if not record.get("sources"):
+            source_url = record.pop("source_url", None) or record.get("official_url")
+            if source_url:
+                record["sources"] = [{
+                    "title": str(record.pop("source_title", None) or f"{source_id} official record"),
+                    "publisher": str(record.pop("source_publisher", None) or source_id),
+                    "url": source_url,
+                }]
+        record.setdefault("eligibility", [])
+        record.setdefault("documents", [])
+        record.setdefault("steps", [])
+        record.setdefault("sources", [])
+        record.setdefault("department", "Not specified by source")
+        record.setdefault("category", "general")
+        record.setdefault("summary", "")
+    record["ingestion_source"] = source_id
+    record.setdefault("source_external_id", record.get("external_id"))
+    return record
+
+def _parse_csv(text: str) -> list[dict[str, Any]]:
+    reader = csv.DictReader(io.StringIO(text))
+    if not reader.fieldnames:
+        raise ValueError("CSV must include a header row")
+    rows: list[dict[str, Any]] = []
+    for line_number, original in enumerate(reader, start=2):
+        row: dict[str, Any] = {}
+        for key, value in original.items():
+            if key is None:
+                continue
+            field = key.strip()
+            raw_value = (value or "").strip()
+            if field in JSON_COLUMNS and raw_value:
+                try:
+                    row[field] = json.loads(raw_value)
+                except json.JSONDecodeError as error:
+                    raise ValueError(f"CSV row {line_number}: {field} must contain valid JSON") from error
+            elif raw_value:
+                row[field] = raw_value
+        if row:
+            rows.append(row)
+    return rows
+
+def parse_import_content(content: str, file_name: str, source_id: str = "manual") -> list[dict[str, Any]]:
+    if len(content.encode("utf-8")) > MAX_IMPORT_BYTES:
+        raise ValueError("Import file is larger than the 10 MB limit")
+    suffix = file_name.casefold().rsplit(".", 1)[-1] if "." in file_name else ""
+    if suffix == "csv":
+        return _parse_csv(content)
+    if suffix in {"json", ""}:
+        try:
+            payload = json.loads(content)
+        except json.JSONDecodeError as error:
+            raise ValueError("JSON file is not valid") from error
+        return extract_records(payload)
+    raise ValueError("Only JSON and CSV imports are supported")
+
+def extract_records(payload: Any) -> list[dict[str, Any]]:
+    if isinstance(payload, list):
+        records = payload
+    elif isinstance(payload, dict):
+        records = payload.get("records")
+        if records is None:
+            records = payload.get("schemes", payload.get("services", payload.get("data")))
+        if isinstance(records, dict):
+            for key in ("records", "items", "results", "schemes", "services"):
+                if isinstance(records.get(key), list):
+                    records = records[key]
+                    break
+        if records is None:
+            records = [payload]
+    else:
+        raise ValueError("Import must be a JSON object or list of records")
+    if not isinstance(records, list) or not records:
+        raise ValueError("No records were found in the import")
+    if len(records) > MAX_IMPORT_RECORDS:
+        raise ValueError(f"Import exceeds the {MAX_IMPORT_RECORDS} record limit")
+    if any(not isinstance(item, dict) for item in records):
+        raise ValueError("Every imported record must be a JSON object")
+    return records
+
+def _fingerprint(record: dict[str, Any]) -> str:
+    values = [
+        str(record.get("record_type", "")).casefold(),
+        str(record.get("scope", "")).casefold(),
+        str(record.get("region_id", "")).casefold(),
+        re.sub(r"\s+", " ", str(record.get("title", ""))).strip().casefold(),
+    ]
+    return hashlib.sha256("|".join(values).encode("utf-8")).hexdigest()
+
+def _existing_duplicates(records: list[dict[str, Any]]) -> set[str]:
+    wanted_ids = {str(record.get("id", "")) for record in records}
+    wanted_fingerprints = {_fingerprint(record) for record in records}
+    seen: set[str] = set()
+    with connect() as db:
+        rows = db.execute("SELECT record_id, data_json FROM national_catalog_records").fetchall()
+    for row in rows:
+        record = json.loads(row["data_json"])
+        if row["record_id"] in wanted_ids or _fingerprint(record) in wanted_fingerprints:
+            seen.add(row["record_id"])
+            seen.add(_fingerprint(record))
+    return seen
+
+def record_import_run(source_id: str, actor: str, status: str, dry_run: bool,
+                      discovered: int, inserted: int, duplicates: int, invalid: int,
+                      details: dict[str, Any]) -> int:
+    with connect() as db:
+        cursor = db.execute(
+            """INSERT INTO national_ingestion_runs
+               (source_id, actor, status, dry_run, discovered, inserted, duplicates, invalid, details_json, created_at)
+               VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (source_id, actor, status, int(dry_run), discovered, inserted, duplicates, invalid,
+             json.dumps(details, ensure_ascii=False), _now()),
+        )
+        return int(cursor.lastrowid)
+
+def list_import_runs(limit: int = 50) -> list[dict[str, Any]]:
+    with connect() as db:
+        rows = db.execute(
+            """SELECT id, source_id, actor, status, dry_run, discovered, inserted,
+                      duplicates, invalid, details_json, created_at
+               FROM national_ingestion_runs ORDER BY id DESC LIMIT ?""",
+            (max(1, min(int(limit), 200)),),
+        ).fetchall()
+    return [{
+        "id": row["id"], "source_id": row["source_id"], "actor": row["actor"],
+        "status": row["status"], "dry_run": bool(row["dry_run"]),
+        "discovered": row["discovered"], "inserted": row["inserted"],
+        "duplicates": row["duplicates"], "invalid": row["invalid"],
+        "details": json.loads(row["details_json"]), "created_at": row["created_at"],
+    } for row in rows]
+
+def ingest_records(raw_records: list[dict[str, Any]], source_id: str, actor: str,
+                   dry_run: bool = True, mapping: dict[str, str] | None = None,
+                   default_type: str = "scheme") -> dict[str, Any]:
+    if len(raw_records) > MAX_IMPORT_RECORDS:
+        raise ValueError(f"Import exceeds the {MAX_IMPORT_RECORDS} record limit")
+    if default_type not in {"scheme", "service"}:
+        raise ValueError("default_type must be scheme or service")
+    prepared: list[dict[str, Any]] = []
+    errors: list[dict[str, Any]] = []
+    batch_ids: set[str] = set()
+    batch_fingerprints: set[str] = set()
+    for index, raw in enumerate(raw_records):
+        try:
+            candidate = _normalise_record(raw, source_id, mapping, default_type)
+            record = validate_national_record(candidate)
+            fingerprint = _fingerprint(record)
+            if record["id"] in batch_ids or fingerprint in batch_fingerprints:
+                errors.append({"index": index, "id": record["id"], "error": "Duplicate within import batch"})
+                continue
+            batch_ids.add(record["id"])
+            batch_fingerprints.add(fingerprint)
+            prepared.append(record)
+        except (ValueError, TypeError, KeyError) as error:
+            errors.append({"index": index, "error": str(error), "id": raw.get("id")})
+    existing = _existing_duplicates(prepared)
+    accepted: list[dict[str, Any]] = []
+    duplicates: list[dict[str, Any]] = []
+    existing_fingerprints = set(existing)
+    for record in prepared:
+        fingerprint = _fingerprint(record)
+        if record["id"] in existing_fingerprints or fingerprint in existing_fingerprints:
+            duplicates.append({"id": record["id"], "title": record.get("title")})
+        else:
+            accepted.append(record)
+    inserted = 0
+    if not dry_run:
+        for record in accepted:
+            save_national_record(record, actor, f"Imported from {source_id}. Requires human verification.")
+            inserted += 1
+    run_status = "previewed" if dry_run else ("completed" if not errors else "completed_with_errors")
+    run_id = record_import_run(
+        source_id, actor, run_status, dry_run, len(raw_records), inserted,
+        len(duplicates), len(errors),
+        {"errors": errors[:100], "duplicates": duplicates[:100],
+         "accepted_preview": [{"id": r["id"], "title": r["title"], "region_id": r["region_id"]} for r in accepted[:100]},
+         "note": "Imported records remain in needs_review and are not returned by public catalogue search."},
+    )
+    return {
+        "run_id": run_id, "source_id": source_id, "status": run_status, "dry_run": dry_run,
+        "discovered": len(raw_records), "accepted": len(accepted), "inserted": inserted,
+        "duplicates": len(duplicates), "invalid": len(errors),
+        "errors": errors[:100], "duplicate_records": duplicates[:100],
+        "message": "Preview only; nothing was written." if dry_run else "Records saved to review queue. No imported record is public until verified.",
+    }
+
+def _read_dotenv_json(name: str) -> dict[str, str]:
+    raw = os.getenv(name, "").strip()
+    if not raw:
+        return {}
+    try:
+        value = json.loads(raw)
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{name} must contain a JSON object") from error
+    if not isinstance(value, dict) or any(not isinstance(k, str) or not isinstance(v, str) for k, v in value.items()):
+        raise ValueError(f"{name} must map JanSethu field names to API response paths")
+    return value
+
+def _extract_api_records(payload: Any, response_path: str = "") -> list[dict[str, Any]]:
+    if response_path:
+        payload = _get_path(payload, response_path)
+    if isinstance(payload, dict):
+        for key in ("records", "schemes", "items", "results", "data"):
+            value = payload.get(key)
+            if isinstance(value, list):
+                payload = value
+                break
+            if isinstance(value, dict):
+                for nested_key in ("records", "schemes", "items", "results"):
+                    if isinstance(value.get(nested_key), list):
+                        payload = value[nested_key]
+                        break
+                if isinstance(payload, list):
+                    break
+    if not isinstance(payload, list) or any(not isinstance(item, dict) for item in payload):
+        raise ValueError("Configured myScheme endpoint did not return a JSON array. Set MYSCHEME_RESPONSE_PATH to the documented list field.")
+    return payload
+
+def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
+    """Fetch from a pre-authorised, operator-configured API endpoint only."""
+    endpoint = os.getenv("MYSCHEME_API_URL", "").strip()
+    token = os.getenv("MYSCHEME_API_TOKEN", "").strip()
+    if not endpoint or not token:
+        raise RuntimeError("Configure MYSCHEME_API_URL and MYSCHEME_API_TOKEN after API Setu / publisher access has been approved.")
+    parsed = urllib.parse.urlparse(endpoint)
+    if parsed.scheme != "https" or not parsed.hostname:
+        raise ValueError("MYSCHEME_API_URL must be a valid HTTPS URL")
+    headers = {
+        os.getenv("MYSCHEME_API_AUTH_HEADER", "Authorization"): (
+            os.getenv("MYSCHEME_API_AUTH_PREFIX", "Bearer").strip() + " " + token
+        ).strip()
+    }
+    headers["Accept"] = "application/json"
+    timeout = 20
+    request = urllib.request.Request(endpoint, headers=headers, method="GET")
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = response.read(MAX_IMPORT_BYTES + 1)
+    except urllib.error.HTTPError as error:
+        raise RuntimeError(f"myScheme endpoint returned HTTP {error.code}. Check API subscription, credentials and publisher approval.") from error
+    except urllib.error.URLError as error:
+        raise RuntimeError("Could not reach configured myScheme API endpoint. Check the URL and network.") from error
+    if len(body) > MAX_IMPORT_BYTES:
+        raise ValueError("API response exceeded the 10 MB safety limit")
+    try:
+        payload = json.loads(body.decode("utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as error:
+        raise ValueError("myScheme API response was not valid UTF-8 JSON") from error
+    records = _extract_api_records(payload, os.getenv("MYSCHEME_RESPONSE_PATH", "").strip())
+    mapping = _read_dotenv_json("MYSCHEME_FIELD_MAP")
+    return ingest_records(
+        records, source_id="myscheme-api", actor=actor, dry_run=dry_run,
+        mapping=mapping or None, default_type="scheme",
+    )
