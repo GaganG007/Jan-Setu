@@ -42,6 +42,10 @@ class CitizenProfile(BaseModel):
     prior_government_subsidy: bool | None = None
     project_type: str | None = None
     project_cost: float | None = Field(default=None, ge=0)
+    micro_enterprise: bool | None = None
+    non_corporate_enterprise: bool | None = None
+    income_generating_activity: bool | None = None
+    business_activity_type: str | None = None
     education_class8: bool | None = None
     street_vendor: bool | None = None
     certificate_of_vending: bool | None = None
