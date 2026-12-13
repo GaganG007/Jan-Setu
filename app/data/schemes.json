@@ -430,72 +430,6 @@
     }
   },
   {
-    "id": "farmer-kcc",
-    "name": "Kisan Credit Card (KCC)",
-    "category": "farmer",
-    "state": "All India",
-    "audiences": [
-      "farmer"
-    ],
-    "description": "Bank credit facility for farmers' cultivation and allied-activity credit needs. Official scheme guidance includes owner cultivators, tenant farmers, oral lessees, sharecroppers and eligible joint-liability groups.",
-    "benefits": "Credit limit and terms are assessed by the participating bank based on land, cropping pattern and activity.",
-    "criteria": [
-      {
-        "field": "farmer_type",
-        "op": "in",
-        "value": [
-          "owner_cultivator",
-          "tenant_farmer",
-          "oral_lessee",
-          "sharecropper",
-          "farmer_jlg"
-        ],
-        "label": "Applicant is in an eligible farmer/tenant/sharecropper/JLG category"
-      },
-      {
-        "field": "agricultural_activity",
-        "op": "eq",
-        "value": true,
-        "label": "Applicant undertakes crop cultivation or eligible allied activity"
-      }
-    ],
-    "any_of": [],
-    "exclusions": [],
-    "documents": [
-      "Land or cultivation records / State-accepted tenant or sharecropper documents",
-      "Cropping pattern and scale-of-finance details",
-      "Bank KYC documents requested by the lender"
-    ],
-    "steps": [
-      "Approach a participating bank/cooperative/RRB",
-      "Ask for the KCC eligibility and scale-of-finance requirements for your crop/activity",
-      "Submit documents and await bank assessment"
-    ],
-    "application_url": "https://www.nabard.org/",
-    "verification_status": "manual_review",
-    "verification_note": "NABARD's public circular provides eligible farmer categories; bank policy and current operational rules must be reconfirmed.",
-    "last_verified": "2026-12-13",
-    "sources": [
-      {
-        "title": "NABARD — Revised Kisan Credit Card Scheme Guidelines",
-        "publisher": "NABARD / Government of India",
-        "url": "https://www.nabard.org/auth/writereaddata/tender/E-2012Cir%2071.pdf",
-        "checked_on": "2026-12-13",
-        "source_date": "Revised guidelines circular; current bank rules require confirmation"
-      }
-    ],
-    "translations": {
-      "kn": {
-        "name": "ಕಿಸಾನ್ ಕ್ರೆಡಿಟ್ ಕಾರ್ಡ್",
-        "description": "ಬೆಳೆ ಮತ್ತು ಕೃಷಿ ಸಂಬಂಧಿತ ಚಟುವಟಿಕೆಗಳಿಗೆ ರೈತರಿಗೆ ಬ್ಯಾಂಕ್ ಸಾಲ ಸೌಲಭ್ಯ."
-      },
-      "hi": {
-        "name": "किसान क्रेडिट कार्ड",
-        "description": "किसानों को खेती और संबंधित गतिविधियों के लिए बैंक ऋण सुविधा।"
-      }
-    }
-  },
-  {
     "id": "farmer-telangana-rythu-bharosa",
     "name": "Telangana Rythu Bharosa",
     "category": "farmer",
@@ -999,6 +933,89 @@
       "hi": {
         "name": "महाराष्ट्र मुख्यमंत्री युवा कार्य प्रशिक्षण योजना",
         "description": "महाराष्ट्र के पात्र नौकरी चाहने वालों के लिए कार्य-अनुभव प्रशिक्षण और वजीफा; वर्तमान प्रवेश स्थिति सत्यापित करें।"
+      }
+    }
+  },
+  {
+    "id": "worker-pm-sym",
+    "name": "Pradhan Mantri Shram Yogi Maandhan (PM-SYM)",
+    "category": "employed",
+    "state": "All India",
+    "audiences": [
+      "employed"
+    ],
+    "description": "Voluntary contributory pension scheme for eligible unorganised workers, including certain own-account and casual workers who meet the entry-age and income requirements.",
+    "benefits": "Monthly pension after meeting the scheme's contribution and age conditions; beneficiary and Central Government make matching contributions.",
+    "criteria": [
+      {
+        "field": "unorganised_worker",
+        "op": "eq",
+        "value": true,
+        "label": "Applicant is an eligible unorganised worker"
+      },
+      {
+        "field": "age",
+        "op": "between",
+        "value": [
+          18,
+          40
+        ],
+        "label": "Entry age is between 18 and 40 years"
+      },
+      {
+        "field": "monthly_income",
+        "op": "lte",
+        "value": 15000,
+        "label": "Monthly income does not exceed ₹15,000"
+      },
+      {
+        "field": "covered_by_epfo_esic_nps",
+        "op": "eq",
+        "value": false,
+        "label": "Not covered by EPFO, ESIC or NPS"
+      },
+      {
+        "field": "income_tax_payer",
+        "op": "eq",
+        "value": false,
+        "label": "Not an income-tax payer"
+      }
+    ],
+    "any_of": [],
+    "exclusions": [],
+    "documents": [
+      "Age and income self-declaration",
+      "Bank account details for authorised enrolment",
+      "Identity/e-KYC documents requested at an authorised CSC or official portal"
+    ],
+    "steps": [
+      "Read the current PM-SYM guidelines and contribution chart",
+      "Confirm age, monthly income and excluded social-security/tax categories",
+      "Enrol through an authorised Common Service Centre or official PM-SYM channel"
+    ],
+    "application_url": "https://maandhan.in/",
+    "verification_status": "manual_review",
+    "verification_note": "The Ministry of Labour annual report documents the contributory pension scheme and entry conditions; current contribution chart and operational guidance must be reconfirmed before automated matching.",
+    "last_verified": "2026-12-13",
+    "sources": [
+      {
+        "title": "Ministry of Labour and Employment — PM-SYM scheme description",
+        "publisher": "Government of India, Ministry of Labour and Employment",
+        "url": "https://www.labour.gov.in/static/uploads/2025/06/91e0210df5cca17eb6579e88e9a9c690.pdf",
+        "checked_on": "2026-12-13",
+        "source_date": "Annual Report 2024–25"
+      }
+    ],
+    "translations": {
+      "kn": {
+        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಶ್ರಮ ಯೋಗಿ ಮಾನ್-ಧನ್",
+        "description": "ವಯಸ್ಸು ಮತ್ತು ಆದಾಯದ ಷರತ್ತುಗಳನ್ನು ಪೂರೈಸುವ ಅರ್ಹ ಅಸಂಘಟಿತ ಕಾರ್ಮಿಕರಿಗೆ ಸ್ವಯಂಪ್ರೇರಿತ ಕೊಡುಗೆ ಆಧಾರಿತ ಪಿಂಚಣಿ ಯೋಜನೆ.",
+        "benefits": "ನಿಗದಿತ ವಯಸ್ಸು ಮತ್ತು ಕೊಡುಗೆ ಷರತ್ತುಗಳನ್ನು ಪೂರೈಸಿದ ನಂತರ ಮಾಸಿಕ ಪಿಂಚಣಿ."
+      },
+      "hi": {
+        "name": "प्रधानमंत्री श्रम योगी मानधन",
+        "description": "आयु और आय की शर्तें पूरी करने वाले पात्र असंगठित श्रमिकों के लिए स्वैच्छिक अंशदायी पेंशन योजना।",
+        "benefits": "निर्धारित आयु और अंशदान शर्तें पूरी होने पर मासिक पेंशन।"
       }
     }
   },
