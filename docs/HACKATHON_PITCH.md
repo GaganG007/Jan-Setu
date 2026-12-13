@@ -141,3 +141,10 @@ No. It guides the citizen to the official portal or service centre. It does not 
 - [API Setu consumer overview](https://docs.apisetu.gov.in/document-central/explore-apisetu/Overview.html)
 - [UMANG](https://web.umang.gov.in/)
 - [National Portal of India — Services](https://www.india.gov.in/services/)
+
+
+## LGD locality hierarchy demo (optional extension)
+
+The Local Government Directory is a separate administrative-data layer, not a scheme catalogue. The OGD catalogue includes LGD datasets for States, districts, sub-districts, villages and local bodies, with monthly updates. Import the official [LGD Districts CSV](https://data.gov.in/resource/local-government-directory-lgd-districts) in the admin panel, preview State/district names and LGD codes, commit to the review queue, then verify a small batch against the current official dataset. After verification, use the public locality browser to search for a district by name or LGD code.
+
+Do not claim nationwide LGD coverage until the official exports have actually been imported and verified. For a short demo, use a small sample from the official district dataset rather than attempting a large village dataset live.
