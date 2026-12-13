@@ -156,3 +156,11 @@ body.dark .ghost:hover{border-color:#a78bfa;color:#c7bcff}
 .audit-card{font-size:10px;color:var(--muted)}
 .admin-error{padding:12px;border-radius:8px;background:#f8e6e3;color:#8b2e27;font-size:12px}
 @media(max-width:800px){.assistant-panel{grid-template-columns:1fr;padding:21px}.admin-list{grid-template-columns:1fr}.admin-summary{grid-template-columns:1fr 1fr}.assistant-form{flex-wrap:wrap}.assistant-form input{flex-basis:100%}.admin-head{display:block}}
+
+
+.secondary-category-field{margin:4px 0 18px;padding:14px 15px 12px;border:1px solid var(--line);border-radius:9px;min-width:0}
+.secondary-category-field legend{padding:0 6px;font-size:10px;letter-spacing:.8px;font-weight:700;color:var(--muted)}
+.secondary-category-options{display:flex;gap:8px 15px;flex-wrap:wrap}
+.secondary-category-options label{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--muted);cursor:pointer}
+.secondary-category-options input{width:14px;height:14px;margin:0;accent-color:var(--teal)}
+body.dark .secondary-category-options input{accent-color:#6d8cff}
