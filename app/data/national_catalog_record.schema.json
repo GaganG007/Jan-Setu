@@ -1,0 +1,265 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "JanSethu National Catalogue Record",
+  "description": "Canonical record for a Government scheme or citizen-facing service. Imported records remain in review until verified by an authorised reviewer.",
+  "type": "object",
+  "additionalProperties": true,
+  "required": [
+    "id",
+    "record_type",
+    "scope",
+    "region_id",
+    "category",
+    "title",
+    "summary",
+    "department",
+    "eligibility",
+    "documents",
+    "steps",
+    "sources"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+){1,10}$",
+      "maxLength": 100
+    },
+    "record_type": {
+      "type": "string",
+      "enum": [
+        "scheme",
+        "service"
+      ]
+    },
+    "scope": {
+      "type": "string",
+      "enum": [
+        "central",
+        "state",
+        "union_territory",
+        "district",
+        "local_body"
+      ]
+    },
+    "region_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "district_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:-[a-z0-9]+)*$"
+    },
+    "district_name": {
+      "type": "string"
+    },
+    "local_body_id": {
+      "type": "string"
+    },
+    "local_body_name": {
+      "type": "string"
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "department": {
+      "type": "string",
+      "minLength": 1
+    },
+    "benefits": {
+      "type": "string"
+    },
+    "eligibility": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    "documents": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "oneOf": [
+          {
+            "type": "string",
+            "minLength": 1
+          },
+          {
+            "type": "object"
+          }
+        ]
+      }
+    },
+    "fees": {
+      "type": "string"
+    },
+    "processing_time": {
+      "type": "string"
+    },
+    "validity": {
+      "type": "string"
+    },
+    "official_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "application_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://"
+    },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "title",
+          "publisher",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "publisher": {
+            "type": "string",
+            "minLength": 1
+          },
+          "url": {
+            "type": "string",
+            "format": "uri",
+            "pattern": "^https://"
+          },
+          "source_date": {
+            "type": "string"
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date"
+          }
+        }
+      }
+    },
+    "aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "district_aliases": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "languages": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "en",
+          "kn",
+          "hi"
+        ]
+      }
+    },
+    "translations": {
+      "type": "object"
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "central"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "properties": {
+          "region_id": {
+            "const": "india"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "district"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "district_id",
+          "district_name"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "scope": {
+            "const": "local_body"
+          }
+        },
+        "required": [
+          "scope"
+        ]
+      },
+      "then": {
+        "required": [
+          "district_id",
+          "local_body_id"
+        ]
+      }
+    }
+  ]
+}
