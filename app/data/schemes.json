@@ -607,8 +607,8 @@
       "Apply through the official PMEGP portal and complete bank appraisal"
     ],
     "application_url": "https://kviconline.gov.in/pmegpeportal/",
-    "verification_status": "verified",
-    "verification_note": "Official PMEGP portal states applicants must be above 18 and assistance is for new enterprises; check current detailed guidelines for project thresholds and exclusions.",
+    "verification_status": "manual_review",
+    "verification_note": "Project-cost limits, education thresholds, family-member conditions and current continuation terms require full current guideline verification before automated matching.",
     "last_verified": "2026-12-13",
     "sources": [
       {
@@ -1068,9 +1068,12 @@
       },
       {
         "field": "monthly_wages",
-        "op": "lte",
+        "op": "lte_if",
         "value": 21000,
-        "label": "Monthly wages are within the ₹21,000 ceiling (₹25,000 for persons with disabilities)"
+        "alternate_value": 25000,
+        "if_field": "disability",
+        "if_label": "Applicant has a notified disability",
+        "label": "Monthly wages are within ₹21,000 (or ₹25,000 for persons with disabilities)"
       }
     ],
     "any_of": [],
