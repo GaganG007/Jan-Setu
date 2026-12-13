@@ -62,9 +62,9 @@ def _format_items(items: list[Any], empty_message: str = "Not specified in the v
 def _fallback_answer(record: dict[str, Any], language: str) -> str:
     translations = record.get("translations", {}).get(language, {}) if isinstance(record.get("translations"), dict) else {}
     labels = {
-        "en": {"coverage":"Coverage","about":"About","eligibility":"Eligibility","documents":"Documents","steps":"Application steps","benefits":"Benefits","fees":"Fees","time":"Processing time","unknown":"Not specified in the verified record."},
-        "kn": {"coverage":"ವ್ಯಾಪ್ತಿ","about":"ವಿವರಣೆ","eligibility":"ಅರ್ಹತೆ","documents":"ಅಗತ್ಯ ದಾಖಲೆಗಳು","steps":"ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಹಂತಗಳು","benefits":"ಪ್ರಯೋಜನಗಳು","fees":"ಶುಲ್ಕ","time":"ಪ್ರಕ್ರಿಯೆ ಸಮಯ","unknown":"ಪರಿಶೀಲಿತ ದಾಖಲೆಯಲ್ಲಿ ಈ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ."},
-        "hi": {"coverage":"क्षेत्र","about":"विवरण","eligibility":"पात्रता","documents":"आवश्यक दस्तावेज़","steps":"आवेदन के चरण","benefits":"लाभ","fees":"शुल्क","time":"प्रसंस्करण समय","unknown":"सत्यापित रिकॉर्ड में यह जानकारी उपलब्ध नहीं है।"},
+        "en": {"coverage":"Coverage","about":"About","eligibility":"Eligibility","documents":"Documents","steps":"Application steps","benefits":"Benefits","fees":"Fees","time":"Processing time","validity":"Validity","unknown":"Not specified in the verified record.","disclaimer":"This is guidance from a verified source record, not an official approval or eligibility decision."},
+        "kn": {"coverage":"ವ್ಯಾಪ್ತಿ","about":"ವಿವರಣೆ","eligibility":"ಅರ್ಹತೆ","documents":"ಅಗತ್ಯ ದಾಖಲೆಗಳು","steps":"ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಹಂತಗಳು","benefits":"ಪ್ರಯೋಜನಗಳು","fees":"ಶುಲ್ಕ","time":"ಪ್ರಕ್ರಿಯೆ ಸಮಯ","validity":"ಮಾನ್ಯತಾ ಅವಧಿ","unknown":"ಪರಿಶೀಲಿತ ದಾಖಲೆಯಲ್ಲಿ ಈ ಮಾಹಿತಿ ಲಭ್ಯವಿಲ್ಲ.","disclaimer":"ಇದು ಪರಿಶೀಲಿತ ಮೂಲದ ಆಧಾರದ ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ; ಅಧಿಕೃತ ಅನುಮೋದನೆ ಅಥವಾ ಅರ್ಹತಾ ನಿರ್ಧಾರವಲ್ಲ."},
+        "hi": {"coverage":"क्षेत्र","about":"विवरण","eligibility":"पात्रता","documents":"आवश्यक दस्तावेज़","steps":"आवेदन के चरण","benefits":"लाभ","fees":"शुल्क","time":"प्रसंस्करण समय","validity":"वैधता","unknown":"सत्यापित रिकॉर्ड में यह जानकारी उपलब्ध नहीं है।","disclaimer":"यह सत्यापित स्रोत पर आधारित मार्गदर्शन है, आधिकारिक स्वीकृति या पात्रता का निर्णय नहीं।"},
     }[language]
     title = translations.get("name") or translations.get("title") or record.get("title", "Government record")
     summary = translations.get("description") or translations.get("summary") or record.get("summary")
