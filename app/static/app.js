@@ -230,6 +230,9 @@ Object.assign(translations.hi,{
 });
 
 
+Object.assign(translations.en,{qUnorganisedWorker:"Are you an eligible unorganised worker?"});
+Object.assign(translations.kn,{qUnorganisedWorker:"ನೀವು ಅರ್ಹ ಅಸಂಘಟಿತ ಕಾರ್ಮಿಕರೇ?"});
+Object.assign(translations.hi,{qUnorganisedWorker:"क्या आप पात्र असंगठित श्रमिक हैं?"});
 Object.assign(translations.en,{
   qMicroEnterprise:"Is this a micro-enterprise?",
   qNonCorporateEnterprise:"Is the business a non-corporate enterprise?",
@@ -271,7 +274,7 @@ const booleanFields = new Set([
   "new_enterprise","prior_government_subsidy","micro_enterprise","non_corporate_enterprise","income_generating_activity","education_class8","street_vendor","certificate_of_vending",
   "ulb_survey_identified","rural_resident","poor_household_identified","special_group","indian_national",
   "job_role_eligible","unemployed","establishment_covered","establishment_covered_esic","disability",
-  "bpl_household","age_related_disability","senior_income_eligible","other_pension","covered_by_epfo_esic_nps"
+  "bpl_household","age_related_disability","senior_income_eligible","other_pension","covered_by_epfo_esic_nps","unorganised_worker"
 ]);
 const numberFields = new Set([
   "annual_family_income","monthly_income","family_beneficiaries","previous_semester_attendance",
@@ -300,7 +303,7 @@ const fieldLabels = {
   indian_national:"qIndianNational",job_role_eligible:"qJobRoleEligible",unemployed:"qCurrentlyUnemployed",
   establishment_covered:"qEPFCovered",establishment_covered_esic:"qESICCovered",disability:"qDisability",
   bpl_household:"qBPL",age_related_disability:"qAgeRelatedDisability",senior_income_eligible:"qSeniorIncome",
-  other_pension:"qOtherPension",occupational_group:"qSeniorOccupation"
+  other_pension:"qOtherPension",occupational_group:"qSeniorOccupation",unorganised_worker:"qUnorganisedWorker"
 };
 
 const profileQuestionSets = {
@@ -344,7 +347,9 @@ const profileQuestionSets = {
   ],
   employed: [
     ["establishment_covered","qEPFCovered","boolean"],["monthly_wages","qMonthlyWages","number"],
-    ["establishment_covered_esic","qESICCovered","boolean"],["disability","qDisability","boolean"]
+    ["establishment_covered_esic","qESICCovered","boolean"],["disability","qDisability","boolean"],
+    ["unorganised_worker","qUnorganisedWorker","boolean"],["monthly_income","qMonthlyIncome","number"],
+    ["covered_by_epfo_esic_nps","qCoveredBySocialSecurity","boolean"],["income_tax_payer","qTaxPayer","boolean"]
   ],
   senior_citizen: [
     ["bpl_household","qBPL","boolean"],["age_related_disability","qAgeRelatedDisability","boolean"],
