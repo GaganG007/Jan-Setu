@@ -190,17 +190,30 @@
     }
   });
   $("#myscheme-sync-button").addEventListener("click", async () => {
+    const button = $("#myscheme-sync-button");
+    button.disabled = true;
     resultBox.textContent = "Checking configured authorised myScheme connector…";
     try {
-      const data = await requestJson("/api/admin/v3/ingest/myscheme",{
+      const preview = await requestJson("/api/admin/v3/ingest/myscheme",{
         method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dry_run:true})
       });
-      renderImportResult(data);
+      renderImportResult(preview);
       pendingImport = null;
       commitButton.disabled = true;
       await refreshNational();
+      if (preview.accepted > 0 && window.confirm(
+        "Preview found " + preview.accepted + " valid new record(s). Import them into the protected review queue? They will not become public until verified."
+      )) {
+        const committed = await requestJson("/api/admin/v3/ingest/myscheme",{
+          method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dry_run:false})
+        });
+        renderImportResult(committed);
+        await refreshNational();
+      }
     } catch (error) {
       resultBox.textContent = error.message;
+    } finally {
+      button.disabled = false;
     }
   });
   queue.addEventListener("click", async event => {
