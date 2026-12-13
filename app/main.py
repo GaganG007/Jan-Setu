@@ -32,7 +32,7 @@ with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
 initialize_database(SEED_SCHEMES)
 SCHEMES = list_schemes()
 
-app = FastAPI(title="JanSethu", version="2.0.0")
+app = FastAPI(title="JanSethu", version="2.1.0")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
 security = HTTPBasic(auto_error=False)
@@ -132,7 +132,7 @@ async def health():
     schemes = list_schemes()
     return {
         "status": "ok",
-        "version": "2.0.0",
+        "version": "2.1.0",
         "scheme_records": len(schemes),
         "verified_records": sum(s.get("verification_status") == "verified" for s in schemes),
         "manual_review_records": sum(s.get("verification_status") != "verified" for s in schemes),
