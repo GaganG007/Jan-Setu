@@ -14,18 +14,6 @@
       if (event.target.closest("a")) { mobileNav.hidden = true; menuButton.setAttribute("aria-expanded","false"); }
     });
   }
-  const themeButton = $("#theme");
-  if (themeButton) {
-    try {
-      const saved = localStorage.getItem("jansetu-theme");
-      if (saved === "dark") { document.body.classList.add("dark"); themeButton.setAttribute("aria-pressed","true"); }
-    } catch (_) {}
-    themeButton.addEventListener("click", () => {
-      const dark = document.body.classList.toggle("dark");
-      themeButton.setAttribute("aria-pressed",String(dark));
-      try { localStorage.setItem("jansetu-theme",dark?"dark":"light"); } catch (_) {}
-    });
-  }
   const searchForm = $("#hero-search");
   if (searchForm) searchForm.addEventListener("submit", event => {
     event.preventDefault();
