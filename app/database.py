@@ -94,10 +94,13 @@ def initialize_database(seed_schemes: list[dict[str, Any]]) -> None:
                     }
                     if previous_data_for_compare != seeded_data_for_compare:
                         prior_status = existing["verification_status"]
+                        reverification_data = dict(seeded_data)
+                        reverification_data["last_verified"] = None
+                        reverification_data.pop("verification_evidence_url", None)
                         db.execute(
                             """UPDATE schemes SET data_json=?, verification_status='manual_review',
                                last_verified=NULL, updated_at=? WHERE scheme_id=?""",
-                            (json.dumps(seeded_data, ensure_ascii=False), now, scheme_id),
+                            (json.dumps(reverification_data, ensure_ascii=False), now, scheme_id),
                         )
                         log_audit(
                             db, scheme_id, "system", "scheme_record_changed_reverification_required",
