@@ -429,3 +429,176 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
     result["source_pages_read"] = pages_read
     result["source_bytes_read"] = total_bytes
     return result
+
+MAX_LOCATION_IMPORT_RECORDS = 50000
+MAX_LOCATION_IMPORT_BYTES = 50 * 1024 * 1024
+
+
+def _normalise_location_record(
+    raw: dict[str, Any],
+    source_id: str,
+    source_dataset_title: str,
+    source_url: str,
+    source_updated_on: str | None,
+    mapping: dict[str, str] | None,
+    default_unit_type: str,
+) -> dict[str, Any]:
+    from app.services.national_catalog import REGION_BY_ID, REGIONS, validate_location_unit
+
+    canonical = all(key in raw for key in ("lgd_code", "unit_type", "name_english", "region_id"))
+    if canonical:
+        record = dict(raw)
+    else:
+        if not mapping:
+            raise ValueError("Provide a field mapping from the downloaded LGD dataset columns to JanSethu fields.")
+        record = {target: _get_path(raw, source_path) for target, source_path in mapping.items()}
+    record["unit_type"] = record.get("unit_type") or default_unit_type
+    state_name = str(record.get("state_name") or "").strip()
+    if not record.get("region_id") and state_name:
+        folded = state_name.casefold()
+        region = next(
+            (item for item in REGIONS if item["name"].casefold() == folded or item["id"].replace("-", " ") == folded),
+            None,
+        )
+        if region:
+            record["region_id"] = region["id"]
+    name = str(record.get("name_english") or "").strip()
+    if record["unit_type"] == "district" and not record.get("district_id"):
+        record["district_id"] = _slug(name)
+        record["district_name"] = name
+    elif record.get("district_name") and not record.get("district_id"):
+        record["district_id"] = _slug(str(record["district_name"]))
+    record["source_id"] = source_id
+    record["source_dataset_title"] = source_dataset_title
+    record["source_url"] = source_url
+    record["source_updated_on"] = source_updated_on or record.get("source_updated_on")
+    return validate_location_unit(record)
+
+
+def ingest_lgd_units(
+    raw_units: list[dict[str, Any]],
+    source_id: str,
+    source_dataset_title: str,
+    source_url: str,
+    source_updated_on: str | None,
+    actor: str,
+    dry_run: bool = True,
+    mapping: dict[str, str] | None = None,
+    default_unit_type: str = "district",
+) -> dict[str, Any]:
+    from app.services.national_catalog import save_location_unit
+
+    if not re.fullmatch(r"[a-z0-9][a-z0-9-]{0,79}", source_id):
+        raise ValueError("source_id must be a lowercase slug")
+    if default_unit_type not in {
+        "state", "district", "subdistrict", "block", "village",
+        "rural_local_body", "urban_local_body", "panchayat", "ward", "traditional_local_body",
+    }:
+        raise ValueError("Unsupported default LGD unit type")
+    if not source_dataset_title.strip():
+        raise ValueError("source_dataset_title is required")
+    if len(raw_units) > MAX_LOCATION_IMPORT_RECORDS:
+        raise ValueError(f"LGD import exceeds the {MAX_LOCATION_IMPORT_RECORDS} record limit")
+
+    prepared: list[dict[str, Any]] = []
+    errors: list[dict[str, Any]] = []
+    batch_codes: set[str] = set()
+    for index, raw in enumerate(raw_units):
+        try:
+            unit = _normalise_location_record(
+                raw, source_id, source_dataset_title, source_url,
+                source_updated_on, mapping, default_unit_type,
+            )
+            code = unit["lgd_code"]
+            if code in batch_codes:
+                errors.append({"index": index, "lgd_code": code, "error": "Duplicate LGD code within import batch"})
+                continue
+            batch_codes.add(code)
+            prepared.append(unit)
+        except (ValueError, TypeError, KeyError) as error:
+            errors.append({"index": index, "lgd_code": raw.get("lgd_code"), "error": str(error)})
+
+    with connect() as db:
+        existing_rows = db.execute(
+            "SELECT lgd_code, data_json FROM national_location_units"
+        ).fetchall()
+    existing = {row["lgd_code"]: json.loads(row["data_json"]) for row in existing_rows}
+    accepted: list[dict[str, Any]] = []
+    duplicates: list[dict[str, Any]] = []
+    updates: list[dict[str, Any]] = []
+    for unit in prepared:
+        old = existing.get(unit["lgd_code"])
+        if old is None:
+            accepted.append(unit)
+            continue
+        ignored = {"status", "last_verified", "review_note", "verification_evidence_url"}
+        old_core = {key: value for key, value in old.items() if key not in ignored}
+        new_core = {key: value for key, value in unit.items() if key not in ignored}
+        if old_core == new_core:
+            duplicates.append({"lgd_code": unit["lgd_code"], "name": unit["name_english"]})
+        else:
+            updates.append(unit)
+
+    inserted_count = 0
+    updated_count = 0
+    if not dry_run:
+        for unit in accepted:
+            if save_location_unit(unit, actor, f"Imported from {source_id}; requires review."):
+                inserted_count += 1
+        for unit in updates:
+            if save_location_unit(unit, actor, f"LGD dataset refresh from {source_id}; verify changed locality metadata."):
+                updated_count += 1
+
+    status = "previewed" if dry_run else ("completed" if not errors else "completed_with_errors")
+    run_id = record_import_run(
+        source_id, actor, status, dry_run, len(raw_units), inserted_count,
+        len(duplicates), len(errors),
+        {
+            "updated": updated_count,
+            "errors": errors[:100],
+            "duplicates": duplicates[:100],
+            "accepted_preview": [
+                {"lgd_code": unit["lgd_code"], "name": unit["name_english"], "type": unit["unit_type"], "region_id": unit["region_id"]}
+                for unit in accepted[:100]
+            ],
+            "updates_preview": [
+                {"lgd_code": unit["lgd_code"], "name": unit["name_english"], "type": unit["unit_type"], "region_id": unit["region_id"]}
+                for unit in updates[:100]
+            ],
+            "note": "Imported location units enter needs_review and are not exposed publicly until verified.",
+        },
+    )
+    return {
+        "run_id": run_id,
+        "source_id": source_id,
+        "status": status,
+        "dry_run": dry_run,
+        "discovered": len(raw_units),
+        "accepted": len(accepted),
+        "updated": len(updates),
+        "inserted": inserted_count,
+        "committed_updates": updated_count,
+        "duplicates": len(duplicates),
+        "invalid": len(errors),
+        "errors": errors[:100],
+        "duplicate_records": duplicates[:100],
+        "message": "Preview only; no LGD location data was written." if dry_run else "Location units saved to the review queue; they are not public until verified.",
+    }
+
+
+def parse_lgd_import_content(content: str, file_name: str) -> list[dict[str, Any]]:
+    if len(content.encode("utf-8")) > MAX_LOCATION_IMPORT_BYTES:
+        raise ValueError("LGD import file is larger than the 50 MB limit")
+    suffix = file_name.casefold().rsplit(".", 1)[-1] if "." in file_name else ""
+    if suffix == "csv":
+        rows = _parse_csv(content)
+    elif suffix in {"json", ""}:
+        try:
+            rows = extract_records(json.loads(content))
+        except json.JSONDecodeError as error:
+            raise ValueError("LGD JSON file is not valid JSON") from error
+    else:
+        raise ValueError("LGD locality import supports JSON or CSV files")
+    if len(rows) > MAX_LOCATION_IMPORT_RECORDS:
+        raise ValueError(f"LGD import exceeds the {MAX_LOCATION_IMPORT_RECORDS} record limit")
+    return rows
