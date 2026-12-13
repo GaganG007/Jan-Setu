@@ -187,3 +187,21 @@ def test_kannada_and_hindi_assistant_answers_use_reviewed_service_translations(m
     assert "ಅಗತ್ಯ ದಾಖಲೆಗಳು" in kannada["answer"]
     assert "आय प्रमाणपत्र आवेदन" in hindi["answer"]
     assert "आवश्यक दस्तावेज़" in hindi["answer"]
+
+
+def test_public_catalog_supports_offset_pagination(monkeypatch, tmp_path):
+    _setup(monkeypatch, tmp_path)
+    first = client.get(
+        "/api/v3/catalog",
+        params={"type": "service", "region": "karnataka", "limit": 1, "offset": 0},
+    )
+    second = client.get(
+        "/api/v3/catalog",
+        params={"type": "service", "region": "karnataka", "limit": 1, "offset": 1},
+    )
+    assert first.status_code == second.status_code == 200
+    assert first.json()["total"] == second.json()["total"] == 2
+    assert len(first.json()["records"]) == len(second.json()["records"]) == 1
+    assert first.json()["records"][0]["id"] != second.json()["records"][0]["id"]
+    assert first.json()["offset"] == 0
+    assert second.json()["offset"] == 1
