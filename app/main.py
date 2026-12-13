@@ -31,18 +31,21 @@ from app.services.national_catalog import (
     initialize_national_catalog, list_regions, list_sources,
     national_catalog_coverage, search_national_catalog, get_national_record,
     validate_national_record, save_national_record, verify_national_record,
-    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes, list_verified_districts,
+    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes, list_verified_districts, bootstrap_curated_national_records,
 )
 from app.services.national_ingestion import (
     parse_import_content, extract_records, ingest_records, sync_myscheme, list_import_runs,
 )
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
+with (ROOT / "data" / "national_services.json").open(encoding="utf-8") as file:
+    SEED_NATIONAL_SERVICES = json.load(file)
 
 initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
 SCHEMES = list_schemes()
 bootstrap_legacy_schemes(SCHEMES)
+bootstrap_curated_national_records(SEED_NATIONAL_SERVICES)
 
 app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
