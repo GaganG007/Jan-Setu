@@ -35,7 +35,15 @@ MYSCHEME_RESPONSE_PATH=
 MYSCHEME_FIELD_MAP={"id":"id","title":"title","summary":"description","department":"department","category":"category","scope":"scope","region_id":"region_id","eligibility":"eligibility","documents":"documents","steps":"steps","sources":"sources"}
 ```
 
-Never commit credentials. The endpoint must be HTTPS. The current connector reads one JSON response and uses the configured response path and field map. Production integration still needs provider-specific pagination, rate-limit, retry and token renewal logic once the issued API contract is known.
+Never commit credentials. The endpoint must be HTTPS. The connector supports a configured JSON response path and field map. Optional pagination uses the exact parameter names and response paths documented by the approved API subscription:
+
+- `MYSCHEME_PAGE_PARAM`: page-number parameter, for example `page`.
+- `MYSCHEME_PAGE_SIZE_PARAM`: optional page-size parameter, for example `limit`.
+- `MYSCHEME_PAGE_START`, `MYSCHEME_PAGE_SIZE` and `MYSCHEME_MAX_PAGES`: bounded pagination controls (maximum 100 pages; cumulative import remains limited to 10 MB and 5,000 records).
+- `MYSCHEME_HAS_MORE_PATH`: optional boolean response path indicating another page.
+- `MYSCHEME_NEXT_PAGE_PATH`: optional numeric next-page response path.
+
+Configure only what the publisher's actual API contract specifies. If pagination is not configured, one response is read. The connector detects repeated pages, rejects cross-host/non-HTTPS redirects and records how many pages and bytes it read. Provider-specific rate-limit handling, retries and token renewal still need to be implemented against the approved API contract before production scheduling.
 
 ## Canonical record requirements
 A record includes:
