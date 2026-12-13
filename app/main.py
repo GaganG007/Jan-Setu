@@ -10,7 +10,7 @@ from typing import Any
 from urllib.parse import urlparse
 
 from fastapi import Depends, FastAPI, HTTPException, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, JSONResponse
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -43,7 +43,17 @@ initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
 SCHEMES = list_schemes()
 
-app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")
+app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")\n@app.exception_handler(404)
+async def not_found_page(request: Request, exc: HTTPException):
+    if request.url.path.startswith("/api/"):
+        return JSONResponse(status_code=404, content={"detail": exc.detail})
+    return templates.TemplateResponse(
+        request=request, name="404.html",
+        context={"canonical": str(request.base_url).rstrip("/") + request.url.path},
+        status_code=404,
+    )
+
+
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
 security = HTTPBasic(auto_error=False)
@@ -247,6 +257,21 @@ async def guides_page(request: Request):
         "Browse published scheme and service records. New guides appear as information is reviewed and approved.",
         "LEARN / CITIZEN GUIDES")
 
+@app.get("/faq", response_class=HTMLResponse)
+async def faq_page(request: Request):
+    return _public_page(request, "faq", "Frequently Asked Questions",
+        "Answers to common questions about JanSetu, scheme information and official applications.",
+        "Questions, answered <em>with clarity.</em>",
+        "A few things to know before you explore.",
+        "HELP / FREQUENT QUESTIONS", [
+            {"title":"Is JanSetu a government website?", "text":"No. JanSetu is an independent information product and is not affiliated with any government department or authority."},
+            {"title":"Does a scheme match mean I am eligible?", "text":"No. A match is only a preliminary comparison against information in the catalogue. The responsible department makes the final eligibility and approval decision."},
+            {"title":"Where should I apply?", "text":"Use the official source and application links shown on a published record. JanSetu does not collect or submit government applications."},
+            {"title":"Why are some searches empty?", "text":"The public directories display only records that have passed the verification workflow. We prefer an honest empty result over showing incomplete or unverified information."},
+            {"title":"Can procedures and fees change?", "text":"Yes. Requirements may change by state, department and date. Confirm the latest instructions with the issuing authority before applying."},
+            {"title":"Can I report an error?", "text":"Yes. Use the Contact page and select 'Report incorrect information'. Include the page title and public source link, but do not send sensitive identity or banking details."},
+        ])
+
 @app.get("/contact", response_class=HTMLResponse)
 async def contact_page(request: Request):
     return _public_page(request, "contact", "Contact JanSetu",
@@ -383,7 +408,7 @@ async def robots_txt(request: Request):
 async def sitemap_xml(request: Request):
     base = str(request.base_url).rstrip("/")
     paths = ["/", "/schemes", "/documents", "/how-it-works", "/about", "/guides",
-             "/contact", "/privacy-policy", "/terms", "/disclaimer", "/accessibility"]
+             "/contact", "/faq", "/privacy-policy", "/terms", "/disclaimer", "/accessibility"]
     urls = [f"<url><loc>{base}{path}</loc></url>" for path in paths]
     for record in verified_national_records(limit=10000):
         prefix = "/scheme/" if record.get("record_type") == "scheme" else "/document/"
