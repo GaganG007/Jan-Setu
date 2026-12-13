@@ -167,12 +167,21 @@ async def admin_page(request: Request, actor: str = Depends(require_admin)):
 @app.get("/health")
 async def health():
     schemes = list_schemes()
+    coverage = national_catalog_coverage()
     return {
         "status": "ok",
         "version": "3.0.0-alpha.1",
-        "scheme_records": len(schemes),
-        "verified_records": sum(s.get("verification_status") == "verified" for s in schemes),
-        "manual_review_records": sum(s.get("verification_status") != "verified" for s in schemes),
+        "legacy_scheme_records": len(schemes),
+        "legacy_verified_records": sum(s.get("verification_status") == "verified" for s in schemes),
+        "legacy_manual_review_records": sum(s.get("verification_status") != "verified" for s in schemes),
+        "national_catalogue": {
+            "records_total": coverage["records_total"],
+            "states_total": coverage["states_total"],
+            "union_territories_total": coverage["union_territories_total"],
+            "verified_records": sum(region["verified"] for region in coverage["by_region"]),
+            "needs_review_records": sum(region["needs_review"] for region in coverage["by_region"]),
+            "outdated_records": sum(region["outdated"] for region in coverage["by_region"]),
+        },
     }
 
 @app.get("/api/schemes")
