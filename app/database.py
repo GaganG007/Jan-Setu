@@ -4,12 +4,13 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from urllib.parse import urlparse
 from typing import Any
 
 APP_ROOT = Path(__file__).resolve().parent
 DEFAULT_DB = APP_ROOT / "data" / "jansethu.sqlite3"
 DB_PATH = Path(os.getenv("JANSETHU_DB_PATH", str(DEFAULT_DB)))
-SEED_VERSION = "3"
+SEED_VERSION = "4"
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -80,7 +81,7 @@ def initialize_database(seed_schemes: list[dict[str, Any]]) -> None:
                     previous_data = json.loads(existing["data_json"])
                     seeded_data = seed_by_id[scheme_id]
                     previous_data_for_compare = {key: value for key, value in previous_data.items()
-                                                 if key not in {"verification_evidence_url", "updated_at"}}
+                                                 if key not in {"verification_evidence_url", "verification_note", "updated_at"}}
                     seeded_data_for_compare = {key: value for key, value in seeded_data.items()
                                                if key not in {"updated_at"}}
                     if previous_data_for_compare != seeded_data_for_compare:
@@ -184,6 +185,20 @@ def set_verification_status(
                 raise ValueError("A scheme must have official sources and documented criteria before it can be verified")
             if not evidence_url or not evidence_url.startswith("https://"):
                 raise ValueError("Provide an HTTPS official evidence URL before marking a scheme verified")
+            evidence_host = (urlparse(evidence_url).hostname or "").casefold()
+            source_hosts = {
+                (urlparse(source.get("url", "")).hostname or "").casefold()
+                for source in scheme.get("sources", [])
+                if source.get("url")
+            }
+            official_host = (
+                evidence_host in source_hosts
+                or evidence_host.endswith(".gov.in")
+                or evidence_host.endswith(".nic.in")
+                or evidence_host.endswith(".gov")
+            )
+            if not official_host:
+                raise ValueError("Evidence must use a listed scheme-source host or an official government domain")
             if len(reviewer_note.strip()) < 20:
                 raise ValueError("Add a review note of at least 20 characters before verification")
             scheme["verification_evidence_url"] = evidence_url
