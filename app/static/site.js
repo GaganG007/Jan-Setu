@@ -1,6 +1,20 @@
 (() => {
   "use strict";
   const $ = (selector, root=document) => root.querySelector(selector);
+  if (document.body.dataset.page) {
+    const themeButton = $("#theme");
+    if (themeButton) {
+      try {
+        const saved = localStorage.getItem("jansetu-theme");
+        if (saved === "dark") { document.body.classList.add("dark"); themeButton.setAttribute("aria-pressed","true"); }
+      } catch (_) {}
+      themeButton.addEventListener("click", () => {
+        const dark = document.body.classList.toggle("dark");
+        themeButton.setAttribute("aria-pressed",String(dark));
+        try { localStorage.setItem("jansetu-theme",dark?"dark":"light"); } catch (_) {}
+      });
+    }
+  }
   const menuButton = $(".mobile-menu-toggle");
   const mobileNav = $("#mobile-nav");
   if (menuButton && mobileNav) {
