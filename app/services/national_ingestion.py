@@ -240,7 +240,7 @@ def ingest_records(raw_records: list[dict[str, Any]], source_id: str, actor: str
         source_id, actor, run_status, dry_run, len(raw_records), inserted,
         len(duplicates), len(errors),
         {"errors": errors[:100], "duplicates": duplicates[:100],
-         "accepted_preview": [{"id": r["id"], "title": r["title"], "region_id": r["region_id"]} for r in accepted[:100]},
+         "accepted_preview": [{"id": r["id"], "title": r["title"], "region_id": r["region_id"]} for r in accepted[:100]],
          "note": "Imported records remain in needs_review and are not returned by public catalogue search."},
     )
     return {
