@@ -31,7 +31,7 @@ from app.services.national_catalog import (
     initialize_national_catalog, list_regions, list_sources,
     national_catalog_coverage, search_national_catalog, get_national_record,
     validate_national_record, save_national_record, verify_national_record,
-    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes,
+    list_admin_national_records, list_national_audit, bootstrap_legacy_schemes, list_verified_districts,
 )
 from app.services.national_ingestion import (
     parse_import_content, extract_records, ingest_records, sync_myscheme, list_import_runs,
@@ -184,6 +184,13 @@ async def national_regions():
 async def national_sources():
     return {"sources": list_sources()}
 
+@app.get("/api/v3/districts")
+async def national_districts(region: str | None = None):
+    try:
+        return {"districts": list_verified_districts(region)}
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
+
 @app.get("/api/v3/coverage")
 async def national_coverage():
     return national_catalog_coverage()
@@ -192,6 +199,7 @@ async def national_coverage():
 async def national_catalog(
     type: str | None = None,
     region: str | None = None,
+    district: str | None = None,
     category: str | None = None,
     q: str | None = None,
     limit: int = 30,
@@ -199,7 +207,7 @@ async def national_catalog(
 ):
     try:
         return search_national_catalog(
-            record_type=type, region_id=region, category=category,
+            record_type=type, region_id=region, district_id=district, category=category,
             query=q, limit=limit, offset=offset,
         )
     except ValueError as error:
@@ -420,6 +428,7 @@ async def national_assistant(payload: NationalAssistantRequest):
             query=payload.query,
             language=payload.language,
             region_id=payload.region_id,
+            district_id=payload.district_id,
         )
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
