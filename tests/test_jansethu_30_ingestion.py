@@ -113,5 +113,15 @@ def test_legacy_scheme_bootstrap_copies_records_into_manual_review(monkeypatch, 
     assert result["imported"] == len(SEED_SCHEMES)
     records = national_catalog.list_admin_national_records(limit=100)
     assert len(records) == len(SEED_SCHEMES)
-    assert all(record["status"] == "needs_review" for record in records)
-    assert national_catalog.search_national_catalog()["total"] == 0
+    expected_verified = {
+        scheme["id"] for scheme in SEED_SCHEMES
+        if scheme.get("verification_status") == "verified"
+        and scheme.get("last_verified")
+        and scheme.get("verification_note")
+    }
+    visible = national_catalog.search_national_catalog()
+    assert {record["id"] for record in visible["records"]} == expected_verified
+    assert all(
+        record["status"] == ("verified" if record["id"] in expected_verified else "needs_review")
+        for record in records
+    )
