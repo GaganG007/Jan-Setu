@@ -10,7 +10,7 @@ from typing import Any
 APP_ROOT = Path(__file__).resolve().parent
 DEFAULT_DB = APP_ROOT / "data" / "jansethu.sqlite3"
 DB_PATH = Path(os.getenv("JANSETHU_DB_PATH", str(DEFAULT_DB)))
-SEED_VERSION = "4"
+SEED_VERSION = "5"
 
 def utc_now() -> str:
     return datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -80,10 +80,18 @@ def initialize_database(seed_schemes: list[dict[str, Any]]) -> None:
                     # Never silently keep a previous human-approved state if the underlying scheme record changed.
                     previous_data = json.loads(existing["data_json"])
                     seeded_data = seed_by_id[scheme_id]
-                    previous_data_for_compare = {key: value for key, value in previous_data.items()
-                                                 if key not in {"verification_evidence_url", "verification_note", "updated_at"}}
-                    seeded_data_for_compare = {key: value for key, value in seeded_data.items()
-                                               if key not in {"updated_at"}}
+                    ignored_for_comparison = {
+                        "verification_evidence_url", "verification_note", "updated_at",
+                        "translations", "verification_status", "last_verified",
+                    }
+                    previous_data_for_compare = {
+                        key: value for key, value in previous_data.items()
+                        if key not in ignored_for_comparison
+                    }
+                    seeded_data_for_compare = {
+                        key: value for key, value in seeded_data.items()
+                        if key not in ignored_for_comparison
+                    }
                     if previous_data_for_compare != seeded_data_for_compare:
                         prior_status = existing["verification_status"]
                         db.execute(
@@ -94,6 +102,20 @@ def initialize_database(seed_schemes: list[dict[str, Any]]) -> None:
                         log_audit(
                             db, scheme_id, "system", "scheme_record_changed_reverification_required",
                             {"status": prior_status}, {"status": "manual_review"},
+                        )
+                    elif previous_data.get("translations") != seeded_data.get("translations"):
+                        # Language-only updates do not alter eligibility rules or source verification.
+                        # Merge translations into the current record so any admin-edited fields survive.
+                        merged_data = dict(previous_data)
+                        merged_data["translations"] = seeded_data.get("translations", {})
+                        db.execute(
+                            "UPDATE schemes SET data_json=?, updated_at=? WHERE scheme_id=?",
+                            (json.dumps(merged_data, ensure_ascii=False), now, scheme_id),
+                        )
+                        log_audit(
+                            db, scheme_id, "system", "scheme_translations_refreshed",
+                            {"languages": sorted((previous_data.get("translations") or {}).keys())},
+                            {"languages": sorted((seeded_data.get("translations") or {}).keys())},
                         )
 
             for scheme in seed_schemes:
