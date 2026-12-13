@@ -119,20 +119,21 @@
       coverageBox.innerHTML =
         "<b>" + escapeHtml(data.states_total) + " States · " +
         escapeHtml(data.union_territories_total) + " UTs</b>" +
-        "<span>" + escapeHtml(verified) + " verified · " +
+        "<span>" + escapeHtml(verified) + " schemes/services verified · " +
         escapeHtml(review) + " awaiting review · " +
-        escapeHtml(outdated) + " outdated</span>";
+        escapeHtml(data.verified_location_units || 0) + " location codes verified</span>";
 
       if (coverageByRegionBox) {
         coverageByRegionBox.innerHTML =
           "<div class='national-coverage-scroll'><table><thead><tr>" +
-          "<th>Region</th><th>Schemes</th><th>Services</th><th>Verified</th><th>Review</th><th>Outdated</th>" +
+          "<th>Region</th><th>Schemes</th><th>Services</th><th>Location codes</th><th>Verified</th><th>Review</th><th>Outdated</th>" +
           "</tr></thead><tbody>" +
           rows.map(region => {
             const label = regionNames.get(region.id) || (region.id === "india" ? "Central / All India" : region.id);
             return "<tr><th scope='row'>" + escapeHtml(label) + "</th>" +
               "<td>" + escapeHtml(region.schemes || 0) + "</td>" +
               "<td>" + escapeHtml(region.services || 0) + "</td>" +
+              "<td>" + escapeHtml(region.locations || 0) + "</td>" +
               "<td>" + escapeHtml(region.verified || 0) + "</td>" +
               "<td>" + escapeHtml(region.needs_review || 0) + "</td>" +
               "<td>" + escapeHtml(region.outdated || 0) + "</td></tr>";
