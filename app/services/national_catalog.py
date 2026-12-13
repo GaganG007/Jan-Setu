@@ -496,3 +496,71 @@ def list_national_audit(limit: int = 100) -> list[dict[str, Any]]:
             "reviewer_note": row["reviewer_note"], "created_at": row["created_at"],
         })
     return events
+
+
+def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> dict[str, int]:
+    """Copy 2.1 scheme records into the 3.0 catalogue without auto-verifying them."""
+    imported = 0
+    skipped = 0
+    for old in legacy_schemes:
+        record_id = str(old.get("id", "")).strip()
+        if not record_id:
+            skipped += 1
+            continue
+        with connect() as db:
+            exists = db.execute(
+                "SELECT 1 FROM national_catalog_records WHERE record_id=?",
+                (record_id,),
+            ).fetchone()
+        if exists:
+            skipped += 1
+            continue
+        state_name = str(old.get("state", "All India")).strip()
+        if state_name.casefold() in {"all india", "india", "central"}:
+            scope, region_id = "central", "india"
+        else:
+            region = next(
+                (item for item in REGIONS if item["name"].casefold() == state_name.casefold()),
+                None,
+            )
+            if not region:
+                skipped += 1
+                continue
+            scope = region["kind"]
+            region_id = region["id"]
+        sources = old.get("sources") if isinstance(old.get("sources"), list) else []
+        if not sources:
+            skipped += 1
+            continue
+        record = {
+            "id": record_id,
+            "record_type": "scheme",
+            "scope": scope,
+            "region_id": region_id,
+            "category": str(old.get("category") or "general"),
+            "title": str(old.get("name") or record_id),
+            "summary": str(old.get("description") or "Migrated from the JanSethu 2.1 scheme catalogue."),
+            "department": str((sources[0] or {}).get("publisher") or "Department not recorded"),
+            "benefits": old.get("benefits", ""),
+            "eligibility": list(old.get("criteria") or []) + list(old.get("exclusions") or []),
+            "documents": list(old.get("documents") or []),
+            "steps": list(old.get("steps") or []),
+            "official_url": old.get("application_url") or sources[0].get("url"),
+            "application_url": old.get("application_url"),
+            "sources": sources,
+            "languages": ["en", "kn", "hi"] if old.get("translations") else ["en"],
+            "tags": [str(old.get("category") or "general")],
+            "legacy_scheme_id": record_id,
+            "legacy_verification_status": old.get("verification_status", "manual_review"),
+            "legacy_last_verified": old.get("last_verified"),
+        }
+        try:
+            validated = validate_national_record(record)
+            save_national_record(
+                validated, "system-migration",
+                "Migrated from JanSethu 2.1. Recheck the current official notification and evidence before publishing in the 3.0 catalogue.",
+            )
+            imported += 1
+        except (ValueError, TypeError, KeyError):
+            skipped += 1
+    return {"imported": imported, "skipped": skipped}
