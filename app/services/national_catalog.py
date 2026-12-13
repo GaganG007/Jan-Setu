@@ -379,10 +379,8 @@ def search_national_catalog(
         ).fetchone()["count"]
         rows = db.execute(
             f"""SELECT data_json FROM national_catalog_records WHERE {where}
-                ORDER BY title COLLATE NOCASE LIMIT ? OFFSET ?""".replace(
-                    "ORDER BY title COLLATE NOCASE",
-                    "ORDER BY json_extract(data_json, '$.title') COLLATE NOCASE"
-                ),
+                ORDER BY json_extract(data_json, '$.title') COLLATE NOCASE
+                LIMIT ? OFFSET ?""",
             [*params, limit, offset],
         ).fetchall()
     return {"total": total, "limit": limit, "offset": offset, "records": [_record_from_row(row) for row in rows]}
@@ -440,7 +438,7 @@ def national_catalog_coverage() -> dict[str, Any]:
         "regions_total": len(REGIONS),
         "states_total": sum(item["kind"] == "state" for item in REGIONS),
         "union_territories_total": sum(item["kind"] == "union_territory" for item in REGIONS),
-        "records_total": sum(sum(item.values()) for item in counts.values() if isinstance(item, dict)) if counts else 0,
+        "records_total": sum(item["schemes"] + item["services"] for item in counts.values()),
         "by_region": [
             {**region, **counts.get(region["id"], {"schemes": 0, "services": 0, "verified": 0, "needs_review": 0, "outdated": 0})}
             for region in list_regions()
