@@ -2,7 +2,7 @@ const form = document.querySelector("#profile");
 const results = document.querySelector("#results");
 const languageSelect = document.querySelector("#lang");
 const occupationSelect = document.querySelector("#occupation");
-const farmerExtra = document.querySelector("#farmer-extra");
+const farmerExtra = { hidden: true };
 let currentLanguage = localStorage.getItem("jansethu-language") || "en";
 let lastPayload = null;
 
@@ -184,3 +184,452 @@ form.addEventListener("submit", async event => {
 });
 applyLanguage(currentLanguage);
 farmerExtra.hidden = occupationSelect.value !== "farmer";
+
+Object.assign(translations.en, {"additionalQuestions":"A FEW MORE DETAILS","enterValue":"Enter a value","emptyResultsTitle":"Your discovery starts here.","officialApplication":"Official application","eligibilityChecks":"Eligibility checks","readinessError":"Could not load the readiness checklist. Please retry.","noCatalogue":"No schemes in the current catalogue match this occupation and state.","noPotential":"No possible matches were found from the information provided."});
+Object.assign(translations.kn, {"additionalQuestions":"ಇನ್ನಷ್ಟು ಕೆಲವು ವಿವರಗಳು","enterValue":"ಮೌಲ್ಯ ನಮೂದಿಸಿ","emptyResultsTitle":"ನಿಮ್ಮ ಹುಡುಕಾಟ ಇಲ್ಲಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.","officialApplication":"ಅಧಿಕೃತ ಅರ್ಜಿ","eligibilityChecks":"ಅರ್ಹತಾ ಪರಿಶೀಲನೆಗಳು","readinessError":"ಅರ್ಜಿ ಸಿದ್ಧತಾ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.","noCatalogue":"ಈ ಉದ್ಯೋಗ ಮತ್ತು ರಾಜ್ಯಕ್ಕೆ ಪ್ರಸ್ತುತ ಪಟ್ಟಿಯಲ್ಲಿ ಯೋಜನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.","noPotential":"ನೀಡಿದ ಮಾಹಿತಿಯ ಆಧಾರದ ಮೇಲೆ ಹೊಂದುವ ಸಾಧ್ಯತೆಯಿರುವ ಯೋಜನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ."});
+Object.assign(translations.hi, {"additionalQuestions":"कुछ और जानकारी","enterValue":"मान दर्ज करें","emptyResultsTitle":"आपकी खोज यहाँ से शुरू होती है।","officialApplication":"आधिकारिक आवेदन","eligibilityChecks":"पात्रता जाँच","readinessError":"आवेदन तैयारी सूची लोड नहीं हो सकी। कृपया फिर प्रयास करें।","noCatalogue":"इस व्यवसाय और राज्य के लिए वर्तमान सूची में कोई योजना नहीं मिली।","noPotential":"दी गई जानकारी के आधार पर कोई संभावित मिलान नहीं मिला।"});
+
+// JanSethu 2.0 interactive profile, eligibility passport and readiness layer.
+const dynamicFields = document.querySelector("#dynamic-fields");
+const readinessDialog = document.querySelector("#readiness-dialog");
+const readinessContent = document.querySelector("#readiness-content");
+const booleanFields = new Set([
+  "class12_top_percentile","regular_course","diploma_course","post_class12_gap","other_scholarship",
+  "course_after_class12","full_time_course","institution_notified","admission_via_cap",
+  "landholding_farmer_family","institutional_landholder","income_tax_payer","constitutional_post_holder",
+  "government_employee_excluded","professional_practice_excluded","crop_in_notified_list","area_notified",
+  "insurable_interest","cultivation_document_available","agricultural_activity","cultivable_land_verified",
+  "new_enterprise","prior_government_subsidy","education_class8","street_vendor","certificate_of_vending",
+  "ulb_survey_identified","rural_resident","poor_household_identified","special_group","indian_national",
+  "job_role_eligible","unemployed","establishment_covered","establishment_covered_esic","disability",
+  "bpl_household","age_related_disability","senior_income_eligible","other_pension","covered_by_epfo_esic_nps"
+]);
+const numberFields = new Set([
+  "annual_family_income","monthly_income","family_beneficiaries","previous_semester_attendance",
+  "education_gap_years","project_cost","monthly_wages"
+]);
+const profileQuestionSets = {
+  student: [
+    ["social_category","qSocialCategory","select",[["SC","SC"],["ST","ST"],["OBC","OBC"],["EBC","EBC"],["EWS","EWS"],["General","General"]]],
+    ["economic_category","qEconomicCategory","select",[["EBC","EBC"],["EWS","EWS"],["General","General"]]],
+    ["annual_family_income","qAnnualIncome","number"],
+    ["class12_top_percentile","qTopPercentile","boolean"],
+    ["regular_course","qRegularCourse","boolean"],
+    ["diploma_course","qDiplomaCourse","boolean"],
+    ["post_class12_gap","qPostClass12Gap","boolean"],
+    ["other_scholarship","qOtherScholarship","boolean"],
+    ["course_after_class12","qCourseAfter12","boolean"],
+    ["full_time_course","qFullTimeCourse","boolean"],
+    ["institution_notified","qNotifiedInstitution","boolean"],
+    ["admission_via_cap","qAdmissionCAP","boolean"],
+    ["family_beneficiaries","qFamilyBeneficiaries","number"],
+    ["previous_semester_attendance","qAttendance","number"],
+    ["education_gap_years","qEducationGap","number"],
+    ["institution_type","qInstitutionType","select",[["government","Government"],["aided","Aided"],["private","Private"],["deemed_university","Deemed university"],["self_financed","Self-financed"]]]
+  ],
+  farmer: [
+    ["landholding_farmer_family","qLandholding","boolean"],
+    ["institutional_landholder","qInstitutionalLand","boolean"],
+    ["income_tax_payer","qTaxPayer","boolean"],
+    ["constitutional_post_holder","qConstitutionalPost","boolean"],
+    ["government_employee_excluded","qGovEmployee","boolean"],
+    ["professional_practice_excluded","qProfessional","boolean"],
+    ["crop_in_notified_list","qNotifiedCrop","boolean"],
+    ["area_notified","qNotifiedArea","boolean"],
+    ["insurable_interest","qInsurableInterest","boolean"],
+    ["cultivation_document_available","qCultivationProof","boolean"],
+    ["farmer_type","qFarmerType","select",[["owner_cultivator","Owner cultivator"],["tenant_farmer","Tenant farmer"],["oral_lessee","Oral lessee"],["sharecropper","Sharecropper"],["farmer_jlg","Farmer JLG"]]],
+    ["agricultural_activity","qAgriculturalActivity","boolean"],
+    ["cultivable_land_verified","qVerifiedLand","boolean"]
+  ],
+  self_employed: [
+    ["new_enterprise","qNewEnterprise","boolean"],
+    ["prior_government_subsidy","qPriorSubsidy","boolean"],
+    ["project_type","qProjectType","select",[["manufacturing","Manufacturing"],["service","Service / business"]]],
+    ["project_cost","qProjectCost","number"],
+    ["education_class8","qClass8","boolean"],
+    ["street_vendor","qStreetVendor","boolean"],
+    ["certificate_of_vending","qVendorCertificate","boolean"],
+    ["ulb_survey_identified","qULBSurvey","boolean"],
+    ["monthly_income","qMonthlyIncome","number"],
+    ["covered_by_epfo_esic_nps","qCoveredBySocialSecurity","boolean"]
+  ],
+  unemployed: [
+    ["unemployed","qCurrentlyUnemployed","boolean"],
+    ["rural_resident","qRuralResident","boolean"],
+    ["poor_household_identified","qPoorHousehold","boolean"],
+    ["special_group","qSpecialGroup","boolean"],
+    ["indian_national","qIndianNational","boolean"],
+    ["job_role_eligible","qJobRoleEligible","boolean"]
+  ],
+  employed: [
+    ["establishment_covered","qEPFCovered","boolean"],
+    ["monthly_wages","qMonthlyWages","number"],
+    ["establishment_covered_esic","qESICCovered","boolean"],
+    ["disability","qDisability","boolean"]
+  ],
+  senior_citizen: [
+    ["bpl_household","qBPL","boolean"],
+    ["age_related_disability","qAgeRelatedDisability","boolean"],
+    ["senior_income_eligible","qSeniorIncome","boolean"],
+    ["other_pension","qOtherPension","boolean"],
+    ["occupational_group","qSeniorOccupation","select",[["small_farmer","Small farmer"],["marginal_farmer","Marginal farmer"],["agricultural_labourer","Agricultural labourer"],["weaver","Weaver"],["unorganised_worker","Unorganised worker"]]]
+  ]
+};
+
+Object.assign(translations.en, {
+  navAssistant:"Ask JanSethu", adminPortal:"Scheme verification admin",
+  assistantEyebrow:"VOICE-FIRST MULTILINGUAL HELP",assistantTitle:"Ask JanSethu in your language.",
+  assistantDescription:"Ask about scheme eligibility, documents or next steps. Voice input is optional; you can always type.",
+  assistantPlaceholder:"Ask about a scheme…",askButton:"Ask",speakButton:"Speak",assistantEmpty:"Your answer and official sources will appear here.",
+  readAnswer:"Read answer aloud",checkingAssistant:"Checking the official scheme catalogue…",
+  readinessTitle:"Application readiness",prepareApplication:"Prepare application",close:"Close",
+  resultsCount:"relevant scheme records",filteredOut:"Unrelated categories and states were filtered out.",
+  qSocialCategory:"Social category",qEconomicCategory:"Economic category",qAnnualIncome:"Annual family income (₹)",
+  qTopPercentile:"Did you score above the 80th percentile in the relevant Class XII board/stream?",
+  qRegularCourse:"Are you enrolled in a regular (not distance/correspondence) course?",
+  qDiplomaCourse:"Is this a diploma course?",qPostClass12Gap:"Did you take a disqualifying gap after Class XII?",
+  qOtherScholarship:"Are you receiving another scholarship or fee reimbursement?",
+  qCourseAfter12:"Is your course beyond Class XII?",qFullTimeCourse:"Is this a full-time course?",
+  qNotifiedInstitution:"Is your institution on the official notified list?",qAdmissionCAP:"Was admission through the Centralized Admission Process (CAP)?",
+  qFamilyBeneficiaries:"Number of family members receiving this scheme this academic year",qAttendance:"Previous semester attendance (%)",
+  qEducationGap:"Study gap during the course (years)",qInstitutionType:"Institution type",
+  qLandholding:"Does the farmer family hold cultivable land in official records?",qInstitutionalLand:"Is the land held by an institution?",
+  qTaxPayer:"Is any farmer-family member an income-tax payer?",qConstitutionalPost:"Is a farmer-family member a current/former constitutional office holder?",
+  qGovEmployee:"Is a farmer-family member in an excluded government service/retired category?",
+  qProfessional:"Is a farmer-family member a registered professional in active practice?",
+  qNotifiedCrop:"Is the crop notified for your season?",qNotifiedArea:"Is your farm location in a notified area?",
+  qInsurableInterest:"Do you have insurable interest in this crop?",qCultivationProof:"Do you have accepted land/tenancy/cultivation proof?",
+  qFarmerType:"Farmer category",qAgriculturalActivity:"Do you undertake crop cultivation or eligible allied activity?",
+  qVerifiedLand:"Is your cultivable land verified in the State land-record system?",
+  qNewEnterprise:"Is this a new enterprise/project?",qPriorSubsidy:"Have you/this unit already received a similar government subsidy?",
+  qProjectType:"Project type",qProjectCost:"Proposed project cost (₹)",qClass8:"Have you passed at least Class VIII?",
+  qStreetVendor:"Are you a street vendor?",qVendorCertificate:"Do you have a Certificate of Vending / vendor ID?",
+  qULBSurvey:"Are you included in the Urban Local Body vendor identification survey?",
+  qMonthlyIncome:"Monthly income (₹)",qCoveredBySocialSecurity:"Are you covered by EPFO, ESIC or NPS?",
+  qCurrentlyUnemployed:"Are you currently unemployed and seeking work?",qRuralResident:"Do you live in a rural area?",
+  qPoorHousehold:"Has your household been identified as eligible under the rural-poor process?",
+  qSpecialGroup:"Do you belong to a DDU-GKY special group with a notified age relaxation?",
+  qIndianNational:"Are you an Indian national?",qJobRoleEligible:"Do you meet the selected course/job-role conditions?",
+  qEPFCovered:"Is your employer/establishment covered under EPF?",qMonthlyWages:"Monthly wages (₹)",
+  qESICCovered:"Is your establishment and work location covered by ESI?",qDisability:"Do you have a notified disability?",
+  qBPL:"Are you listed in an eligible BPL household?",qAgeRelatedDisability:"Do you have an age-related disability/infirmity?",
+  qSeniorIncome:"Do you meet the current RVY income/BPL condition?",qOtherPension:"Are you receiving another pension?",
+  qSeniorOccupation:"Occupational group",yes:"Yes",no:"No",chooseAnswer:"Choose an answer",chooseValue:"Choose",
+  statusVerified:"Source-verified record",statusManual:"Manual verification required",
+  matchExplanation:"Eligibility explanation",officialNotification:"Official notification / source",
+  noRelevant:"No relevant scheme records were found for this state and occupation.",
+  notAnOfficialDecision:"A potential match is not an approval or official eligibility decision.",
+  readinessNotice:"Preparation guidance only. Confirm current official requirements before applying."
+});
+Object.assign(translations.kn, {
+  navAssistant:"ಜನಸೇತುವನ್ನು ಕೇಳಿ", adminPortal:"ಯೋಜನೆ ಪರಿಶೀಲನೆ ನಿರ್ವಾಹಕ",
+  assistantEyebrow:"ಧ್ವನಿ ಆಧಾರಿತ ಬಹುಭಾಷಾ ಸಹಾಯ",assistantTitle:"ನಿಮ್ಮ ಭಾಷೆಯಲ್ಲಿ ಜನಸೇತುವನ್ನು ಕೇಳಿ.",
+  assistantDescription:"ಅರ್ಹತೆ, ದಾಖಲೆಗಳು ಅಥವಾ ಮುಂದಿನ ಹಂತಗಳ ಬಗ್ಗೆ ಕೇಳಿ. ಧ್ವನಿ ಐಚ್ಛಿಕ; ನೀವು ಟೈಪ್ ಕೂಡ ಮಾಡಬಹುದು.",
+  assistantPlaceholder:"ಯೋಜನೆಯ ಬಗ್ಗೆ ಕೇಳಿ…",askButton:"ಕೇಳಿ",speakButton:"ಮಾತನಾಡಿ",assistantEmpty:"ನಿಮ್ಮ ಉತ್ತರ ಮತ್ತು ಅಧಿಕೃತ ಮೂಲಗಳು ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತವೆ.",
+  readAnswer:"ಉತ್ತರವನ್ನು ಧ್ವನಿಯಾಗಿ ಕೇಳಿ",checkingAssistant:"ಅಧಿಕೃತ ಯೋಜನಾ ಪಟ್ಟಿಯನ್ನು ಪರಿಶೀಲಿಸಲಾಗುತ್ತಿದೆ…",
+  readinessTitle:"ಅರ್ಜಿ ಸಿದ್ಧತೆ",prepareApplication:"ಅರ್ಜಿಗೆ ಸಿದ್ಧರಾಗಿ",close:"ಮುಚ್ಚಿ",
+  resultsCount:"ಸಂಬಂಧಿತ ಯೋಜನಾ ದಾಖಲೆಗಳು",filteredOut:"ಸಂಬಂಧವಿಲ್ಲದ ಉದ್ಯೋಗ ವರ್ಗಗಳು ಮತ್ತು ರಾಜ್ಯಗಳನ್ನು ತೆಗೆದುಹಾಕಲಾಗಿದೆ.",
+  qSocialCategory:"ಸಾಮಾಜಿಕ ವರ್ಗ",qEconomicCategory:"ಆರ್ಥಿಕ ವರ್ಗ",qAnnualIncome:"ವಾರ್ಷಿಕ ಕುಟುಂಬ ಆದಾಯ (₹)",
+  qTopPercentile:"ಸಂಬಂಧಿತ 12ನೇ ತರಗತಿ ಮಂಡಳಿ/ವಿಭಾಗದಲ್ಲಿ 80ನೇ ಪರ್ಸೆಂಟೈಲ್‌ಗಿಂತ ಹೆಚ್ಚು ಅಂಕ ಪಡೆದಿದ್ದೀರಾ?",
+  qRegularCourse:"ನಿಯಮಿತ ಕೋರ್ಸ್‌ನಲ್ಲಿ (ದೂರ ಶಿಕ್ಷಣವಲ್ಲ) ಓದುತ್ತಿದ್ದೀರಾ?",qDiplomaCourse:"ಇದು ಡಿಪ್ಲೊಮಾ ಕೋರ್ಸ್ ಆಗಿದೆಯೇ?",
+  qPostClass12Gap:"12ನೇ ತರಗತಿಯ ನಂತರ ಅನರ್ಹಗೊಳಿಸುವ ಅಧ್ಯಯನ ವಿರಾಮವಿತ್ತೇ?",qOtherScholarship:"ಬೇರೆ ವಿದ್ಯಾರ್ಥಿವೇತನ ಅಥವಾ ಶುಲ್ಕ ಮರುಪಾವತಿ ಪಡೆಯುತ್ತಿದ್ದೀರಾ?",
+  qCourseAfter12:"ನಿಮ್ಮ ಕೋರ್ಸ್ 12ನೇ ತರಗತಿಯ ನಂತರದದ್ದೇ?",qFullTimeCourse:"ಇದು ಪೂರ್ಣಕಾಲಿಕ ಕೋರ್ಸ್ ಆಗಿದೆಯೇ?",
+  qNotifiedInstitution:"ನಿಮ್ಮ ಸಂಸ್ಥೆ ಅಧಿಕೃತ ಅಧಿಸೂಚಿತ ಪಟ್ಟಿಯಲ್ಲಿದೆಯೇ?",qAdmissionCAP:"CAP ಮೂಲಕ ಪ್ರವೇಶ ಪಡೆದಿದ್ದೀರಾ?",
+  qFamilyBeneficiaries:"ಈ ಶೈಕ್ಷಣಿಕ ವರ್ಷದಲ್ಲಿ ಈ ಯೋಜನೆ ಪಡೆಯುತ್ತಿರುವ ಕುಟುಂಬ ಸದಸ್ಯರ ಸಂಖ್ಯೆ",qAttendance:"ಹಿಂದಿನ ಸೆಮಿಸ್ಟರ್ ಹಾಜರಾತಿ (%)",
+  qEducationGap:"ಕೋರ್ಸ್ ಅವಧಿಯಲ್ಲಿನ ಅಧ್ಯಯನ ವಿರಾಮ (ವರ್ಷ)",qInstitutionType:"ಸಂಸ್ಥೆಯ ಪ್ರಕಾರ",
+  qLandholding:"ರೈತ ಕುಟುಂಬದ ಕೃಷಿಯೋಗ್ಯ ಭೂಮಿ ಅಧಿಕೃತ ದಾಖಲೆಗಳಲ್ಲಿದೆಯೇ?",qInstitutionalLand:"ಭೂಮಿ ಸಂಸ್ಥೆಯ ಹೆಸರಿನಲ್ಲಿದೆಯೇ?",
+  qTaxPayer:"ರೈತ ಕುಟುಂಬದ ಯಾರಾದರೂ ಆದಾಯ ತೆರಿಗೆ ಪಾವತಿದಾರರೇ?",qConstitutionalPost:"ಕುಟುಂಬದ ಯಾರಾದರೂ ಪ್ರಸ್ತುತ/ಮಾಜಿ ಸಾಂವಿಧಾನಿಕ ಹುದ್ದೆಯಲ್ಲಿದ್ದಾರೆಯೇ?",
+  qGovEmployee:"ಕುಟುಂಬದ ಯಾರಾದರೂ ಹೊರತಾಗಿಸುವ ಸರ್ಕಾರಿ ಸೇವೆ/ನಿವೃತ್ತ ವರ್ಗದಲ್ಲಿದ್ದಾರೆಯೇ?",qProfessional:"ಕುಟುಂಬದ ಯಾರಾದರೂ ನೋಂದಾಯಿತ ವೃತ್ತಿಪರರು ಸಕ್ರಿಯವಾಗಿ ವೃತ್ತಿ ನಡೆಸುತ್ತಾರೆಯೇ?",
+  qNotifiedCrop:"ನಿಮ್ಮ ಬೆಳೆ ಈ ಹಂಗಾಮಿಗೆ ಅಧಿಸೂಚಿತವಾಗಿದೆಯೇ?",qNotifiedArea:"ನಿಮ್ಮ ಕೃಷಿಭೂಮಿ ಅಧಿಸೂಚಿತ ಪ್ರದೇಶದಲ್ಲಿದೆಯೇ?",
+  qInsurableInterest:"ಈ ಬೆಳೆಯಲ್ಲಿ ನಿಮಗೆ ವಿಮೆ ಮಾಡಬಹುದಾದ ಹಿತಾಸಕ್ತಿಯಿದೆಯೇ?",qCultivationProof:"ಸ್ವೀಕರಿಸಲ್ಪಡುವ ಭೂಮಿ/ಬಾಡಿಗೆ/ಕೃಷಿ ದಾಖಲೆ ಇದೆಯೇ?",
+  qFarmerType:"ರೈತರ ವರ್ಗ",qAgriculturalActivity:"ಬೆಳೆ ಕೃಷಿ ಅಥವಾ ಅರ್ಹ ಸಂಬಂಧಿತ ಚಟುವಟಿಕೆ ಮಾಡುತ್ತೀರಾ?",qVerifiedLand:"ರಾಜ್ಯದ ಭೂ ದಾಖಲೆ ವ್ಯವಸ್ಥೆಯಲ್ಲಿ ಭೂಮಿ ಪರಿಶೀಲಿತವಾಗಿದೆಯೇ?",
+  qNewEnterprise:"ಇದು ಹೊಸ ಉದ್ಯಮ/ಯೋಜನೆಯೇ?",qPriorSubsidy:"ನೀವು/ಈ ಘಟಕ ಈಗಾಗಲೇ ಇದೇ ರೀತಿಯ ಸರ್ಕಾರಿ ಸಹಾಯಧನ ಪಡೆದಿದ್ದೀರಾ?",
+  qProjectType:"ಯೋಜನೆಯ ಪ್ರಕಾರ",qProjectCost:"ಪ್ರಸ್ತಾವಿತ ಯೋಜನಾ ವೆಚ್ಚ (₹)",qClass8:"ಕನಿಷ್ಠ 8ನೇ ತರಗತಿ ಉತ್ತೀರ್ಣರಾಗಿದ್ದೀರಾ?",
+  qStreetVendor:"ನೀವು ಬೀದಿ ವ್ಯಾಪಾರಿಯೇ?",qVendorCertificate:"ಬೀದಿ ವ್ಯಾಪಾರಿ ಪ್ರಮಾಣಪತ್ರ/ಗುರುತಿನ ಚೀಟಿ ಇದೆಯೇ?",
+  qULBSurvey:"ನಗರ ಸ್ಥಳೀಯ ಸಂಸ್ಥೆಯ ವ್ಯಾಪಾರಿ ಸಮೀಕ್ಷೆಯಲ್ಲಿ ನಿಮ್ಮ ಹೆಸರು ಇದೆಯೇ?",qMonthlyIncome:"ಮಾಸಿಕ ಆದಾಯ (₹)",
+  qCoveredBySocialSecurity:"EPFO, ESIC ಅಥವಾ NPS ವ್ಯಾಪ್ತಿಯಲ್ಲಿದ್ದೀರಾ?",qCurrentlyUnemployed:"ಪ್ರಸ್ತುತ ಉದ್ಯೋಗವಿಲ್ಲದೆ ಕೆಲಸ ಹುಡುಕುತ್ತಿದ್ದೀರಾ?",
+  qRuralResident:"ಗ್ರಾಮೀಣ ಪ್ರದೇಶದಲ್ಲಿ ವಾಸಿಸುತ್ತೀರಾ?",qPoorHousehold:"ಗ್ರಾಮೀಣ ಬಡ ಕುಟುಂಬ ಗುರುತಿಸುವಿಕೆ ಪ್ರಕ್ರಿಯೆಯಲ್ಲಿ ನಿಮ್ಮ ಕುಟುಂಬ ಅರ್ಹವಾಗಿದೆಯೇ?",
+  qSpecialGroup:"DDU-GKYಯ ವಯಸ್ಸಿನ ವಿನಾಯಿತಿ ಇರುವ ವಿಶೇಷ ಗುಂಪಿಗೆ ಸೇರಿದ್ದೀರಾ?",qIndianNational:"ನೀವು ಭಾರತೀಯ ನಾಗರಿಕರೇ?",
+  qJobRoleEligible:"ಆಯ್ದ ಕೋರ್ಸ್/ಉದ್ಯೋಗದ ಪಾತ್ರದ ಷರತ್ತುಗಳನ್ನು ಪೂರೈಸುತ್ತೀರಾ?",qEPFCovered:"ನಿಮ್ಮ ಉದ್ಯೋಗದಾತ/ಸಂಸ್ಥೆ EPF ವ್ಯಾಪ್ತಿಯಲ್ಲಿದೆಯೇ?",
+  qMonthlyWages:"ಮಾಸಿಕ ವೇತನ (₹)",qESICCovered:"ನಿಮ್ಮ ಸಂಸ್ಥೆ ಮತ್ತು ಕೆಲಸದ ಸ್ಥಳ ESI ವ್ಯಾಪ್ತಿಯಲ್ಲಿದೆಯೇ?",qDisability:"ಅಧಿಸೂಚಿತ ಅಂಗವೈಕಲ್ಯವಿದೆಯೇ?",
+  qBPL:"ಅರ್ಹ BPL ಕುಟುಂಬದಲ್ಲಿ ಪಟ್ಟಿಯಲ್ಲಿದ್ದೀರಾ?",qAgeRelatedDisability:"ವಯೋಸಹಜ ಅಂಗವೈಕಲ್ಯ/ದೌರ್ಬಲ್ಯವಿದೆಯೇ?",
+  qSeniorIncome:"ಪ್ರಸ್ತುತ RVY ಆದಾಯ/BPL ಷರತ್ತನ್ನು ಪೂರೈಸುತ್ತೀರಾ?",qOtherPension:"ಬೇರೆ ಪಿಂಚಣಿ ಪಡೆಯುತ್ತಿದ್ದೀರಾ?",qSeniorOccupation:"ವೃತ್ತಿ ವರ್ಗ",
+  yes:"ಹೌದು",no:"ಇಲ್ಲ",chooseAnswer:"ಉತ್ತರ ಆಯ್ಕೆಮಾಡಿ",chooseValue:"ಆಯ್ಕೆಮಾಡಿ",
+  statusVerified:"ಮೂಲ ಪರಿಶೀಲಿತ ದಾಖಲೆ",statusManual:"ಕೈಯಾರೆ ಪರಿಶೀಲನೆ ಅಗತ್ಯ",
+  matchExplanation:"ಅರ್ಹತಾ ವಿವರಣೆ",officialNotification:"ಅಧಿಕೃತ ಅಧಿಸೂಚನೆ / ಮೂಲ",
+  noRelevant:"ಈ ರಾಜ್ಯ ಮತ್ತು ಉದ್ಯೋಗಕ್ಕೆ ಸಂಬಂಧಿಸಿದ ಯೋಜನಾ ದಾಖಲೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.",
+  notAnOfficialDecision:"ಸಾಧ್ಯವಾದ ಹೊಂದಾಣಿಕೆ ಎಂದರೆ ಅನುಮೋದನೆ ಅಥವಾ ಅಧಿಕೃತ ಅರ್ಹತಾ ನಿರ್ಧಾರವಲ್ಲ.",
+  readinessNotice:"ಅರ್ಜಿ ಸಿದ್ಧತೆ ಮಾರ್ಗದರ್ಶನ ಮಾತ್ರ. ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಪ್ರಸ್ತುತ ಅಧಿಕೃತ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+});
+Object.assign(translations.hi, {
+  navAssistant:"जनसेतु से पूछें", adminPortal:"योजना सत्यापन व्यवस्थापक",
+  assistantEyebrow:"आवाज़-आधारित बहुभाषी सहायता",assistantTitle:"अपनी भाषा में जनसेतु से पूछें।",
+  assistantDescription:"पात्रता, दस्तावेज़ या अगले कदम के बारे में पूछें। आवाज़ वैकल्पिक है; आप टाइप भी कर सकते हैं।",
+  assistantPlaceholder:"किसी योजना के बारे में पूछें…",askButton:"पूछें",speakButton:"बोलें",assistantEmpty:"आपका उत्तर और आधिकारिक स्रोत यहाँ दिखाई देंगे।",
+  readAnswer:"उत्तर सुनें",checkingAssistant:"आधिकारिक योजना सूची जाँची जा रही है…",
+  readinessTitle:"आवेदन की तैयारी",prepareApplication:"आवेदन तैयार करें",close:"बंद करें",
+  resultsCount:"संबंधित योजना रिकॉर्ड",filteredOut:"असंबंधित व्यवसाय और राज्यों की योजनाएँ हटा दी गई हैं।",
+  qSocialCategory:"सामाजिक वर्ग",qEconomicCategory:"आर्थिक वर्ग",qAnnualIncome:"वार्षिक पारिवारिक आय (₹)",
+  qTopPercentile:"क्या आपने संबंधित कक्षा 12 बोर्ड/स्ट्रीम में 80वें पर्सेंटाइल से ऊपर अंक प्राप्त किए?",
+  qRegularCourse:"क्या आप नियमित (दूरस्थ/पत्राचार नहीं) पाठ्यक्रम में पढ़ रहे हैं?",qDiplomaCourse:"क्या यह डिप्लोमा पाठ्यक्रम है?",
+  qPostClass12Gap:"क्या कक्षा 12 के बाद पढ़ाई में अयोग्य ठहराने वाला अंतराल था?",qOtherScholarship:"क्या आपको कोई अन्य छात्रवृत्ति या शुल्क प्रतिपूर्ति मिल रही है?",
+  qCourseAfter12:"क्या आपका पाठ्यक्रम कक्षा 12 के बाद का है?",qFullTimeCourse:"क्या यह पूर्णकालिक पाठ्यक्रम है?",
+  qNotifiedInstitution:"क्या आपका संस्थान आधिकारिक अधिसूचित सूची में है?",qAdmissionCAP:"क्या प्रवेश केंद्रीकृत प्रवेश प्रक्रिया (CAP) से हुआ?",
+  qFamilyBeneficiaries:"इस शैक्षणिक वर्ष में इस योजना का लाभ पाने वाले परिवार के सदस्यों की संख्या",qAttendance:"पिछले सेमेस्टर की उपस्थिति (%)",
+  qEducationGap:"पाठ्यक्रम के दौरान पढ़ाई का अंतराल (वर्ष)",qInstitutionType:"संस्थान का प्रकार",
+  qLandholding:"क्या किसान परिवार के पास आधिकारिक रिकॉर्ड में खेती योग्य भूमि है?",qInstitutionalLand:"क्या भूमि किसी संस्था के नाम पर है?",
+  qTaxPayer:"क्या किसान परिवार का कोई सदस्य आयकरदाता है?",qConstitutionalPost:"क्या परिवार का कोई सदस्य वर्तमान/पूर्व संवैधानिक पदाधिकारी है?",
+  qGovEmployee:"क्या परिवार का कोई सदस्य अपवर्जित सरकारी सेवा/सेवानिवृत्त श्रेणी में है?",qProfessional:"क्या परिवार का कोई पंजीकृत पेशेवर सक्रिय रूप से अपना पेशा करता है?",
+  qNotifiedCrop:"क्या आपकी फसल इस मौसम के लिए अधिसूचित है?",qNotifiedArea:"क्या आपका खेत अधिसूचित क्षेत्र में है?",
+  qInsurableInterest:"क्या इस फसल में आपका बीमा योग्य हित है?",qCultivationProof:"क्या आपके पास स्वीकार्य भूमि/किरायेदारी/खेती का प्रमाण है?",
+  qFarmerType:"किसान श्रेणी",qAgriculturalActivity:"क्या आप फसल खेती या पात्र सहायक कृषि गतिविधि करते हैं?",qVerifiedLand:"क्या राज्य भूमि रिकॉर्ड प्रणाली में आपकी भूमि सत्यापित है?",
+  qNewEnterprise:"क्या यह नया उद्यम/परियोजना है?",qPriorSubsidy:"क्या आपको/इस इकाई को पहले समान सरकारी सब्सिडी मिली है?",
+  qProjectType:"परियोजना का प्रकार",qProjectCost:"प्रस्तावित परियोजना लागत (₹)",qClass8:"क्या आपने कम से कम कक्षा आठ उत्तीर्ण की है?",
+  qStreetVendor:"क्या आप रेहड़ी-पटरी विक्रेता हैं?",qVendorCertificate:"क्या आपके पास विक्रय प्रमाणपत्र/विक्रेता पहचान पत्र है?",
+  qULBSurvey:"क्या आपका नाम शहरी स्थानीय निकाय सर्वेक्षण में है?",qMonthlyIncome:"मासिक आय (₹)",
+  qCoveredBySocialSecurity:"क्या आप EPFO, ESIC या NPS के अंतर्गत आते हैं?",qCurrentlyUnemployed:"क्या आप वर्तमान में बेरोज़गार हैं और काम खोज रहे हैं?",
+  qRuralResident:"क्या आप ग्रामीण क्षेत्र में रहते हैं?",qPoorHousehold:"क्या आपका परिवार ग्रामीण गरीब पहचान प्रक्रिया के अंतर्गत पात्र है?",
+  qSpecialGroup:"क्या आप DDU-GKY की आयु छूट वाली विशेष श्रेणी में आते हैं?",qIndianNational:"क्या आप भारतीय नागरिक हैं?",
+  qJobRoleEligible:"क्या आप चुने गए कोर्स/जॉब-रोल की शर्तें पूरी करते हैं?",qEPFCovered:"क्या आपका नियोक्ता/प्रतिष्ठान EPF के अंतर्गत आता है?",
+  qMonthlyWages:"मासिक वेतन (₹)",qESICCovered:"क्या आपका प्रतिष्ठान और कार्यस्थल ESI के अंतर्गत आते हैं?",qDisability:"क्या आपको अधिसूचित दिव्यांगता है?",
+  qBPL:"क्या आप पात्र BPL परिवार में सूचीबद्ध हैं?",qAgeRelatedDisability:"क्या आपको आयु-संबंधी दिव्यांगता/अशक्तता है?",
+  qSeniorIncome:"क्या आप वर्तमान RVY आय/BPL शर्त पूरी करते हैं?",qOtherPension:"क्या आपको कोई अन्य पेंशन मिलती है?",qSeniorOccupation:"व्यवसाय समूह",
+  yes:"हाँ",no:"नहीं",chooseAnswer:"उत्तर चुनें",chooseValue:"चुनें",
+  statusVerified:"स्रोत-सत्यापित रिकॉर्ड",statusManual:"मैन्युअल सत्यापन आवश्यक",
+  matchExplanation:"पात्रता का स्पष्टीकरण",officialNotification:"आधिकारिक अधिसूचना / स्रोत",
+  noRelevant:"इस राज्य और व्यवसाय के लिए संबंधित योजना रिकॉर्ड नहीं मिले।",
+  notAnOfficialDecision:"संभावित मिलान स्वीकृति या आधिकारिक पात्रता निर्णय नहीं है।",
+  readinessNotice:"यह केवल आवेदन-तैयारी मार्गदर्शन है। आवेदन से पहले वर्तमान आधिकारिक शर्तें जाँचें।"
+});
+
+const fieldLabels = {
+  occupation:"fieldOccupation",state:"fieldState",landholding_farmer_family:"qLandholding",
+  institutional_landholder:"qInstitutionalLand",income_tax_payer:"qTaxPayer",
+  constitutional_post_holder:"qConstitutionalPost",government_employee_excluded:"qGovEmployee",
+  professional_practice_excluded:"qProfessional",crop_in_notified_list:"qNotifiedCrop",
+  area_notified:"qNotifiedArea",insurable_interest:"qInsurableInterest",
+  cultivation_document_available:"qCultivationProof",farmer_type:"qFarmerType",
+  agricultural_activity:"qAgriculturalActivity",cultivable_land_verified:"qVerifiedLand",
+  annual_family_income:"qAnnualIncome",monthly_income:"qMonthlyIncome",monthly_wages:"qMonthlyWages",
+  age:"ageLabel",social_category:"qSocialCategory",economic_category:"qEconomicCategory",
+  class12_top_percentile:"qTopPercentile",regular_course:"qRegularCourse",diploma_course:"qDiplomaCourse",
+  post_class12_gap:"qPostClass12Gap",other_scholarship:"qOtherScholarship",course_after_class12:"qCourseAfter12",
+  full_time_course:"qFullTimeCourse",institution_notified:"qNotifiedInstitution",admission_via_cap:"qAdmissionCAP",
+  family_beneficiaries:"qFamilyBeneficiaries",previous_semester_attendance:"qAttendance",
+  education_gap_years:"qEducationGap",institution_type:"qInstitutionType",new_enterprise:"qNewEnterprise",
+  prior_government_subsidy:"qPriorSubsidy",project_type:"qProjectType",project_cost:"qProjectCost",
+  education_class8:"qClass8",street_vendor:"qStreetVendor",certificate_of_vending:"qVendorCertificate",
+  ulb_survey_identified:"qULBSurvey",covered_by_epfo_esic_nps:"qCoveredBySocialSecurity",
+  rural_resident:"qRuralResident",poor_household_identified:"qPoorHousehold",special_group:"qSpecialGroup",
+  indian_national:"qIndianNational",job_role_eligible:"qJobRoleEligible",unemployed:"qCurrentlyUnemployed",
+  establishment_covered:"qEPFCovered",establishment_covered_esic:"qESICCovered",disability:"qDisability",
+  bpl_household:"qBPL",age_related_disability:"qAgeRelatedDisability",senior_income_eligible:"qSeniorIncome",
+  other_pension:"qOtherPension",occupational_group:"qSeniorOccupation"
+};
+
+const profileQuestionSets = {
+  student: [
+    ["social_category","qSocialCategory","select",[["SC","SC"],["ST","ST"],["OBC","OBC"],["EBC","EBC"],["EWS","EWS"],["General","General"]]],
+    ["economic_category","qEconomicCategory","select",[["EBC","EBC"],["EWS","EWS"],["General","General"]]],
+    ["annual_family_income","qAnnualIncome","number"],
+    ["class12_top_percentile","qTopPercentile","boolean"],["regular_course","qRegularCourse","boolean"],
+    ["diploma_course","qDiplomaCourse","boolean"],["post_class12_gap","qPostClass12Gap","boolean"],
+    ["other_scholarship","qOtherScholarship","boolean"],["course_after_class12","qCourseAfter12","boolean"],
+    ["full_time_course","qFullTimeCourse","boolean"],["institution_notified","qNotifiedInstitution","boolean"],
+    ["admission_via_cap","qAdmissionCAP","boolean"],["family_beneficiaries","qFamilyBeneficiaries","number"],
+    ["previous_semester_attendance","qAttendance","number"],["education_gap_years","qEducationGap","number"],
+    ["institution_type","qInstitutionType","select",[["government","Government"],["aided","Aided"],["private","Private"],["deemed_university","Deemed university"],["self_financed","Self-financed"]]]
+  ],
+  farmer: [
+    ["landholding_farmer_family","qLandholding","boolean"],["institutional_landholder","qInstitutionalLand","boolean"],
+    ["income_tax_payer","qTaxPayer","boolean"],["constitutional_post_holder","qConstitutionalPost","boolean"],
+    ["government_employee_excluded","qGovEmployee","boolean"],["professional_practice_excluded","qProfessional","boolean"],
+    ["crop_in_notified_list","qNotifiedCrop","boolean"],["area_notified","qNotifiedArea","boolean"],
+    ["insurable_interest","qInsurableInterest","boolean"],["cultivation_document_available","qCultivationProof","boolean"],
+    ["farmer_type","qFarmerType","select",[["owner_cultivator","Owner cultivator"],["tenant_farmer","Tenant farmer"],["oral_lessee","Oral lessee"],["sharecropper","Sharecropper"],["farmer_jlg","Farmer JLG"]]],
+    ["agricultural_activity","qAgriculturalActivity","boolean"],["cultivable_land_verified","qVerifiedLand","boolean"]
+  ],
+  self_employed: [
+    ["new_enterprise","qNewEnterprise","boolean"],["prior_government_subsidy","qPriorSubsidy","boolean"],
+    ["project_type","qProjectType","select",[["manufacturing","Manufacturing"],["service","Service / business"]]],
+    ["project_cost","qProjectCost","number"],["education_class8","qClass8","boolean"],
+    ["street_vendor","qStreetVendor","boolean"],["certificate_of_vending","qVendorCertificate","boolean"],
+    ["ulb_survey_identified","qULBSurvey","boolean"],["monthly_income","qMonthlyIncome","number"],
+    ["covered_by_epfo_esic_nps","qCoveredBySocialSecurity","boolean"]
+  ],
+  unemployed: [
+    ["unemployed","qCurrentlyUnemployed","boolean"],["rural_resident","qRuralResident","boolean"],
+    ["poor_household_identified","qPoorHousehold","boolean"],["special_group","qSpecialGroup","boolean"],
+    ["indian_national","qIndianNational","boolean"],["job_role_eligible","qJobRoleEligible","boolean"]
+  ],
+  employed: [
+    ["establishment_covered","qEPFCovered","boolean"],["monthly_wages","qMonthlyWages","number"],
+    ["establishment_covered_esic","qESICCovered","boolean"],["disability","qDisability","boolean"]
+  ],
+  senior_citizen: [
+    ["bpl_household","qBPL","boolean"],["age_related_disability","qAgeRelatedDisability","boolean"],
+    ["senior_income_eligible","qSeniorIncome","boolean"],["other_pension","qOtherPension","boolean"],
+    ["occupational_group","qSeniorOccupation","select",[["small_farmer","Small farmer"],["marginal_farmer","Marginal farmer"],["agricultural_labourer","Agricultural labourer"],["weaver","Weaver"],["unorganised_worker","Unorganised worker"]]]
+  ]
+};
+
+function renderConditionalFields() {
+  if (!dynamicFields) return;
+  const category = occupationSelect.value;
+  const items = profileQuestionSets[category] || [];
+  dynamicFields.innerHTML = items.length ? "<div class='conditional-heading'>" + escapeHtml(t("additionalQuestions")) + "</div><div class='fields conditional-fields'>" +
+    items.map(([name,label,type,options]) => {
+      const labelText = t(label);
+      let control = "";
+      if (type === "boolean") {
+        control = "<select name='" + name + "'><option value=''>" + escapeHtml(t("chooseAnswer")) + "</option><option value='true'>" + escapeHtml(t("yes")) + "</option><option value='false'>" + escapeHtml(t("no")) + "</option></select>";
+      } else if (type === "number") {
+        control = "<input name='" + name + "' type='number' min='0' step='any' placeholder='" + escapeHtml(t("enterValue")) + "'>";
+      } else {
+        control = "<select name='" + name + "'><option value=''>" + escapeHtml(t("chooseValue")) + "</option>" + (options || []).map(([value,text]) => "<option value='" + escapeHtml(value) + "'>" + escapeHtml(text) + "</option>").join("") + "</select>";
+      }
+      return "<label><span>" + escapeHtml(labelText) + "</span>" + control + "</label>";
+    }).join("") + "</div>" : "";
+}
+function collectProfile() {
+  const data = Object.fromEntries(new FormData(form).entries());
+  for (const key of Object.keys(data)) {
+    if (data[key] === "") { delete data[key]; continue; }
+    if (booleanFields.has(key)) data[key] = data[key] === "true";
+    else if (numberFields.has(key) || key === "age") data[key] = Number(data[key]);
+  }
+  return data;
+}
+function localSchemeText(scheme, key) {
+  const local = scheme.translations && scheme.translations[currentLanguage];
+  return (local && local[key]) || scheme[key] || "";
+}
+function renderResults(payload) {
+  if (!payload.results || payload.results.length === 0) {
+    const message = payload.message_key === "complete_profile" ? t("completeProfile") :
+      payload.message_key === "no_catalogue" ? t("noCatalogue") : t("noRelevant");
+    results.innerHTML = "<div class='empty-icon'>✳</div><h3>" + escapeHtml(t("emptyResultsTitle")) + "</h3><p>" + escapeHtml(message) + "</p>";
+    return;
+  }
+  const cards = payload.results.map(item => {
+    const scheme = item.scheme;
+    const eligibility = item.eligibility;
+    const statusKey = eligibility.status === "potential_match" ? "potentialMatch" :
+      eligibility.status === "needs_information" ? "needsInformation" :
+      eligibility.status === "needs_review" ? "manualReview" : "notMatched";
+    const checks = (eligibility.checks || []).map(check => {
+      const label = fieldLabels[check.field] ? t(fieldLabels[check.field]) : (check.label || check.field || "Requirement");
+      const status = check.status === "matched" ? t("statusMatched") :
+        check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
+      return "<li class='check-" + escapeHtml(check.status) + "'><span>" + escapeHtml(label) + "</span><b>" + escapeHtml(status) + "</b></li>";
+    }).join("");
+    const sourceList = (scheme.sources || []).map(source => "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(source.url) + "'>" + escapeHtml(source.title) + " ↗</a>").join("");
+    const verified = scheme.verification_status === "verified" ? t("statusVerified") : t("statusManual");
+    const summary = eligibility.summary;
+    const name = localSchemeText(scheme,"name") || scheme.name;
+    const description = localSchemeText(scheme,"description") || scheme.description;
+    return "<article class='result-card'>" +
+      "<div class='result-card-top'><span class='pill " + (eligibility.status === "potential_match" ? "" : "warn") + "'>" + escapeHtml(t(statusKey)) + "</span><span class='verified-label'>" + escapeHtml(verified) + "</span></div>" +
+      "<h4>" + escapeHtml(name) + "</h4><p class='scheme-meta'>" + escapeHtml(scheme.state) + " · " + escapeHtml(scheme.category) + "</p>" +
+      "<p>" + escapeHtml(description || "") + "</p><p class='match-summary'>" + escapeHtml(t("matchExplanation")) + ": " + escapeHtml(summary) + "</p>" +
+      "<div class='result-actions'><button type='button' class='button readiness-trigger' data-readiness-scheme='" + escapeHtml(scheme.id) + "'>" + escapeHtml(t("prepareApplication")) + " ↗</button>" +
+      (scheme.application_url ? "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(scheme.application_url) + "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "") + "</div>" +
+      "<details><summary>" + escapeHtml(t("viewDetails")) + "</summary><h5>" + escapeHtml(t("eligibilityChecks")) + "</h5><ul class='check-list'>" + checks + "</ul>" +
+      "<h5>" + escapeHtml(t("officialNotification")) + "</h5><div class='source-list'>" + sourceList + "</div>" +
+      "<p class='verification-note'>" + escapeHtml(scheme.verification_note || scheme.verification_status || "") + "</p></details></article>";
+  }).join("");
+  results.innerHTML = "<div class='eyebrow'>" + escapeHtml(t("resultsTitle")) + "</div><h3>" + escapeHtml(t("resultsTitle")) + "</h3><p>" + escapeHtml(t("resultsIntro")) + "</p><p class='field-hint'>" + escapeHtml(payload.applicable_count || payload.results.length) + " " + escapeHtml(t("resultsCount")) + ". " + escapeHtml(t("filteredOut")) + "</p>" + cards +
+    "<p class='disclaimer'>" + escapeHtml(t("notAnOfficialDecision")) + "</p>";
+}
+renderResults = function(payload) { lastPayload = payload; return window.__jansethuRenderResults ? window.__jansethuRenderResults(payload) : renderResultsCore(payload); };
+
+
+function renderResultsCore(payload) {
+  if (!payload.results || payload.results.length === 0) {
+    const message = payload.message_key === "complete_profile" ? t("completeProfile") :
+      payload.message_key === "no_catalogue" ? t("noCatalogue") : t("noRelevant");
+    results.innerHTML = "<div class='empty-icon'>✳</div><h3>" + escapeHtml(t("emptyResultsTitle")) + "</h3><p>" + escapeHtml(message) + "</p>";
+    return;
+  }
+  const cards = payload.results.map(item => {
+    const scheme = item.scheme, eligibility = item.eligibility;
+    const statusKey = eligibility.status === "potential_match" ? "potentialMatch" :
+      eligibility.status === "needs_information" ? "needsInformation" :
+      eligibility.status === "needs_review" ? "manualReview" : "notMatched";
+    const checks = (eligibility.checks || []).map(check => {
+      const label = fieldLabels[check.field] ? t(fieldLabels[check.field]) : (check.label || check.field || "Requirement");
+      const status = check.status === "matched" ? t("statusMatched") :
+        check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
+      return "<li class='check-" + escapeHtml(check.status) + "'><span>" + escapeHtml(label) + "</span><b>" + escapeHtml(status) + "</b></li>";
+    }).join("");
+    const sourceList = (scheme.sources || []).map(source => "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(source.url) + "'>" + escapeHtml(source.title) + " ↗</a>").join("");
+    const name = localSchemeText(scheme,"name") || scheme.name;
+    const description = localSchemeText(scheme,"description") || scheme.description;
+    const verified = scheme.verification_status === "verified" ? t("statusVerified") : t("statusManual");
+    return "<article class='result-card'>" +
+      "<div class='result-card-top'><span class='pill " + (eligibility.status === "potential_match" ? "" : "warn") + "'>" + escapeHtml(t(statusKey)) + "</span><span class='verified-label'>" + escapeHtml(verified) + "</span></div>" +
+      "<h4>" + escapeHtml(name) + "</h4><p class='scheme-meta'>" + escapeHtml(scheme.state) + " · " + escapeHtml(scheme.category) + "</p>" +
+      "<p>" + escapeHtml(description || "") + "</p><p class='match-summary'>" + escapeHtml(t("matchExplanation")) + ": " + escapeHtml(eligibility.summary) + "</p>" +
+      "<div class='result-actions'><button type='button' class='button readiness-trigger' data-readiness-scheme='" + escapeHtml(scheme.id) + "'>" + escapeHtml(t("prepareApplication")) + " ↗</button>" +
+      (scheme.application_url ? "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(scheme.application_url) + "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "") + "</div>" +
+      "<details><summary>" + escapeHtml(t("viewDetails")) + "</summary><h5>" + escapeHtml(t("eligibilityChecks")) + "</h5><ul class='check-list'>" + checks + "</ul><h5>" + escapeHtml(t("officialNotification")) + "</h5><div class='source-list'>" + sourceList + "</div><p class='verification-note'>" + escapeHtml(scheme.verification_note || "") + "</p></details></article>";
+  }).join("");
+  results.innerHTML = "<div class='eyebrow'>" + escapeHtml(t("resultsTitle")) + "</div><h3>" + escapeHtml(t("resultsTitle")) + "</h3><p>" + escapeHtml(t("resultsIntro")) + "</p><p class='field-hint'>" + escapeHtml(payload.applicable_count || payload.results.length) + " " + escapeHtml(t("resultsCount")) + ". " + escapeHtml(t("filteredOut")) + "</p>" + cards + "<p class='disclaimer'>" + escapeHtml(t("notAnOfficialDecision")) + "</p>";
+}
+renderResults = renderResultsCore;
+
+async function loadReadiness(schemeId) {
+  readinessContent.innerHTML = "<p>" + escapeHtml(t("checking")) + "</p>";
+  readinessDialog.showModal();
+  try {
+    const response = await fetch("/api/readiness", {
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({scheme_id:schemeId,profile:collectProfile()})
+    });
+    if (!response.ok) throw new Error("Request failed");
+    const data = await response.json();
+    readinessContent.innerHTML =
+      "<span class='pill " + (data.verification_status === "verified" ? "" : "warn") + "'>" + escapeHtml(data.verification_status === "verified" ? t("statusVerified") : t("statusManual")) + "</span>" +
+      "<p>" + escapeHtml(data.notice) + "</p><h4>" + escapeHtml(t("documents")) + "</h4><ul>" + (data.documents || []).map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>" +
+      "<h4>" + escapeHtml(t("applicationGuidance")) + "</h4><ol>" + (data.steps || []).map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ol>" +
+      "<h4>" + escapeHtml(t("officialNotification")) + "</h4>" + (data.sources || []).map(source => "<p><a class='source' target='_blank' rel='noopener' href='" + escapeHtml(source.url) + "'>" + escapeHtml(source.title) + " ↗</a></p>").join("") +
+      (data.application_url ? "<a class='button' target='_blank' rel='noopener' href='" + escapeHtml(data.application_url) + "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "");
+  } catch (error) {
+    readinessContent.innerHTML = "<p>" + escapeHtml(t("readinessError")) + "</p>";
+  }
+}
+
+form.addEventListener("submit", async event => {
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (!form.reportValidity()) return;
+  const data = collectProfile();
+  results.innerHTML = "<p>" + escapeHtml(t("checking")) + "</p>";
+  try {
+    const response = await fetch("/api/match", {
+      method:"POST",headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({profile:data})
+    });
+    if (!response.ok) throw new Error("Request failed");
+    lastPayload = await response.json();
+    renderResults(lastPayload);
+  } catch (error) {
+    results.innerHTML = "<h3>" + escapeHtml(t("errorTitle")) + "</h3><p>" + escapeHtml(t("errorMessage")) + "</p>";
+  }
+}, true);
+
+occupationSelect.addEventListener("change",renderConditionalFields);
+languageSelect.addEventListener("change",() => {
+  renderConditionalFields();
+  if (lastPayload) renderResults(lastPayload);
+});
+results.addEventListener("click",event => {
+  const button = event.target.closest("[data-readiness-scheme]");
+  if (button) loadReadiness(button.dataset.readinessScheme);
+});
+document.querySelector("#close-readiness").addEventListener("click",()=>readinessDialog.close());
+readinessDialog.addEventListener("click",event=>{if(event.target===readinessDialog)readinessDialog.close();});
+renderConditionalFields();
+
+applyLanguage(currentLanguage);
