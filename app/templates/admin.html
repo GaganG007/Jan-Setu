@@ -35,7 +35,80 @@
   <div class="admin-catalogue-head"><h2>Scheme catalogue</h2><label class="admin-search-label" for="scheme-search">Filter records</label><input id="scheme-search" type="search" placeholder="Search scheme, state or category"></div>
   <div id="scheme-list" class="admin-list"><p>Loading scheme records…</p></div>
   <h2 style="margin-top:34px">Recent audit history</h2><div id="audit-list" class="audit-list"><p>Loading audit history…</p></div>
+
+  <section class="admin-editor national-admin-editor" id="national-ingestion">
+    <div class="admin-editor-head"><div>
+      <div class="eyebrow">JANSETHU 3.0 / DATA OPERATIONS</div>
+      <h2>National catalogue import centre</h2>
+      <p class="field-hint">Preview JSON/CSV imports, inspect mapping errors and duplicates, then commit records into the review queue. Imports are never published automatically.</p>
+    </div></div>
+    <div class="national-import-grid">
+      <label>Source ID<input id="national-source-id" value="manual-official-import" maxlength="80"></label>
+      <label>Source name<input id="national-source-name" value="Official government catalogue export" maxlength="180"></label>
+      <label>Publisher / department<input id="national-source-publisher" value="Government department" maxlength="180"></label>
+      <label>Official source URL<input id="national-source-url" type="url" placeholder="https://official.gov.in/source" required></label>
+      <label>Format<select id="national-import-format"><option value="json">JSON</option><option value="csv">CSV</option></select></label>
+    </div>
+    <label for="national-import-content">JSON / CSV content</label>
+    <textarea id="national-import-content" rows="12" spellcheck="false" placeholder='Paste an array of official records or CSV with a header row.'></textarea>
+    <label for="national-import-mapping">Field mapping JSON</label>
+    <textarea id="national-import-mapping" rows="10" spellcheck="false">{
+  "external_id": ["id", "scheme_id", "service_id"],
+  "title": "title",
+  "record_type": "record_type",
+  "scope": "scope",
+  "region_id": "region_id",
+  "district_id": "district_id",
+  "district_name": "district_name",
+  "summary": "summary",
+  "department": "department",
+  "category": "category",
+  "eligibility": "eligibility",
+  "documents": "documents",
+  "steps": "steps",
+  "benefits": "benefits",
+  "fees": "fees",
+  "processing_time": "processing_time",
+  "validity": "validity",
+  "official_url": "official_url",
+  "application_url": "application_url",
+  "tags": "tags"
+}</textarea>
+    <label for="national-import-defaults">Default values JSON (used when the source has no mapped field)</label>
+    <textarea id="national-import-defaults" rows="4" spellcheck="false">{
+  "record_type": "scheme",
+  "scope": "central",
+  "region_id": "india",
+  "category": "general",
+  "department": "Government of India"
+}</textarea>
+    <div class="admin-actions">
+      <button class="button" type="button" id="national-import-preview">Preview import</button>
+      <button class="button" type="button" id="national-import-commit" disabled>Commit valid rows to review queue</button>
+      <button class="ghost" type="button" id="national-myscheme-preview">Preview authorised myScheme API</button>
+    </div>
+    <p class="field-hint">myScheme API sync requires publisher-authorised API Setu access and the matching endpoint, credentials and field mapping in the server's local .env. Never paste API keys into this form.</p>
+    <div id="national-import-result" class="national-import-result" aria-live="polite"><p>No import preview yet.</p></div>
+    <h3>Import history</h3>
+    <div id="national-import-runs" class="audit-list"><p>Loading imports…</p></div>
+  </section>
+
+  <section class="admin-editor national-review-editor" id="national-review">
+    <div class="admin-editor-head"><div>
+      <div class="eyebrow">HUMAN VERIFICATION GATE</div>
+      <h2>National schemes and citizen services</h2>
+      <p class="field-hint">Only verified records appear in the public national directory or power assistant answers. Editing a record returns it to review.</p>
+    </div><button class="ghost" type="button" id="national-review-refresh">Refresh review queue ↻</button></div>
+    <div class="national-review-filters">
+      <label>Type<select id="national-review-type"><option value="">All records</option><option value="scheme">Schemes</option><option value="service">Services</option></select></label>
+      <label>Status<select id="national-review-status"><option value="">All statuses</option><option value="needs_review">Needs review</option><option value="verified">Verified</option><option value="outdated">Outdated</option><option value="archived">Archived</option></select></label>
+    </div>
+    <div id="national-review-list" class="national-review-list"><p>Loading national records…</p></div>
+    <h3>National catalogue audit</h3>
+    <div id="national-audit-list" class="audit-list"><p>Loading audit events…</p></div>
+  </section>
 </main>
 <footer><a class="brand" href="/"><span class="brand-mark">J</span><span>JanSethu<small>PUBLIC BENEFITS, MADE CLEAR</small></span></a><p>Admin access is protected by HTTP Basic authentication. Use HTTPS when deployed.</p><span>© 2026 JanSethu</span></footer>
 <script src="/static/admin.js"></script>
+<script src="/static/national-admin.js"></script>
 </body></html>
