@@ -170,6 +170,14 @@ def _public_page(request: Request, page_type: str, title: str, description: str,
         },
     )
 
+@app.get("/search", response_class=HTMLResponse)
+async def search_page(request: Request, q: str = ""):
+    query = q.strip()[:160]
+    return _public_page(request, "search", "Search schemes and services",
+        "Search published government scheme and public-service information on JanSetu.",
+        "Search across public services", "Find scheme and service information from the JanSetu verified catalogue.",
+        "JANSETU / SEARCH", extra_context={"query": query})
+
 @app.get("/schemes", response_class=HTMLResponse)
 async def schemes_page(request: Request):
     return _public_page(request, "schemes", "Explore Government Schemes",
