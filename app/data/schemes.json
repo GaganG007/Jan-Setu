@@ -1,10 +1,13 @@
 [
   {
     "id": "central-pmss",
-    "name": "Post-Matric Scholarship (illustrative catalogue entry)",
+    "name": "Post-Matric Scholarship catalogue",
     "state": "All India",
+    "audiences": [
+      "student"
+    ],
     "category": "Education",
-    "description": "Scholarship catalogue entry. Check the current official notification for the applicable community, income, course and academic-year rules.",
+    "description": "A discovery pointer for post-matric scholarship opportunities. Actual eligibility differs by scheme, community, income, course and academic year.",
     "benefits": "As specified in the current official notification.",
     "criteria": [
       {
@@ -27,12 +30,51 @@
     ],
     "source": "https://scholarships.gov.in/",
     "source_name": "National Scholarship Portal",
-    "verification": "Catalogue entry; current detailed criteria require verification"
+    "verification": "Catalogue pointer; current scheme-specific criteria and dates require verification.",
+    "translations": {
+      "kn": {
+        "name": "ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳ ಪಟ್ಟಿ",
+        "description": "ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳನ್ನು ಹುಡುಕಲು ಮಾರ್ಗದರ್ಶಿ. ನಿಜವಾದ ಅರ್ಹತೆ ಯೋಜನೆ, ಸಮುದಾಯ, ಆದಾಯ, ಕೋರ್ಸ್ ಮತ್ತು ಶೈಕ್ಷಣಿಕ ವರ್ಷದ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.",
+        "benefits": "ಪ್ರಸ್ತುತ ಅಧಿಕೃತ ಅಧಿಸೂಚನೆಯಲ್ಲಿ ತಿಳಿಸಿರುವಂತೆ.",
+        "documents": [
+          "ಪ್ರಸ್ತುತ ಶೈಕ್ಷಣಿಕ ದಾಖಲೆಗಳು",
+          "ಯೋಜನೆ ಕೇಳಿದರೆ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ",
+          "ಅಗತ್ಯವಿದ್ದರೆ ವರ್ಗ ಪ್ರಮಾಣಪತ್ರ",
+          "ಅಧಿಕೃತ ಅರ್ಜಿ ಪೋರ್ಟಲ್‌ನಲ್ಲಷ್ಟೇ ಬ್ಯಾಂಕ್ ವಿವರಗಳನ್ನು ನೀಡಿ"
+        ],
+        "steps": [
+          "ಪ್ರಸ್ತುತ ಅಧಿಕೃತ ಅಧಿಸೂಚನೆಯನ್ನು ಓದಿ",
+          "ಅನ್ವಯಿಸುವ ವರ್ಗ ಮತ್ತು ಆದಾಯದ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+          "ಯೋಜನೆಗೆ ಅರ್ಜಿ ಸ್ವೀಕಾರ ಇದ್ದರೆ ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ಮೂಲಕ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ"
+        ],
+        "verification": "ಪಟ್ಟಿ ಸೂಚನೆ ಮಾತ್ರ; ಯೋಜನೆಗೆ ಸಂಬಂಧಿಸಿದ ಪ್ರಸ್ತುತ ಅರ್ಹತೆ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+      },
+      "hi": {
+        "name": "पोस्ट-मैट्रिक छात्रवृत्ति सूची",
+        "description": "पोस्ट-मैट्रिक छात्रवृत्ति अवसर खोजने के लिए एक शुरुआती सूची। वास्तविक पात्रता योजना, समुदाय, आय, पाठ्यक्रम और शैक्षणिक वर्ष के अनुसार बदलती है।",
+        "benefits": "वर्तमान आधिकारिक अधिसूचना के अनुसार।",
+        "documents": [
+          "वर्तमान शैक्षणिक रिकॉर्ड",
+          "योजना की मांग होने पर आय प्रमाणपत्र",
+          "आवश्यक होने पर श्रेणी प्रमाणपत्र",
+          "बैंक विवरण केवल आधिकारिक आवेदन पोर्टल पर दें"
+        ],
+        "steps": [
+          "वर्तमान आधिकारिक अधिसूचना पढ़ें",
+          "लागू श्रेणी और आय की शर्तें जाँचें",
+          "आवेदन खुले होने पर आधिकारिक पोर्टल से आवेदन करें"
+        ],
+        "verification": "यह केवल सूची-संदर्भ है; योजना-विशिष्ट वर्तमान पात्रता और तिथियाँ सत्यापित करें।"
+      }
+    }
   },
   {
     "id": "kar-ssp",
     "name": "Karnataka State Scholarship Portal",
     "state": "Karnataka",
+    "audiences": [
+      "student"
+    ],
     "category": "Education",
     "description": "Karnataka scholarship service discovery. Specific scheme eligibility varies by department and notification.",
     "benefits": "Varies by department and scheme.",
@@ -51,7 +93,7 @@
       }
     ],
     "documents": [
-      "Aadhaar or other identity proof only where officially required",
+      "Identity proof only where officially required",
       "Income/caste certificate where applicable",
       "Academic records"
     ],
@@ -62,12 +104,49 @@
     ],
     "source": "https://ssp.postmatric.karnataka.gov.in/",
     "source_name": "Karnataka SSP",
-    "verification": "Verify current scheme and department rules"
+    "verification": "Verify current scheme and department rules.",
+    "translations": {
+      "kn": {
+        "name": "ಕರ್ನಾಟಕ ರಾಜ್ಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್",
+        "description": "ಕರ್ನಾಟಕದ ವಿದ್ಯಾರ್ಥಿವೇತನ ಸೇವೆಗಳ ಮಾಹಿತಿ. ಪ್ರತಿ ಇಲಾಖೆಯ ಯೋಜನೆಗೆ ಅರ್ಹತೆ ಅಧಿಸೂಚನೆಯ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.",
+        "benefits": "ಇಲಾಖೆ ಮತ್ತು ಯೋಜನೆಯ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.",
+        "documents": [
+          "ಅಧಿಕೃತವಾಗಿ ಕೇಳಿದರೆ ಮಾತ್ರ ಗುರುತಿನ ದಾಖಲೆ",
+          "ಅನ್ವಯಿಸಿದರೆ ಆದಾಯ/ಜಾತಿ ಪ್ರಮಾಣಪತ್ರ",
+          "ಶೈಕ್ಷಣಿಕ ದಾಖಲೆಗಳು"
+        ],
+        "steps": [
+          "ಕರ್ನಾಟಕ ರಾಜ್ಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ",
+          "ಅನ್ವಯಿಸುವ ಇಲಾಖೆಯ ಯೋಜನೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+          "ಪ್ರಸ್ತುತ ಅಧಿಸೂಚನೆ ಪರಿಶೀಲಿಸಿ ಅಧಿಕೃತ ವಿಧಾನದಲ್ಲಿ ಅರ್ಜಿ ಸಲ್ಲಿಸಿ"
+        ],
+        "verification": "ಪ್ರಸ್ತುತ ಯೋಜನೆ ಮತ್ತು ಇಲಾಖೆಯ ನಿಯಮಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+      },
+      "hi": {
+        "name": "कर्नाटक राज्य छात्रवृत्ति पोर्टल",
+        "description": "कर्नाटक की छात्रवृत्ति सेवाओं की जानकारी। प्रत्येक विभाग की योजना के नियम अधिसूचना के अनुसार अलग होते हैं।",
+        "benefits": "विभाग और योजना के अनुसार अलग-अलग।",
+        "documents": [
+          "पहचान प्रमाण केवल आधिकारिक रूप से माँगे जाने पर",
+          "लागू होने पर आय/जाति प्रमाणपत्र",
+          "शैक्षणिक रिकॉर्ड"
+        ],
+        "steps": [
+          "कर्नाटक राज्य छात्रवृत्ति पोर्टल खोलें",
+          "संबंधित विभाग की योजना चुनें",
+          "वर्तमान अधिसूचना पढ़ें और आधिकारिक प्रक्रिया से आवेदन करें"
+        ],
+        "verification": "वर्तमान योजना और विभागीय नियम सत्यापित करें।"
+      }
+    }
   },
   {
     "id": "mah-mahadbt",
     "name": "MahaDBT Post-Matric Scholarships",
     "state": "Maharashtra",
+    "audiences": [
+      "student"
+    ],
     "category": "Education",
     "description": "Maharashtra's scholarship portal lists multiple department-specific post-matric schemes.",
     "benefits": "Depends on the selected scheme.",
@@ -98,12 +177,51 @@
     ],
     "source": "https://mahadbt.maharashtra.gov.in/",
     "source_name": "MahaDBT",
-    "verification": "Verify scheme-specific rules"
+    "verification": "Verify scheme-specific rules.",
+    "translations": {
+      "kn": {
+        "name": "ಮಹಾDBT ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳು",
+        "description": "ಮಹಾರಾಷ್ಟ್ರದ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ವಿವಿಧ ಇಲಾಖೆಗಳ ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ಯೋಜನೆಗಳಿವೆ.",
+        "benefits": "ಆಯ್ಕೆ ಮಾಡಿದ ಯೋಜನೆಯ ಮೇಲೆ ಅವಲಂಬಿತವಾಗಿರುತ್ತದೆ.",
+        "documents": [
+          "ಅಗತ್ಯವಿದ್ದರೆ ನಿವಾಸ ಪ್ರಮಾಣಪತ್ರ",
+          "ಅಗತ್ಯವಿದ್ದರೆ ಆದಾಯ ಪ್ರಮಾಣಪತ್ರ",
+          "ಶೈಕ್ಷಣಿಕ ದಾಖಲೆಗಳು",
+          "ಅನ್ವಯಿಸಿದರೆ ವರ್ಗ ಪ್ರಮಾಣಪತ್ರ"
+        ],
+        "steps": [
+          "ಮಹಾDBT ತೆರೆಯಿರಿ",
+          "ಸಂಬಂಧಿತ ಇಲಾಖೆ ಮತ್ತು ಯೋಜನೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ",
+          "ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಮೊದಲು ಪ್ರಸ್ತುತ ಅರ್ಹತಾ ನಿಯಮಗಳನ್ನು ಓದಿ"
+        ],
+        "verification": "ಯೋಜನೆಗೆ ಸಂಬಂಧಿಸಿದ ನಿಯಮಗಳನ್ನು ಪರಿಶೀಲಿಸಿ."
+      },
+      "hi": {
+        "name": "महाDBT पोस्ट-मैट्रिक छात्रवृत्तियाँ",
+        "description": "महाराष्ट्र के छात्रवृत्ति पोर्टल पर विभिन्न विभागों की पोस्ट-मैट्रिक योजनाएँ सूचीबद्ध हैं।",
+        "benefits": "चुनी गई योजना पर निर्भर करता है।",
+        "documents": [
+          "आवश्यक होने पर निवास प्रमाण",
+          "आवश्यक होने पर आय प्रमाणपत्र",
+          "शैक्षणिक रिकॉर्ड",
+          "लागू होने पर श्रेणी प्रमाणपत्र"
+        ],
+        "steps": [
+          "महाDBT खोलें",
+          "संबंधित विभाग और योजना चुनें",
+          "आवेदन करने से पहले वर्तमान पात्रता नियम पढ़ें"
+        ],
+        "verification": "योजना-विशिष्ट नियम सत्यापित करें।"
+      }
+    }
   },
   {
     "id": "hp-nsp",
     "name": "Himachal Pradesh Scholarships",
     "state": "Himachal Pradesh",
+    "audiences": [
+      "student"
+    ],
     "category": "Education",
     "description": "Catalogue pointer to scholarship listings. Individual scheme criteria must be checked on the official portal.",
     "benefits": "Varies by scheme.",
@@ -118,6 +236,108 @@
     ],
     "source": "https://scholarships.gov.in/",
     "source_name": "National Scholarship Portal",
-    "verification": "Catalogue only; manual verification required"
+    "verification": "Catalogue only; manual verification required.",
+    "translations": {
+      "kn": {
+        "name": "ಹಿಮಾಚಲ ಪ್ರದೇಶ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳು",
+        "description": "ವಿದ್ಯಾರ್ಥಿವೇತನಗಳ ಪಟ್ಟಿಗೆ ಮಾರ್ಗದರ್ಶಿ. ಪ್ರತಿ ಯೋಜನೆಯ ಅರ್ಹತೆಯನ್ನು ಅಧಿಕೃತ ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಪರಿಶೀಲಿಸಬೇಕು.",
+        "benefits": "ಯೋಜನೆಯ ಪ್ರಕಾರ ಬದಲಾಗುತ್ತದೆ.",
+        "documents": [
+          "ಆಯ್ಕೆ ಮಾಡಿದ ಯೋಜನೆಯ ಅಧಿಸೂಚನೆಯನ್ನು ಪರಿಶೀಲಿಸಿ"
+        ],
+        "steps": [
+          "NSPಯಲ್ಲಿ ಹಿಮಾಚಲ ಪ್ರದೇಶದ ಪ್ರಸ್ತುತ ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ",
+          "ಸಂಬಂಧಿತ ಅಧಿಸೂಚನೆ ತೆರೆಯಿರಿ",
+          "ಅರ್ಹತೆ ಮತ್ತು ದಿನಾಂಕಗಳನ್ನು ದೃಢೀಕರಿಸಿ"
+        ],
+        "verification": "ಪಟ್ಟಿ ಸೂಚನೆ ಮಾತ್ರ; ಕೈಯಾರೆ ಪರಿಶೀಲನೆ ಅಗತ್ಯ."
+      },
+      "hi": {
+        "name": "हिमाचल प्रदेश छात्रवृत्तियाँ",
+        "description": "छात्रवृत्ति सूची के लिए शुरुआती संदर्भ। प्रत्येक योजना की पात्रता आधिकारिक पोर्टल पर जाँचें।",
+        "benefits": "योजना के अनुसार अलग-अलग।",
+        "documents": [
+          "चुनी गई योजना की अधिसूचना देखें"
+        ],
+        "steps": [
+          "NSP पर हिमाचल प्रदेश की वर्तमान योजनाएँ खोजें",
+          "संबंधित अधिसूचना खोलें",
+          "पात्रता और तिथियों की पुष्टि करें"
+        ],
+        "verification": "केवल सूची-संदर्भ; मैन्युअल सत्यापन आवश्यक।"
+      }
+    }
+  },
+  {
+    "id": "central-pmkisan",
+    "name": "Pradhan Mantri Kisan Samman Nidhi (PM-KISAN)",
+    "state": "All India",
+    "audiences": [
+      "farmer"
+    ],
+    "category": "Agriculture",
+    "description": "Central income-support scheme for eligible landholding farmer families. A farmer occupation alone does not establish eligibility: cultivable land ownership and the scheme's exclusion rules must be verified.",
+    "benefits": "See the official portal for current benefit, instalment and beneficiary-status information.",
+    "criteria": [
+      {
+        "field": "occupation",
+        "op": "eq",
+        "value": "farmer",
+        "label": "Applicant identifies as a farmer"
+      },
+      {
+        "field": "cultivable_land",
+        "op": "eq",
+        "value": "yes",
+        "label": "Farmer family has cultivable land recorded in official land records"
+      }
+    ],
+    "documents": [
+      "Review the current official PM-KISAN guidelines",
+      "Check the relevant State/UT land records",
+      "Use only the official portal for beneficiary checks and required documents"
+    ],
+    "steps": [
+      "Read the official scheme guidelines and exclusion categories",
+      "Confirm that cultivable land ownership is recorded as required",
+      "Check beneficiary status and current instructions on the official PM-KISAN portal"
+    ],
+    "source": "https://pmkisan.gov.in/",
+    "source_name": "PM-KISAN official portal",
+    "verification": "Preliminary profile matching only. State verification and all exclusion conditions apply.",
+    "translations": {
+      "kn": {
+        "name": "ಪ್ರಧಾನ ಮಂತ್ರಿ ಕಿಸಾನ್ ಸಮ್ಮಾನ್ ನಿಧಿ (PM-KISAN)",
+        "description": "ಅರ್ಹ ಭೂಹಿಡುವಳಿ ರೈತ ಕುಟುಂಬಗಳಿಗೆ ಕೇಂದ್ರದ ಆದಾಯ ಬೆಂಬಲ ಯೋಜನೆ. ರೈತ ಎಂಬ ಉದ್ಯೋಗ ಮಾತ್ರದಿಂದ ಅರ್ಹತೆ ಸಾಬೀತಾಗುವುದಿಲ್ಲ; ಕೃಷಿಯೋಗ್ಯ ಭೂಮಿಯ ದಾಖಲೆ ಮತ್ತು ಯೋಜನೆಯ ಹೊರತಾಗಿಸುವ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಬೇಕು.",
+        "benefits": "ಪ್ರಸ್ತುತ ನೆರವು, ಕಂತುಗಳು ಮತ್ತು ಫಲಾನುಭವಿ ಸ್ಥಿತಿಗಾಗಿ ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ನೋಡಿ.",
+        "documents": [
+          "ಪ್ರಸ್ತುತ ಅಧಿಕೃತ PM-KISAN ಮಾರ್ಗಸೂಚಿಗಳನ್ನು ಓದಿ",
+          "ಸಂಬಂಧಿತ ರಾಜ್ಯ/ಕೇಂದ್ರಾಡಳಿತ ಪ್ರದೇಶದ ಭೂ ದಾಖಲೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ",
+          "ಫಲಾನುಭವಿ ಪರಿಶೀಲನೆ ಮತ್ತು ಅಗತ್ಯ ದಾಖಲೆಗಳಿಗೆ ಅಧಿಕೃತ ಪೋರ್ಟಲ್ ಮಾತ್ರ ಬಳಸಿ"
+        ],
+        "steps": [
+          "ಅಧಿಕೃತ ಯೋಜನಾ ಮಾರ್ಗಸೂಚಿ ಮತ್ತು ಹೊರತಾಗಿಸುವ ಷರತ್ತುಗಳನ್ನು ಓದಿ",
+          "ಅಗತ್ಯವಿರುವಂತೆ ಕೃಷಿಯೋಗ್ಯ ಭೂಮಿಯ ಮಾಲೀಕತ್ವ ದಾಖಲಾಗಿದೆಯೇ ಪರಿಶೀಲಿಸಿ",
+          "ಅಧಿಕೃತ PM-KISAN ಪೋರ್ಟಲ್‌ನಲ್ಲಿ ಫಲಾನುಭವಿ ಸ್ಥಿತಿ ಮತ್ತು ಪ್ರಸ್ತುತ ಸೂಚನೆಗಳನ್ನು ಪರಿಶೀಲಿಸಿ"
+        ],
+        "verification": "ಇದು ಪ್ರಾಥಮಿಕ ಪ್ರೊಫೈಲ್ ಹೊಂದಾಣಿಕೆ ಮಾತ್ರ. ರಾಜ್ಯದ ಪರಿಶೀಲನೆ ಮತ್ತು ಎಲ್ಲಾ ಹೊರತಾಗಿಸುವ ಷರತ್ತುಗಳು ಅನ್ವಯಿಸುತ್ತವೆ."
+      },
+      "hi": {
+        "name": "प्रधानमंत्री किसान सम्मान निधि (PM-KISAN)",
+        "description": "पात्र भूमि-धारक किसान परिवारों के लिए केंद्र की आय-सहायता योजना। केवल किसान होना पात्रता साबित नहीं करता; खेती योग्य भूमि के रिकॉर्ड और योजना के अपवर्जन नियमों की जाँच आवश्यक है।",
+        "benefits": "वर्तमान सहायता, किस्तों और लाभार्थी स्थिति के लिए आधिकारिक पोर्टल देखें।",
+        "documents": [
+          "वर्तमान आधिकारिक PM-KISAN दिशानिर्देश पढ़ें",
+          "संबंधित राज्य/केंद्रशासित प्रदेश के भूमि रिकॉर्ड जाँचें",
+          "लाभार्थी जाँच और आवश्यक दस्तावेज़ों के लिए केवल आधिकारिक पोर्टल का उपयोग करें"
+        ],
+        "steps": [
+          "आधिकारिक योजना दिशानिर्देश और अपवर्जन श्रेणियाँ पढ़ें",
+          "आवश्यकता के अनुसार खेती योग्य भूमि का स्वामित्व रिकॉर्ड में दर्ज होने की पुष्टि करें",
+          "आधिकारिक PM-KISAN पोर्टल पर लाभार्थी स्थिति और वर्तमान निर्देश जाँचें"
+        ],
+        "verification": "यह केवल प्रारंभिक प्रोफ़ाइल मिलान है। राज्य सत्यापन और सभी अपवर्जन शर्तें लागू होती हैं।"
+      }
+    }
   }
 ]
