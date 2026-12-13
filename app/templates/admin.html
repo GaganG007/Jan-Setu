@@ -2,12 +2,38 @@
 <html lang="en">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>JanSethu — Scheme Verification</title><link rel="stylesheet" href="/static/style.css"></head>
 <body>
+<a class="skip-link" href="#admin-content">Skip to admin content</a>
 <header class="nav"><a class="brand" href="/"><span class="brand-mark">J</span><span>JanSethu<small>SCHEME VERIFICATION DESK</small></span></a><nav><a href="/">Public website</a></nav><div class="nav-actions"><span class="verified-label">Signed in as {{ admin_name }}</span></div></header>
-<main class="admin-page">
+<main class="admin-page" id="admin-content">
   <div class="admin-head"><div><div class="eyebrow">DATA QUALITY & AUDIT</div><h1>Scheme verification desk</h1><p class="lead">Review official evidence before marking a scheme as verified. Every status change is recorded in the audit log.</p></div><button class="button small" id="refresh-admin">Refresh records ↻</button></div>
   <div id="admin-error" aria-live="polite"></div>
   <div class="admin-summary"><div class="admin-stat"><b id="count-total">—</b><span>Total scheme records</span></div><div class="admin-stat"><b id="count-verified">—</b><span>Verified records</span></div><div class="admin-stat"><b id="count-review">—</b><span>Needs review / outdated</span></div></div>
-  <h2>Scheme catalogue</h2><div id="scheme-list" class="admin-list"><p>Loading scheme records…</p></div>
+  <section class="admin-editor">
+    <div class="admin-editor-head"><div><h2>Add a scheme record</h2><p class="field-hint">Paste a complete scheme JSON object. New and edited records automatically return to manual review.</p></div></div>
+    <form id="create-scheme-form">
+      <label for="new-scheme-json">Scheme record JSON</label>
+      <textarea id="new-scheme-json" rows="12" spellcheck="false" placeholder='{
+  "id": "example-scheme-id",
+  "name": "Scheme name",
+  "category": "student",
+  "state": "All India",
+  "audiences": ["student"],
+  "description": "Short, sourced description",
+  "benefits": "Benefit summary",
+  "criteria": [{"field": "age", "op": "gte", "value": 18, "label": "Minimum age"}],
+  "documents": ["Required document"],
+  "steps": ["Application step"],
+  "application_url": "https://official.gov.in/apply",
+  "sources": [{"title": "Official scheme page", "publisher": "Department", "url": "https://official.gov.in/scheme"}]
+}' required></textarea>
+      <label for="new-scheme-note">Change/research note</label>
+      <input id="new-scheme-note" type="text" maxlength="2000" placeholder="Why is this record being added?">
+      <button class="button" type="submit">Create scheme record</button>
+    </form>
+    <p class="field-hint">Required: a supported citizen category, at least one criterion, HTTPS official source(s), documents and application steps. Creation does not verify the scheme.</p>
+  </section>
+  <div class="admin-catalogue-head"><h2>Scheme catalogue</h2><label class="admin-search-label" for="scheme-search">Filter records</label><input id="scheme-search" type="search" placeholder="Search scheme, state or category"></div>
+  <div id="scheme-list" class="admin-list"><p>Loading scheme records…</p></div>
   <h2 style="margin-top:34px">Recent audit history</h2><div id="audit-list" class="audit-list"><p>Loading audit history…</p></div>
 </main>
 <footer><a class="brand" href="/"><span class="brand-mark">J</span><span>JanSethu<small>PUBLIC BENEFITS, MADE CLEAR</small></span></a><p>Admin access is protected by HTTP Basic authentication. Use HTTPS when deployed.</p><span>© 2026 JanSethu</span></footer>
