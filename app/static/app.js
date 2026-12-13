@@ -229,6 +229,29 @@ Object.assign(translations.hi,{
   secondaryUnemployed:"नौकरी खोजने वाले",secondaryEmployed:"नौकरीपेशा कर्मचारी",secondarySenior:"वरिष्ठ नागरिक"
 });
 
+
+Object.assign(translations.en,{
+  qMicroEnterprise:"Is this a micro-enterprise?",
+  qNonCorporateEnterprise:"Is the business a non-corporate enterprise?",
+  qIncomeGeneratingActivity:"Does it carry out an income-generating activity?",
+  qBusinessActivityType:"Main business activity",
+  trading:"Trading",alliedAgriculture:"Allied agriculture"
+});
+Object.assign(translations.kn,{
+  qMicroEnterprise:"ಇದು ಸೂಕ್ಷ್ಮ ಉದ್ಯಮವೇ?",
+  qNonCorporateEnterprise:"ಇದು ಕಾರ್ಪೊರೇಟ್ ಅಲ್ಲದ ಉದ್ಯಮವೇ?",
+  qIncomeGeneratingActivity:"ಇದು ಆದಾಯ ಸೃಷ್ಟಿಸುವ ಚಟುವಟಿಕೆಯನ್ನು ನಡೆಸುತ್ತದೆಯೇ?",
+  qBusinessActivityType:"ಮುಖ್ಯ ವ್ಯಾಪಾರ ಚಟುವಟಿಕೆ",
+  trading:"ವ್ಯಾಪಾರ",alliedAgriculture:"ಕೃಷಿ ಸಂಬಂಧಿತ ಚಟುವಟಿಕೆ"
+});
+Object.assign(translations.hi,{
+  qMicroEnterprise:"क्या यह सूक्ष्म उद्यम है?",
+  qNonCorporateEnterprise:"क्या यह गैर-कॉर्पोरेट उद्यम है?",
+  qIncomeGeneratingActivity:"क्या यह आय-सृजन गतिविधि करता है?",
+  qBusinessActivityType:"मुख्य व्यावसायिक गतिविधि",
+  trading:"व्यापार",alliedAgriculture:"कृषि-संबद्ध गतिविधि"
+});
+
 const form = document.querySelector("#profile");
 const results = document.querySelector("#results");
 const languageSelect = document.querySelector("#lang");
@@ -245,7 +268,7 @@ const booleanFields = new Set([
   "landholding_farmer_family","institutional_landholder","income_tax_payer","constitutional_post_holder",
   "government_employee_excluded","professional_practice_excluded","crop_in_notified_list","area_notified",
   "insurable_interest","cultivation_document_available","agricultural_activity","cultivable_land_verified",
-  "new_enterprise","prior_government_subsidy","education_class8","street_vendor","certificate_of_vending",
+  "new_enterprise","prior_government_subsidy","micro_enterprise","non_corporate_enterprise","income_generating_activity","education_class8","street_vendor","certificate_of_vending",
   "ulb_survey_identified","rural_resident","poor_household_identified","special_group","indian_national",
   "job_role_eligible","unemployed","establishment_covered","establishment_covered_esic","disability",
   "bpl_household","age_related_disability","senior_income_eligible","other_pension","covered_by_epfo_esic_nps"
@@ -269,7 +292,7 @@ const fieldLabels = {
   post_class12_gap:"qPostClass12Gap",other_scholarship:"qOtherScholarship",course_after_class12:"qCourseAfter12",
   full_time_course:"qFullTimeCourse",institution_notified:"qNotifiedInstitution",admission_via_cap:"qAdmissionCAP",
   family_beneficiaries:"qFamilyBeneficiaries",previous_semester_attendance:"qAttendance",
-  education_gap_years:"qEducationGap",institution_type:"qInstitutionType",new_enterprise:"qNewEnterprise",
+  education_gap_years:"qEducationGap",institution_type:"qInstitutionType",micro_enterprise:"qMicroEnterprise",non_corporate_enterprise:"qNonCorporateEnterprise",income_generating_activity:"qIncomeGeneratingActivity",business_activity_type:"qBusinessActivityType",new_enterprise:"qNewEnterprise",
   prior_government_subsidy:"qPriorSubsidy",project_type:"qProjectType",project_cost:"qProjectCost",
   education_class8:"qClass8",street_vendor:"qStreetVendor",certificate_of_vending:"qVendorCertificate",
   ulb_survey_identified:"qULBSurvey",covered_by_epfo_esic_nps:"qCoveredBySocialSecurity",
@@ -303,6 +326,10 @@ const profileQuestionSets = {
     ["agricultural_activity","qAgriculturalActivity","boolean"],["cultivable_land_verified","qVerifiedLand","boolean"]
   ],
   self_employed: [
+    ["micro_enterprise","qMicroEnterprise","boolean"],
+    ["non_corporate_enterprise","qNonCorporateEnterprise","boolean"],
+    ["income_generating_activity","qIncomeGeneratingActivity","boolean"],
+    ["business_activity_type","qBusinessActivityType","select",[["manufacturing","Manufacturing"],["trading","Trading"],["service","Service / business"],["allied_agri","Allied agriculture"]]],
     ["new_enterprise","qNewEnterprise","boolean"],["prior_government_subsidy","qPriorSubsidy","boolean"],
     ["project_type","qProjectType","select",[["manufacturing","Manufacturing"],["service","Service / business"]]],
     ["project_cost","qProjectCost","number"],["education_class8","qClass8","boolean"],
@@ -334,6 +361,8 @@ const optionTranslations = {
   "Self-financed":{kn:"ಸ್ವಯಂ ಹಣಕಾಸು",hi:"स्व-वित्तपोषित"},
   "Manufacturing":{kn:"ಉತ್ಪಾದನೆ",hi:"विनिर्माण"},
   "Service / business":{kn:"ಸೇವೆ / ವ್ಯಾಪಾರ",hi:"सेवा / व्यवसाय"},
+  "Trading":{kn:"ವ್ಯಾಪಾರ",hi:"व्यापार"},
+  "Allied agriculture":{kn:"ಕೃಷಿ ಸಂಬಂಧಿತ ಚಟುವಟಿಕೆ",hi:"कृषि-संबद्ध गतिविधि"},
   "Owner cultivator":{kn:"ಸ್ವಂತ ಭೂಮಿಯಲ್ಲಿ ಕೃಷಿ ಮಾಡುವವರು",hi:"स्वयं खेती करने वाले"},
   "Tenant farmer":{kn:"ಗುತ್ತಿಗೆ ರೈತ",hi:"किरायेदार किसान"},
   "Oral lessee":{kn:"ಮೌಖಿಕ ಗುತ್ತಿಗೆದಾರ",hi:"मौखिक पट्टेदार"},
