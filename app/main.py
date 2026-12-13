@@ -17,12 +17,17 @@ from app.database import (
 from app.schemas import MatchRequest, ReadinessRequest, AssistantRequest, VerificationUpdate
 from app.services.eligibility import evaluate
 from app.services.assistant import answer_question
+from app.services.scheme_catalog import applicable_to_profile
+from app.services.application_readiness import build_readiness
+from dotenv import load_dotenv
 
 ROOT = Path(__file__).resolve().parent
+load_dotenv(ROOT.parent / ".env")
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
 
 initialize_database(SEED_SCHEMES)
+SCHEMES = list_schemes()
 
 app = FastAPI(title="JanSethu", version="2.0.0")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
@@ -35,16 +40,7 @@ def _profile_dict(profile: Any) -> dict[str, Any]:
     return profile.dict(exclude_none=True)
 
 def _is_applicable(profile: dict[str, Any], scheme: dict[str, Any]) -> bool:
-    occupation = (profile.get("occupation") or "").strip().casefold()
-    secondary = {str(value).strip().casefold() for value in profile.get("secondary_categories", [])}
-    categories = {occupation} | secondary
-    if not categories.intersection({str(value).strip().casefold() for value in scheme.get("audiences", [])}):
-        return False
-    scheme_state = (scheme.get("state") or "").strip().casefold()
-    profile_state = (profile.get("state") or "").strip().casefold()
-    if scheme_state in {"all india", "india", "central"}:
-        return True
-    return bool(profile_state) and scheme_state == profile_state
+    return applicable_to_profile(profile, scheme)
 
 def require_admin(credentials: HTTPBasicCredentials | None = Depends(security)) -> str:
     username = os.getenv("JANSETHU_ADMIN_USERNAME")
