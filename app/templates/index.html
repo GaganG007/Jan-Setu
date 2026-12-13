@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
+<a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
   <a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a>
   <nav><a href="#how" data-i18n="navHow">How it works</a><a href="#discover" data-i18n="navDiscover">Discover schemes</a><a href="#assistant" data-i18n="navAssistant">Ask JanSethu</a></nav>
@@ -15,12 +16,12 @@
     <select id="lang" class="ghost language-select" aria-label="Choose language">
       <option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option>
     </select>
-    <button id="theme" class="ghost" aria-label="Toggle theme" title="Toggle theme">◐</button>
+    <button id="theme" class="ghost" aria-label="Toggle theme" aria-pressed="false" title="Toggle theme">◐</button>
     <a class="button small" href="#discover"><span data-i18n="findSchemes">Find schemes</span> ↗</a>
   </div>
 </header>
 
-<main>
+<main id="main-content">
 <section class="hero">
   <div class="hero-copy">
     <div class="eyebrow"><span></span><span data-i18n="heroEyebrow">A CLEARER WAY TO ACCESS PUBLIC SUPPORT</span></div>
@@ -73,11 +74,11 @@
           <label><input type="checkbox" name="secondary_categories" value="senior_citizen"><span data-i18n="secondarySenior">Senior citizen</span></label>
         </div>
       </fieldset>
-      <div id="dynamic-fields" class="dynamic-fields"></div>
+      <div id="dynamic-fields" class="dynamic-fields" aria-live="polite"></div>
       <button class="button submit" type="submit"><span data-i18n="discoverButton">Discover relevant schemes</span> <span>↗</span></button>
-      <p class="privacy" data-i18n="privacyNote">Your answers are processed to generate this result and are not saved by this demo.</p>
+      <p class="privacy" id="privacy-note" data-i18n="privacyNote">Your answers are processed to generate this result and are not saved by this demo.</p>
     </form>
-    <div id="results" class="results" aria-live="polite"><div class="empty-icon">✳</div><h3 data-i18n="emptyTitle">Your discovery starts here.</h3><p data-i18n="emptyDescription">Complete your state and occupation to see relevant scheme opportunities. Unrelated schemes will be filtered out.</p></div>
+    <div id="results" class="results" aria-live="polite" aria-atomic="true"><div class="empty-icon">✳</div><h3 data-i18n="emptyTitle">Your discovery starts here.</h3><p data-i18n="emptyDescription">Complete your state and occupation to see relevant scheme opportunities. Unrelated schemes will be filtered out.</p></div>
   </div>
   <div class="assistant-panel" id="assistant">
     <div class="assistant-copy"><div class="eyebrow" data-i18n="assistantEyebrow">VOICE-FIRST MULTILINGUAL HELP</div><h3 data-i18n="assistantTitle">Ask JanSethu in your language.</h3><p data-i18n="assistantDescription">Ask about scheme eligibility, documents or next steps. Voice input is optional; you can always type.</p></div>
@@ -97,7 +98,7 @@
 
 <section class="closing"><div><div class="eyebrow" data-i18n="closingEyebrow">INFORMATION SHOULD EMPOWER EVERYONE</div><h2><span data-i18n="closingTitleA">Less confusion.</span><br><em data-i18n="closingTitleB">More possibility.</em></h2></div><a class="button light" href="#discover"><span data-i18n="startDiscovering">Start discovering</span> ↗</a></section>
 </main>
-<dialog id="readiness-dialog" class="readiness-dialog"><div class="dialog-head"><h3 id="readiness-title" data-i18n="readinessTitle">Application readiness</h3><button type="button" class="ghost" id="close-readiness" aria-label="Close">✕</button></div><div id="readiness-content"></div></dialog>
+<dialog id="readiness-dialog" class="readiness-dialog" aria-labelledby="readiness-title"><div class="dialog-head"><h3 id="readiness-title" data-i18n="readinessTitle">Application readiness</h3><button type="button" class="ghost" id="close-readiness" aria-label="Close">✕</button></div><div id="readiness-content"></div></dialog>
 <footer><a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a><p data-i18n="footerDisclaimer">Independent information prototype. Not affiliated with any government department.</p><span><a href="/admin" data-i18n="adminPortal">Scheme verification admin</a> · © 2026 JanSethu</span></footer>
 <script src="/static/app.js"></script>
 <script src="/static/voice.js"></script>
