@@ -23,4 +23,5 @@ jobs:
       - run: node --check app/static/admin.js
       - run: node --check app/static/national.js
       - run: node --check app/static/admin-national.js
+      - run: node --check app/static/admin-locations.js
       - run: pytest -q
