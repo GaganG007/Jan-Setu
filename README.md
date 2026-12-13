@@ -144,6 +144,7 @@ JanSethu 3.0 introduces a unified directory for **government schemes** and **cit
 
 - A national location registry containing India, all 28 States and all 8 Union Territories.
 - A searchable public directory for verified schemes and services, with State/UT and district filters, pagination, source links and regional coverage counters.
+- A separate LGD-coded administrative geography directory for States, districts, sub-districts, blocks, villages, Panchayats, municipalities and wards. Official LGD exports can be imported in manageable batches, reviewed and exposed through public lookup only after verification.
 - A retrieval-grounded assistant at `POST /api/v3/assistant`. It searches only human-verified records, structures responses around eligibility, documents, steps, benefits, fees and processing times, and marks unknown fields instead of inventing them.
 - State/UT and district clarification. A district-only procedure is not shown as a statewide procedure; citizens must select the relevant location.
 - English, Kannada and Hindi answer headings, browser voice input/output, typed-chat fallback and example questions. A record is only translated where reviewed translations exist; otherwise the source-language text is shown with a notice.
@@ -169,6 +170,9 @@ UMANG and the National Portal of India are included as official service-discover
 - [UMANG](https://web.umang.gov.in/)
 - [National Portal of India — Services](https://www.india.gov.in/services/)
 - [Open Government Data Platform](https://data.gov.in/)
+- [Local Government Directory](https://lgdirectory.gov.in/)
+- [OGD Platform — LGD catalogue](https://data.gov.in/catalog/local-government-directory-lgd)
+- [OGD Platform — LGD Districts dataset](https://data.gov.in/resource/local-government-directory-lgd-districts)
 
 No unapproved scraping is used. A record retrieved or imported from a source is not automatically public. Every new or edited record enters `needs_review`; a reviewer must check the issuing department's page and attach evidence before publication.
 
@@ -245,6 +249,7 @@ Public:
 - `GET /api/v3/sources` — source directory and integration status.
 - `GET /api/v3/coverage` — region-level schemes, services and verification counts.
 - `GET /api/v3/districts?region=karnataka` — districts with verified district-level records.
+- `GET /api/v3/locations?region=karnataka&type=district&q=tumakuru` — verified LGD-coded locality search.
 - `GET /api/v3/catalog?type=service&region=karnataka&district=tumakuru&q=income` — verified record search.
 - `GET /api/v3/catalog/{record_id}` — one verified record.
 - `POST /api/v3/assistant` — grounded scheme/service question answering with `query`, `language`, optional `region_id` and optional `district_id`.
@@ -257,6 +262,8 @@ Protected admin (HTTP Basic):
 - `POST /api/admin/v3/ingest` — preview/commit JSON or CSV.
 - `POST /api/admin/v3/ingest/myscheme` — preview/commit from configured authorised myScheme API.
 - `GET /api/admin/v3/ingest/runs` — import history.
+- `POST /api/admin/v3/locations/ingest` — preview/commit official LGD JSON/CSV exports; new units enter review.
+- `GET /api/admin/v3/locations` and `POST /api/admin/v3/locations/{lgd_code}/verification` — protected locality review and verification.
 
 ### Data, privacy and safety
 
