@@ -1038,9 +1038,10 @@
       },
       {
         "field": "monthly_wages",
-        "op": "lte",
+        "op": "lte_or_true",
         "value": 25000,
-        "label": "For new mandatory coverage, monthly wage is within the ₹25,000 ceiling effective 17 Sep 2026"
+        "alternative_field": "existing_epf_member",
+        "label": "Monthly wages are within the current new-joiner ceiling, or the applicant is already an EPF member"
       }
     ],
     "any_of": [],
