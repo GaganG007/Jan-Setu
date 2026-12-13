@@ -476,9 +476,6 @@ def verified_national_records(
             raise ValueError("district_id must be a lowercase slug")
         clauses.append("(scope IN ('central','state','union_territory') OR json_extract(data_json, '$.district_id')=?)")
         params.append(district_id)
-    elif region_id and region_id != "india":
-        # Avoid using a district/local-body process as though it applied to an entire State/UT.
-        clauses.append("scope NOT IN ('district','local_body')")
     with connect() as db:
         rows = db.execute(
             f"""SELECT data_json FROM national_catalog_records
