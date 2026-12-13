@@ -32,7 +32,7 @@ const translations = {
     statusMatched:"Matched",statusNotMatched:"Not matched",statusUnknown:"Needs information",summaryPotential:"All configured checks match. Verify the full official notification and exclusions.",
     summaryNeeds:"Some required profile information is missing.",summaryReview:"Detailed eligibility rules need manual verification on the official source.",
     errorTitle:"We couldn't complete the search.",errorMessage:"Please check your connection and try again.",noLand:"No",farmerLandHint:"This question appears because PM-KISAN requires landholding verification. Other exclusion rules also apply.",
-    fieldOccupation:"Applicant occupation",fieldState:"State residency",fieldCultivableLand:"Cultivable land in official records",emptyResultsTitle:"No relevant schemes found",stateKarnataka:"Karnataka",stateMaharashtra:"Maharashtra",stateHimachal:"Himachal Pradesh",stateTamilNadu:"Tamil Nadu",stateKerala:"Kerala",stateTelangana:"Telangana",stateAndhra:"Andhra Pradesh",stateDelhi:"Delhi",stateOther:"Other",categoryEducation:"Education",categoryAgriculture:"Agriculture"
+    fieldOccupation:"Applicant occupation",fieldState:"State residency",fieldCultivableLand:"Cultivable land in official records",emptyResultsTitle:"No relevant schemes found",allIndia:"All India",stateKarnataka:"Karnataka",stateMaharashtra:"Maharashtra",stateHimachal:"Himachal Pradesh",stateTamilNadu:"Tamil Nadu",stateKerala:"Kerala",stateTelangana:"Telangana",stateAndhra:"Andhra Pradesh",stateDelhi:"Delhi",stateOther:"Other",categoryEducation:"Education",categoryAgriculture:"Agriculture"
   },
   kn: {
     brandTag:"ಸರ್ಕಾರಿ ಸೌಲಭ್ಯಗಳು — ಸ್ಪಷ್ಟವಾಗಿ",navHow:"ಇದು ಹೇಗೆ ಕೆಲಸ ಮಾಡುತ್ತದೆ",navDiscover:"ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ",findSchemes:"ಯೋಜನೆಗಳನ್ನು ಹುಡುಕಿ",
@@ -59,7 +59,7 @@ const translations = {
     statusMatched:"ಹೊಂದಿದೆ",statusNotMatched:"ಹೊಂದಿಲ್ಲ",statusUnknown:"ಮಾಹಿತಿ ಅಗತ್ಯ",summaryPotential:"ಈಗಾಗಲೇ ಹೊಂದಿಸಿದ ಎಲ್ಲಾ ಮಾನದಂಡಗಳು ಹೊಂದಿವೆ. ಸಂಪೂರ್ಣ ಅಧಿಕೃತ ಅಧಿಸೂಚನೆ ಮತ್ತು ಹೊರತಾಗಿಸುವ ಷರತ್ತುಗಳನ್ನು ಪರಿಶೀಲಿಸಿ.",
     summaryNeeds:"ಕೆಲವು ಅಗತ್ಯ ವಿವರಗಳು ಲಭ್ಯವಿಲ್ಲ.",summaryReview:"ಅರ್ಹತಾ ನಿಯಮಗಳನ್ನು ಅಧಿಕೃತ ಮೂಲದಲ್ಲಿ ಕೈಯಾರೆ ಪರಿಶೀಲಿಸಬೇಕು.",
     errorTitle:"ಹುಡುಕಾಟ ಪೂರ್ಣಗೊಳಿಸಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ.",errorMessage:"ನಿಮ್ಮ ಸಂಪರ್ಕವನ್ನು ಪರಿಶೀಲಿಸಿ ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",noLand:"ಇಲ್ಲ",farmerLandHint:"PM-KISANಗೆ ಭೂಹಿಡುವಳಿ ಪರಿಶೀಲನೆ ಅಗತ್ಯವಿರುವುದರಿಂದ ಈ ಪ್ರಶ್ನೆ ಕಾಣಿಸುತ್ತದೆ. ಇತರ ಹೊರತಾಗಿಸುವ ಷರತ್ತುಗಳೂ ಅನ್ವಯಿಸುತ್ತವೆ.",
-    fieldOccupation:"ಅರ್ಜಿದಾರರ ಉದ್ಯೋಗ",fieldState:"ರಾಜ್ಯದ ನಿವಾಸ",fieldCultivableLand:"ಅಧಿಕೃತ ದಾಖಲೆಗಳಲ್ಲಿರುವ ಕೃಷಿಯೋಗ್ಯ ಭೂಮಿ",emptyResultsTitle:"ಸಂಬಂಧಿತ ಯೋಜನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ",categoryEducation:"ಶಿಕ್ಷಣ",categoryAgriculture:"ಕೃಷಿ",stateKarnataka:"ಕರ್ನಾಟಕ",stateMaharashtra:"ಮಹಾರಾಷ್ಟ್ರ",stateHimachal:"ಹಿಮಾಚಲ ಪ್ರದೇಶ",stateTamilNadu:"ತಮಿಳುನಾಡು",stateKerala:"ಕೇರಳ",stateTelangana:"ತೆಲಂಗಾಣ",stateAndhra:"ಆಂಧ್ರ ಪ್ರದೇಶ",stateDelhi:"ದೆಹಲಿ",stateOther:"ಇತರೆ"
+    fieldOccupation:"ಅರ್ಜಿದಾರರ ಉದ್ಯೋಗ",fieldState:"ರಾಜ್ಯದ ನಿವಾಸ",fieldCultivableLand:"ಅಧಿಕೃತ ದಾಖಲೆಗಳಲ್ಲಿರುವ ಕೃಷಿಯೋಗ್ಯ ಭೂಮಿ",emptyResultsTitle:"ಸಂಬಂಧಿತ ಯೋಜನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ",categoryEducation:"ಶಿಕ್ಷಣ",categoryAgriculture:"ಕೃಷಿ",allIndia:"ಭಾರತದಾದ್ಯಂತ",stateKarnataka:"ಕರ್ನಾಟಕ",stateMaharashtra:"ಮಹಾರಾಷ್ಟ್ರ",stateHimachal:"ಹಿಮಾಚಲ ಪ್ರದೇಶ",stateTamilNadu:"ತಮಿಳುನಾಡು",stateKerala:"ಕೇರಳ",stateTelangana:"ತೆಲಂಗಾಣ",stateAndhra:"ಆಂಧ್ರ ಪ್ರದೇಶ",stateDelhi:"ದೆಹಲಿ",stateOther:"ಇತರೆ"
   },
   hi: {
     brandTag:"सरकारी लाभ — स्पष्ट जानकारी",navHow:"यह कैसे काम करता है",navDiscover:"योजनाएँ खोजें",findSchemes:"योजनाएँ खोजें",
@@ -86,7 +86,7 @@ const translations = {
     statusMatched:"मेल खाता है",statusNotMatched:"मेल नहीं खाता",statusUnknown:"जानकारी आवश्यक",summaryPotential:"सभी दर्ज मानदंड मेल खाते हैं। पूरी आधिकारिक अधिसूचना और अपवर्जन शर्तें जाँचें।",
     summaryNeeds:"कुछ आवश्यक जानकारी उपलब्ध नहीं है।",summaryReview:"पात्रता नियमों का आधिकारिक स्रोत पर मैन्युअल सत्यापन आवश्यक है।",
     errorTitle:"खोज पूरी नहीं हो सकी।",errorMessage:"कृपया अपना इंटरनेट कनेक्शन जाँचकर फिर प्रयास करें।",noLand:"नहीं",farmerLandHint:"PM-KISAN के लिए भूमि-धारिता सत्यापन आवश्यक है, इसलिए यह प्रश्न दिखता है। अन्य अपवर्जन शर्तें भी लागू होती हैं।",
-    fieldOccupation:"आवेदक का व्यवसाय",fieldState:"राज्य निवास",fieldCultivableLand:"आधिकारिक रिकॉर्ड में खेती योग्य भूमि",emptyResultsTitle:"कोई संबंधित योजना नहीं मिली",categoryEducation:"शिक्षा",categoryAgriculture:"कृषि",stateKarnataka:"कर्नाटक",stateMaharashtra:"महाराष्ट्र",stateHimachal:"हिमाचल प्रदेश",stateTamilNadu:"तमिलनाडु",stateKerala:"केरल",stateTelangana:"तेलंगाना",stateAndhra:"आंध्र प्रदेश",stateDelhi:"दिल्ली",stateOther:"अन्य"
+    fieldOccupation:"आवेदक का व्यवसाय",fieldState:"राज्य निवास",fieldCultivableLand:"आधिकारिक रिकॉर्ड में खेती योग्य भूमि",emptyResultsTitle:"कोई संबंधित योजना नहीं मिली",categoryEducation:"शिक्षा",categoryAgriculture:"कृषि",allIndia:"पूरे भारत में",stateKarnataka:"कर्नाटक",stateMaharashtra:"महाराष्ट्र",stateHimachal:"हिमाचल प्रदेश",stateTamilNadu:"तमिलनाडु",stateKerala:"केरल",stateTelangana:"तेलंगाना",stateAndhra:"आंध्र प्रदेश",stateDelhi:"दिल्ली",stateOther:"अन्य"
   }
 };
 
@@ -113,7 +113,7 @@ function applyLanguage(lang) {
     "JanSethu — Find the support meant for you";
   if (lastPayload) renderResults(lastPayload);
 }
-const stateKeys = {"Karnataka":"stateKarnataka","Maharashtra":"stateMaharashtra","Himachal Pradesh":"stateHimachal","Tamil Nadu":"stateTamilNadu","Kerala":"stateKerala","Telangana":"stateTelangana","Andhra Pradesh":"stateAndhra","Delhi":"stateDelhi","Other":"stateOther"};
+const stateKeys = {"All India":"allIndia","Karnataka":"stateKarnataka","Maharashtra":"stateMaharashtra","Himachal Pradesh":"stateHimachal","Tamil Nadu":"stateTamilNadu","Kerala":"stateKerala","Telangana":"stateTelangana","Andhra Pradesh":"stateAndhra","Delhi":"stateDelhi","Other":"stateOther"};
 function localizedState(state) { return stateKeys[state] ? t(stateKeys[state]) : state; }
 function localizedCategory(category) {
   if (category === "Education") return t("categoryEducation");
