@@ -385,6 +385,27 @@ def search_national_catalog(
         ).fetchall()
     return {"total": total, "limit": limit, "offset": offset, "records": [_record_from_row(row) for row in rows]}
 
+def verified_national_records(region_id: str | None = None, limit: int = 10000) -> list[dict[str, Any]]:
+    """Return verified records for retrieval; regional views also include Central records."""
+    clauses = ["status='verified'"]
+    params: list[Any] = []
+    if region_id:
+        if region_id not in {"india", *REGION_BY_ID.keys()}:
+            raise ValueError("Unknown region_id")
+        if region_id == "india":
+            clauses.append("region_id='india'")
+        else:
+            clauses.append("region_id IN ('india', ?)")
+            params.append(region_id)
+    with connect() as db:
+        rows = db.execute(
+            f"""SELECT data_json FROM national_catalog_records
+                WHERE {' AND '.join(clauses)}
+                ORDER BY updated_at DESC LIMIT ?""",
+            [*params, max(1, min(int(limit), 10000))],
+        ).fetchall()
+    return [_record_from_row(row) for row in rows]
+
 def get_national_record(record_id: str) -> dict[str, Any] | None:
     with connect() as db:
         row = db.execute(
