@@ -21,7 +21,7 @@ LANGUAGE_NAMES = {"en": "English", "kn": "Kannada", "hi": "Hindi"}
 
 def _tokens(value: str) -> set[str]:
     return {
-        token for token in re.findall(r"[^\\W_]+", value.casefold(), flags=re.UNICODE)
+        token for token in re.findall(r"[^\W_]+", value.casefold(), flags=re.UNICODE)
         if len(token) > 1 and token not in STOP_WORDS
     }
 
@@ -113,11 +113,28 @@ def answer_national_question(
     query_tokens = _tokens(query)
     # Recognise an explicitly named State/UT so state-specific procedures are not mixed.
     if not region_id:
-        folded_query = query.casefold()
+        folded_query = " " + re.sub(r"[^\\w]+", " ", query.casefold(), flags=re.UNICODE).strip() + " "
+        translated_aliases = {
+            "karnataka": {"ಕರ್ನಾಟಕ", "कर्नाटक"},
+            "maharashtra": {"महाराष्ट्र"},
+            "tamil-nadu": {"தமிழ்நாடு", "तमिलनाडु"},
+            "telangana": {"తెలంగాణ", "तेलंगाना"},
+            "andhra-pradesh": {"ఆంధ్రప్రదేశ్", "आंध्र प्रदेश"},
+            "kerala": {"കേരളം", "केरल"},
+            "delhi": {"दिल्ली"},
+            "gujarat": {"ગુજરાત", "गुजरात"},
+            "punjab": {"ਪੰਜਾਬ", "पंजाब"},
+            "west-bengal": {"পশ্চিমবঙ্গ", "पश्चिम बंगाल"},
+            "uttar-pradesh": {"उत्तर प्रदेश"},
+            "rajasthan": {"राजस्थान"},
+            "bihar": {"बिहार"},
+            "odisha": {"ଓଡ଼ିଶା", "ओडिशा"},
+        }
         for candidate in sorted(REGION_BY_ID.items(), key=lambda item: len(item[1]["name"]), reverse=True):
             region_key, region_value = candidate
             aliases = {region_value["name"].casefold(), region_key.replace("-", " ")}
-            if any(re.search(r"(?<![a-z])" + re.escape(alias) + r"(?![a-z])", folded_query) for alias in aliases):
+            aliases.update(alias.casefold() for alias in translated_aliases.get(region_key, set()))
+            if any((" " + re.sub(r"[^\\w]+", " ", alias, flags=re.UNICODE).strip() + " ") in folded_query for alias in aliases):
                 region_id = region_key
                 break
     if not query_tokens:
