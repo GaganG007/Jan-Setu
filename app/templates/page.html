@@ -31,13 +31,13 @@
 </section>
 {% elif page_type == "faq" %}
 <section class="content-hero"><div class="section-kicker">JANSETU / FREQUENT QUESTIONS</div><h1>Good questions deserve <em>clear answers.</em></h1><p>Understand what JanSetu does, where information comes from and how to use it responsibly.</p></section><section class="content-body">
-{% for block in blocks %}<article class="content-card"><h2>{{ block.title }}</h2><p>{{ block.text }}</p></article>{% endfor %}
+{% for block in content_blocks %}<article class="content-card"><h2>{{ block.title }}</h2><p>{{ block.text }}</p></article>{% endfor %}
 </section>
 {% elif page_type == "contact" %}
 <section class="content-hero"><div class="section-kicker">WE'RE HERE TO HELP</div><h1>Let's make things <em>clearer.</em></h1><p>Send a question, report an issue or share feedback about the information on JanSetu.</p></section><section class="content-body"><div class="content-card"><h2>Contact JanSetu</h2><p>Do not include Aadhaar numbers, bank details, passwords or other sensitive personal information in your message.</p><form id="contact-form" class="content-form"><label>Your name<input name="name" maxlength="100" autocomplete="name" required></label><label>Email address<input type="email" name="email" maxlength="254" autocomplete="email" required></label><label>What is this about?<select name="subject" required><option value="">Choose a topic</option><option>Question about JanSetu</option><option>Report incorrect information</option><option>Accessibility feedback</option><option>Other feedback</option></select></label><label>Your message<textarea name="message" maxlength="4000" required></textarea></label><div class="sr-only" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div><button class="button button-primary" type="submit">Send message ↗</button><p id="contact-status" class="form-status" role="status" aria-live="polite"></p></form></div></section>
 {% else %}
 <section class="content-hero"><div class="section-kicker">{{ kicker }}</div><h1>{{ heading|safe }}</h1><p>{{ intro }}</p></section><section class="content-body">
-{% for block in blocks %}<article class="content-card"><h2>{{ block.title }}</h2><p>{{ block.text }}</p>{% if block.items %}<ul>{% for item in block.items %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}</article>{% endfor %}
+{% for block in content_blocks %}<article class="content-card"><h2>{{ block.title }}</h2><p>{{ block.text }}</p>{% if block.items %}<ul>{% for item in block.items %}<li>{{ item }}</li>{% endfor %}</ul>{% endif %}</article>{% endfor %}
 {% if page_type == "guides" %}<div id="guides-results" class="directory-grid"><div class="empty-state">Loading published guides…</div></div>{% endif %}
 </section>
 {% endif %}
