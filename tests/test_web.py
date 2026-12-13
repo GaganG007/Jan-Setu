@@ -15,7 +15,7 @@ def test_homepage_loads():
 def test_public_pages_load():
     for path in (
         "/schemes", "/documents", "/search?q=scholarship",
-        "/how-it-works", "/about", "/guides", "/contact",
+        "/how-it-works", "/about", "/guides", "/contact", "/faq",
         "/privacy-policy", "/terms", "/disclaimer", "/accessibility",
     ):
         response = client.get(path)
