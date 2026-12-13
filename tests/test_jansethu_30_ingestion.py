@@ -129,7 +129,7 @@ def test_legacy_scheme_bootstrap_copies_records_into_manual_review(monkeypatch, 
     records = national_catalog.list_admin_national_records(limit=100)
     assert len(records) == len(SEED_SCHEMES)
     expected_verified = {
-        scheme["id"] for scheme in SEED_SCHEMES
+        scheme["id"].casefold() for scheme in SEED_SCHEMES
         if scheme.get("verification_status") == "verified"
         and scheme.get("last_verified")
         and scheme.get("verification_note")
