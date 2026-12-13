@@ -1,6 +1,7 @@
 (() => {
   const regionSelect = document.querySelector("#national-region");
   const assistantRegionSelect = document.querySelector("#assistant-region");
+  const assistantDistrictSelect = document.querySelector("#assistant-district");
   const form = document.querySelector("#national-catalog-form");
   const recordsBox = document.querySelector("#national-records");
   const coverageBox = document.querySelector("#national-coverage");
@@ -47,6 +48,30 @@
     const data = await response.json();
     populateRegionSelect(regionSelect, data.regions || [], "All indexed regions", true);
     populateRegionSelect(assistantRegionSelect, data.regions || [], "Ask me when location is needed", true);
+  }
+
+  async function loadDistricts(regionId) {
+    if (!assistantDistrictSelect) return;
+    assistantDistrictSelect.replaceChildren();
+    const first = document.createElement("option");
+    first.value = "";
+    first.textContent = regionId ? "Select district if applicable" : "Select your State/UT first";
+    assistantDistrictSelect.append(first);
+    assistantDistrictSelect.disabled = !regionId;
+    if (!regionId || regionId === "india") return;
+    try {
+      const response = await fetch("/api/v3/districts?region=" + encodeURIComponent(regionId));
+      if (!response.ok) throw new Error("Could not load districts.");
+      const data = await response.json();
+      (data.districts || []).forEach(district => {
+        const option = document.createElement("option");
+        option.value = district.id;
+        option.textContent = district.name;
+        assistantDistrictSelect.append(option);
+      });
+    } catch (error) {
+      first.textContent = "District options unavailable";
+    }
   }
 
   async function loadCoverage() {
@@ -135,10 +160,12 @@
 
   form.addEventListener("submit", searchCatalog);
   regionSelect.addEventListener("change", () => searchCatalog());
+  assistantRegionSelect.addEventListener("change", () => loadDistricts(assistantRegionSelect.value));
   document.querySelector("#national-type").addEventListener("change", () => searchCatalog());
   loadRegions().then(() => {
     loadCoverage();
     loadSources();
+    loadDistricts(assistantRegionSelect.value);
     searchCatalog();
   }).catch(error => {
     coverageBox.textContent = error.message;
