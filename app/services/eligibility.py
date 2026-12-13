@@ -91,7 +91,7 @@ def evaluate(profile: dict[str, Any], scheme: dict[str, Any]) -> dict[str, Any]:
 
     if failed:
         status, summary = "not_matched", "At least one mandatory condition does not match the profile."
-    elif scheme.get("verification_status") != "verified":
+    elif scheme.get("verification_status", "verified") != "verified":
         status, summary = "needs_review", "The scheme record requires human verification before JanSethu can present an eligibility conclusion."
     elif unknown:
         status, summary = "needs_information", "Some required information is missing. Answer the follow-up questions before assessing this scheme."
