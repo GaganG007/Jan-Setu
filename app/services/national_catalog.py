@@ -588,7 +588,7 @@ def list_national_audit(limit: int = 100) -> list[dict[str, Any]]:
 
 
 def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> dict[str, int]:
-    """Copy 2.1 scheme records into the 3.0 catalogue without auto-verifying them."""
+    """Migrate legacy records, carrying forward only fresh, previously verified evidence."""
     imported = 0
     skipped = 0
     for old in legacy_schemes:
