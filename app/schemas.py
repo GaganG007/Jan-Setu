@@ -67,6 +67,7 @@ class CitizenProfile(BaseModel):
     occupational_group: str | None = None
     vendor_identification: bool | None = None
     covered_by_epfo_esic_nps: bool | None = None
+    unorganised_worker: bool | None = None
 
     model_config = ConfigDict(extra="allow")
 
