@@ -4,6 +4,12 @@
 
 > JanSethu is not a government portal and does not make official eligibility or approval decisions. A "potential match" is a preliminary result against the rules recorded here. Verify the latest official notification and exclusions before applying.
 
+## Premium JanSetu public website
+
+The citizen-facing website now includes a redesigned homepage, cross-catalogue search, schemes and public-service directories, server-rendered detail pages, FAQ, about/how-it-works/contact pages, policy pages, accessibility information, robots.txt and a dynamic sitemap. The frontend uses HTML, CSS and vanilla JavaScript. See [DEPLOYMENT_JANSETU_WEBSITE.md](DEPLOYMENT_JANSETU_WEBSITE.md) for Hostinger deployment and SMTP configuration.
+
+The new directories show only current records that have passed human verification: verified national catalogue records and legacy scheme records whose existing verification is still fresh. Manual-review, outdated and archived legacy entries remain hidden.
+
 ## Included in this build
 
 - Six citizen categories: student, farmer, self-employed, unemployed/job-seeker, employed/worker and senior citizen.
@@ -86,7 +92,7 @@ SQLite is created automatically at `app/data/jansethu.sqlite3` on first launch. 
 
 ## API endpoints
 
-- `GET /` — public website
+- `GET /` — premium public website\n- `GET /schemes`, `/documents`, `/search` — published directories and cross-catalogue search\n- `GET /scheme/{record_id}`, `/document/{record_id}` — server-rendered verified record pages\n- `GET /about`, `/how-it-works`, `/faq`, `/contact` — public information pages\n- `GET /robots.txt`, `/sitemap.xml` — crawler discovery\n- `POST /api/contact` — validated SMTP contact form
 - `GET /health` — application and catalogue health
 - `GET /api/schemes` — published scheme records
 - `POST /api/match` — occupation/state filtering, eligibility explanations and separate non-matching results
