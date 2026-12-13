@@ -182,6 +182,42 @@ def initialize_national_catalog() -> None:
                 details_json TEXT NOT NULL DEFAULT '{}',
                 created_at TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS national_location_units (
+                lgd_code TEXT PRIMARY KEY,
+                unit_type TEXT NOT NULL,
+                name_english TEXT NOT NULL,
+                name_local TEXT,
+                region_id TEXT NOT NULL,
+                district_lgd_code TEXT,
+                district_id TEXT,
+                district_name TEXT,
+                parent_lgd_code TEXT,
+                source_id TEXT NOT NULL,
+                source_dataset_title TEXT NOT NULL,
+                source_url TEXT NOT NULL,
+                source_updated_on TEXT,
+                status TEXT NOT NULL,
+                data_json TEXT NOT NULL,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL,
+                last_verified TEXT
+            );
+            CREATE INDEX IF NOT EXISTS idx_location_region_type_status
+                ON national_location_units(region_id, unit_type, status);
+            CREATE INDEX IF NOT EXISTS idx_location_district_status
+                ON national_location_units(district_id, status);
+            CREATE TABLE IF NOT EXISTS national_location_audit (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                lgd_code TEXT NOT NULL,
+                actor TEXT NOT NULL,
+                action TEXT NOT NULL,
+                old_value_json TEXT,
+                new_value_json TEXT,
+                reviewer_note TEXT NOT NULL DEFAULT '',
+                created_at TEXT NOT NULL
+            );
+            CREATE INDEX IF NOT EXISTS idx_location_audit_code
+                ON national_location_audit(lgd_code, created_at);
             """
         )
         now = _now()
