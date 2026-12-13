@@ -699,6 +699,7 @@ def bootstrap_curated_national_records(records: list[dict[str, Any]]) -> dict[st
     updated = 0
     skipped = 0
     metadata_fields = {"translations", "aliases", "district_aliases", "languages", "tags"}
+    non_substantive_fields = metadata_fields | {"status", "last_verified", "review_note", "verification_evidence_url"}
     for raw in records:
         try:
             record = validate_national_record(raw)
@@ -710,8 +711,8 @@ def bootstrap_curated_national_records(records: list[dict[str, Any]]) -> dict[st
                 ).fetchone()
             if existing:
                 old_data = json.loads(existing["data_json"])
-                old_core = {key: value for key, value in old_data.items() if key not in metadata_fields}
-                new_core = {key: value for key, value in record.items() if key not in metadata_fields}
+                old_core = {key: value for key, value in old_data.items() if key not in non_substantive_fields}
+                new_core = {key: value for key, value in record.items() if key not in non_substantive_fields}
                 if old_core == new_core:
                     merged = dict(old_data)
                     for field in metadata_fields:
