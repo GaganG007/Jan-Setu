@@ -54,7 +54,14 @@ def _normalise_record(raw: dict[str, Any], source_id: str, mapping: dict[str, st
         record = {target: _get_path(raw, source_path) for target, source_path in mapping.items()}
         record["record_type"] = record.get("record_type") or default_type
         external_id = str(record.get("external_id") or record.get("id") or "").strip()
-        record["id"] = str(record.get("id") or f"{source_id}-{_slug(external_id or str(record.get('title') or 'record'))}")
+        mapped_id = str(record.get("id") or "").strip()
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+){1,10}", mapped_id):
+            source_slug = _slug(source_id)[:40]
+            external_slug = _slug(external_id or str(record.get("title") or "record"))[:48]
+            record["external_id"] = external_id or None
+            record["id"] = f"{source_slug}-{external_slug}"
+        else:
+            record["id"] = mapped_id
         state_value = record.get("region_id") or record.get("state")
         if not record.get("region_id") and state_value:
             state_folded = str(state_value).strip().casefold()
