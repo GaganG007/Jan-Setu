@@ -102,6 +102,17 @@ SOURCE_DIRECTORY: list[dict[str, Any]] = [
         "integration_status": "dataset_by_dataset",
         "notes": "Use only datasets with relevant metadata, terms and provenance; it is not treated as a complete scheme directory.",
     },
+    {
+        "id": "lgd",
+        "name": "Local Government Directory — Ministry of Panchayati Raj",
+        "source_type": "administrative_geography",
+        "website_url": "https://lgdirectory.gov.in/",
+        "documentation_url": "https://data.gov.in/catalog/local-government-directory-lgd",
+        "publisher": "Ministry of Panchayati Raj, Government of India",
+        "coverage": "Official LGD codes for States, districts, sub-districts, villages, Panchayats, local bodies and wards",
+        "integration_status": "official_dataset_import",
+        "notes": "Use the official OGD/LGD exports, record the dataset update date and import in manageable batches. LGD codes establish administrative identity and hierarchy, not the eligibility or process of a government scheme/service. The OGD catalogue states monthly updates.",
+    },
 ]
 
 def _now() -> str:
