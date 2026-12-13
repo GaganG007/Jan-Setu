@@ -2,6 +2,9 @@ import json
 import os
 import re
 import secrets
+import smtplib
+import time
+from email.message import EmailMessage
 from pathlib import Path
 from typing import Any
 from urllib.parse import urlparse
@@ -148,6 +151,206 @@ def require_admin(
     if not (valid_user and valid_password):
         raise HTTPException(status_code=401, detail="Invalid admin credentials", headers={"WWW-Authenticate": "Basic"})
     return username
+
+
+# Public-facing information pages and contact form.
+_CONTACT_ATTEMPTS: dict[str, list[float]] = {}
+
+def _public_page(request: Request, page_type: str, title: str, description: str,
+                 heading: str, intro: str, kicker: str = "JANSETU / CITIZEN INFORMATION",
+                 blocks: list[dict[str, Any]] | None = None):
+    regions = list_regions()
+    return templates.TemplateResponse(
+        request=request, name="page.html",
+        context={
+            "page_type": page_type, "title": title, "description": description,
+            "canonical": str(request.base_url).rstrip("/") + request.url.path,
+            "heading": heading, "intro": intro, "kicker": kicker,
+            "regions": regions, "blocks": blocks or [],
+        },
+    )
+
+@app.get("/schemes", response_class=HTMLResponse)
+async def schemes_page(request: Request):
+    return _public_page(request, "schemes", "Explore Government Schemes",
+        "Explore published central and state government scheme information, eligibility, required documents and official application sources.",
+        "Find support that may <em>fit your situation.</em>",
+        "Explore published scheme information by topic and region. Each public listing is drawn from records that have passed the catalogue's verification workflow.",
+        "DISCOVER / GOVERNMENT SCHEMES")
+
+@app.get("/documents", response_class=HTMLResponse)
+async def documents_page(request: Request):
+    return _public_page(request, "documents", "Government Documents and Services",
+        "Find published government service guides, document requirements and official application steps across India.",
+        "Documents and services, <em>made clearer.</em>",
+        "Explore published public-service guides and understand the documents, steps and official channels involved. Requirements can vary by state and authority.",
+        "EXPLORE / DOCUMENT GUIDES")
+
+@app.get("/scheme/{record_id}", response_class=HTMLResponse)
+async def scheme_detail_page(request: Request, record_id: str):
+    return _public_page(request, "record", "Scheme details",
+        "Understand scheme information, possible eligibility, documents and official application sources.",
+        "Scheme details", "Review the published information and confirm current requirements with the responsible department.",
+        "JANSETU / SCHEME DETAILS")
+
+@app.get("/document/{record_id}", response_class=HTMLResponse)
+async def document_detail_page(request: Request, record_id: str):
+    return _public_page(request, "record", "Service guide",
+        "Understand public-service requirements, documents and application steps.",
+        "Service guide", "Review the published information and confirm current requirements with the responsible authority.",
+        "JANSETU / DOCUMENT GUIDE")
+
+@app.get("/how-it-works", response_class=HTMLResponse)
+async def how_it_works_page(request: Request):
+    return _public_page(request, "info", "How JanSetu Works",
+        "Learn how JanSetu helps citizens discover schemes, understand requirements and find official next steps.",
+        "A clearer path from question <em>to next step.</em>",
+        "JanSetu brings public information together and explains it in everyday language. It helps you prepare; official departments remain responsible for eligibility decisions and applications.",
+        "THE JANSETU APPROACH", [
+            {"title":"01 — Discover", "text":"Explore scheme and service information by topic and region. You can also use the scheme finder to compare your basic circumstances with published criteria."},
+            {"title":"02 — Understand", "text":"Read plain-language summaries, possible eligibility conditions, document lists and application steps. Missing information is identified where the catalogue supports it."},
+            {"title":"03 — Prepare and continue", "text":"Use preparation checklists, review source links and continue through the responsible official department or service portal. JanSetu does not submit applications on your behalf."},
+            {"title":"A note about eligibility", "text":"A possible match is not an official eligibility decision or a guarantee of benefits. Departments may apply additional rules, document checks and current notifications."},
+        ])
+
+@app.get("/about", response_class=HTMLResponse)
+async def about_page(request: Request):
+    return _public_page(request, "info", "About JanSetu",
+        "Learn about JanSetu's mission to make government schemes and public-service procedures easier to understand.",
+        "A bridge between people <em>and public services.</em>",
+        "JanSetu is an independent citizen information product built around a simple belief: people should be able to understand the public services available to them without having to decode complicated processes.",
+        "ABOUT / OUR PURPOSE", [
+            {"title":"Our purpose", "text":"Bring scheme discovery, document guidance and application information into one approachable experience."},
+            {"title":"Designed for everyone", "text":"Use clear language, accessible interactions and a mobile-friendly experience so people with different levels of digital confidence can find their next step."},
+            {"title":"Independent and transparent", "text":"JanSetu is not a government department and is not affiliated with any government authority. We link to official sources and encourage citizens to verify current rules before acting."},
+        ])
+
+@app.get("/guides", response_class=HTMLResponse)
+async def guides_page(request: Request):
+    return _public_page(request, "guides", "Citizen Guides",
+        "Browse published JanSetu guides to government schemes and public services.",
+        "Useful information, <em>one clear guide at a time.</em>",
+        "Browse published scheme and service records. New guides appear as information is reviewed and approved.",
+        "LEARN / CITIZEN GUIDES")
+
+@app.get("/contact", response_class=HTMLResponse)
+async def contact_page(request: Request):
+    return _public_page(request, "contact", "Contact JanSetu",
+        "Contact JanSetu with questions, corrections, accessibility feedback or suggestions.",
+        "Let's make things <em>clearer.</em>",
+        "Send a question, report incorrect information or share feedback. Please do not include sensitive identity, banking or account information.",
+        "CONTACT / WE'RE LISTENING")
+
+@app.get("/privacy-policy", response_class=HTMLResponse)
+async def privacy_page(request: Request):
+    return _public_page(request, "info", "Privacy Policy",
+        "Read how JanSetu handles information and protects visitor privacy.",
+        "Your information deserves <em>care.</em>",
+        "This page describes the intended privacy practices for the JanSetu public website. Update it to reflect the exact hosting, analytics and operational tools enabled before public launch.",
+        "POLICIES / PRIVACY", [
+            {"title":"Information you enter", "text":"The scheme finder processes the profile fields you submit to return a result. The current matching flow does not save that profile to a JanSetu account. Contact form messages are transmitted to the configured support mailbox."},
+            {"title":"Sensitive information", "text":"Do not submit Aadhaar numbers, bank details, passwords, OTPs or other sensitive personal information through JanSetu."},
+            {"title":"Cookies and local storage", "text":"The interface may store a theme preference and local preparation checklist state in your browser. Review and disclose any additional analytics or hosting cookies before launch."},
+            {"title":"Contact and requests", "text":"Contact the JanSetu team through the Contact page to ask about a message or privacy concern. Configure a monitored support address before publishing this page."},
+        ])
+
+@app.get("/terms", response_class=HTMLResponse)
+async def terms_page(request: Request):
+    return _public_page(request, "info", "Terms of Use",
+        "Read the terms for using JanSetu's independent citizen information platform.",
+        "A clear understanding <em>before you use JanSetu.</em>",
+        "By using JanSetu, you agree to use the information responsibly and verify important requirements with the responsible authority.",
+        "POLICIES / TERMS", [
+            {"title":"Information, not an official decision", "text":"JanSetu provides general information and guidance. It does not make government decisions, determine final eligibility, issue certificates or submit applications."},
+            {"title":"Verify current requirements", "text":"Rules, fees, dates, documents and application routes may change. Check the latest official notification or contact the responsible department before acting."},
+            {"title":"External services", "text":"Links to external government websites are provided for convenience. Those services are operated by their respective departments and have their own terms and privacy practices."},
+        ])
+
+@app.get("/disclaimer", response_class=HTMLResponse)
+async def disclaimer_page(request: Request):
+    return _public_page(request, "info", "Disclaimer",
+        "Important information about JanSetu's independent status and guidance limitations.",
+        "Independent guidance. <em>Official decisions stay official.</em>",
+        "JanSetu is an independent information product. It is not a government website, department, agency or authorised representative.",
+        "POLICIES / DISCLAIMER", [
+            {"title":"No government affiliation", "text":"JanSetu is not affiliated with, endorsed by or operated by the Government of India or any state or union territory government."},
+            {"title":"No guarantee of eligibility", "text":"Scheme matches and checklists are informational only. Final eligibility, approval, benefit amounts and application outcomes are decided by the responsible authority."},
+            {"title":"Source and freshness", "text":"We aim to link to authoritative sources, but cannot guarantee that every external page is available or that every rule remains unchanged. Check official sources for the latest information."},
+        ])
+
+@app.get("/accessibility", response_class=HTMLResponse)
+async def accessibility_page(request: Request):
+    return _public_page(request, "info", "Accessibility",
+        "Learn about JanSetu's accessibility approach and how to report an access barrier.",
+        "Public information should be <em>accessible to everyone.</em>",
+        "JanSetu aims to provide a clear, keyboard-accessible and responsive experience across devices and screen sizes.",
+        "ACCESSIBILITY / INCLUSION", [
+            {"title":"Our approach", "text":"We aim to use semantic page structure, visible keyboard focus, labelled form controls, readable contrast and reduced-motion support."},
+            {"title":"Language and clarity", "text":"We aim to explain procedures in plain language and progressively expand language support."},
+            {"title":"Report a barrier", "text":"Use the Contact page to tell us which page or interaction was difficult to use. Please avoid including sensitive personal information."},
+        ])
+
+@app.post("/api/contact")
+async def submit_contact(request: Request):
+    origin = request.headers.get("origin")
+    if origin:
+        origin_host = urlparse(origin).netloc.casefold()
+        if not origin_host or origin_host != request.headers.get("host", "").casefold():
+            raise HTTPException(status_code=403, detail="Contact requests must originate from this site.")
+    try:
+        payload = await request.json()
+    except Exception as error:
+        raise HTTPException(status_code=400, detail="Invalid request.") from error
+    if not isinstance(payload, dict):
+        raise HTTPException(status_code=400, detail="Invalid request.")
+    if str(payload.get("website", "")).strip():
+        return {"ok": True}
+    name = str(payload.get("name", "")).strip()
+    email = str(payload.get("email", "")).strip()
+    subject = str(payload.get("subject", "")).strip()
+    message = str(payload.get("message", "")).strip()
+    if not name or len(name) > 100 or not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email) or len(email) > 254:
+        raise HTTPException(status_code=422, detail="Enter a valid name and email address.")
+    if subject not in {"Question about JanSetu", "Report incorrect information", "Accessibility feedback", "Other feedback"}:
+        raise HTTPException(status_code=422, detail="Choose a valid message topic.")
+    if len(message) < 10 or len(message) > 4000:
+        raise HTTPException(status_code=422, detail="Your message must be between 10 and 4,000 characters.")
+    now = time.time()
+    ip = request.client.host if request.client else "unknown"
+    attempts = [stamp for stamp in _CONTACT_ATTEMPTS.get(ip, []) if now - stamp < 3600]
+    if len(attempts) >= 3:
+        raise HTTPException(status_code=429, detail="Too many messages. Please try again later.")
+    attempts.append(now)
+    _CONTACT_ATTEMPTS[ip] = attempts
+    smtp_host = os.getenv("HOSTINGER_SMTP_HOST", "smtp.hostinger.com")
+    smtp_port = int(os.getenv("HOSTINGER_SMTP_PORT", "465"))
+    smtp_user = os.getenv("HOSTINGER_SMTP_USER", "")
+    smtp_password = os.getenv("HOSTINGER_SMTP_PASSWORD", "")
+    recipient = os.getenv("JANSETU_CONTACT_TO", "")
+    sender = os.getenv("JANSETU_CONTACT_FROM", smtp_user)
+    if not all((smtp_host, smtp_user, smtp_password, recipient, sender)):
+        raise HTTPException(status_code=503, detail="The contact service is not configured yet. Please try again later.")
+    mail = EmailMessage()
+    mail["Subject"] = f"JanSetu contact: {subject}"
+    mail["From"] = sender
+    mail["To"] = recipient
+    mail["Reply-To"] = email
+    mail.set_content(f"Name: {name}\nEmail: {email}\nTopic: {subject}\n\nMessage:\n{message}")
+    try:
+        if smtp_port == 465:
+            with smtplib.SMTP_SSL(smtp_host, smtp_port, timeout=15) as server:
+                server.login(smtp_user, smtp_password)
+                server.send_message(mail)
+        else:
+            with smtplib.SMTP(smtp_host, smtp_port, timeout=15) as server:
+                server.ehlo()
+                server.starttls()
+                server.ehlo()
+                server.login(smtp_user, smtp_password)
+                server.send_message(mail)
+    except (OSError, smtplib.SMTPException) as error:
+        raise HTTPException(status_code=502, detail="We could not send your message right now. Please try again later.") from error
+    return {"ok": True, "message": "Message sent."}
 
 @app.get("/", response_class=HTMLResponse)
 async def home(request: Request):
