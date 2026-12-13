@@ -694,20 +694,44 @@ def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> dict[str, 
 
 
 def bootstrap_curated_national_records(records: list[dict[str, Any]]) -> dict[str, int]:
-    """Load source-reviewed seed records once; all subsequent edits require re-review."""
+    """Load source-reviewed seed records; only non-substantive metadata refreshes bypass re-review."""
     imported = 0
+    updated = 0
     skipped = 0
+    metadata_fields = {"translations", "aliases", "district_aliases", "languages", "tags"}
     for raw in records:
         try:
             record = validate_national_record(raw)
             with connect() as db:
-                exists = db.execute(
-                    "SELECT 1 FROM national_catalog_records WHERE record_id=?",
+                existing = db.execute(
+                    """SELECT data_json, verification_status, last_verified
+                       FROM national_catalog_records WHERE record_id=?""",
                     (record["id"],),
                 ).fetchone()
-            if exists:
-                skipped += 1
+            if existing:
+                old_data = json.loads(existing["data_json"])
+                old_core = {key: value for key, value in old_data.items() if key not in metadata_fields}
+                new_core = {key: value for key, value in record.items() if key not in metadata_fields}
+                if old_core == new_core:
+                    merged = dict(old_data)
+                    for field in metadata_fields:
+                        if field in record:
+                            merged[field] = record[field]
+                    if any(old_data.get(field) != merged.get(field) for field in metadata_fields):
+                        with connect() as db:
+                            db.execute(
+                                """UPDATE national_catalog_records
+                                   SET data_json=?, updated_at=? WHERE record_id=?""",
+                                (json.dumps(merged, ensure_ascii=False), _now(), record["id"]),
+                            )
+                        updated += 1
+                    else:
+                        skipped += 1
+                else:
+                    # Substantive seed changes are never silently accepted as verified.
+                    skipped += 1
                 continue
+
             saved = save_national_record(
                 record,
                 "curated-seed",
@@ -730,4 +754,4 @@ def bootstrap_curated_national_records(records: list[dict[str, Any]]) -> dict[st
                 skipped += 1
         except (ValueError, TypeError, KeyError):
             skipped += 1
-    return {"imported": imported, "skipped": skipped}
+    return {"imported": imported, "updated": updated, "skipped": skipped}
