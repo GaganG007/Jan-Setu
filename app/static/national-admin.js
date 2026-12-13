@@ -85,6 +85,7 @@
       lastPreview = payload;
       lastPreviewFingerprint = JSON.stringify(payload);
       previewKind = "manual";
+      $("national-import-commit").textContent = "Commit valid rows to review queue";
       const result = await requestJson("/api/admin/v3/ingest","POST",payload);
       renderImportReport(result);
       await loadRuns();
@@ -120,6 +121,10 @@
   async function previewMyScheme() {
     const button = $("national-myscheme-preview");
     button.disabled = true;
+    lastPreview = null;
+    lastPreviewFingerprint = null;
+    previewKind = "myscheme";
+    $("national-import-commit").disabled = true;
     resultBox.textContent = "Contacting the configured, publisher-authorised myScheme endpoint…";
     try {
       const result = await requestJson("/api/admin/v3/ingest/myscheme","POST",{dry_run:true});
