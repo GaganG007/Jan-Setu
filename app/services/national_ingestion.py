@@ -351,6 +351,7 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
     total_bytes = 0
     pages_read = 0
     page_signatures: set[str] = set()
+    pagination_complete = not bool(page_param)
     for page_index in range(max_pages if page_param else 1):
         page_url = endpoint
         if page_param:
@@ -376,6 +377,7 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
         records = _extract_api_records(payload, response_path)
         pages_read += 1
         if not records:
+            pagination_complete = True
             break
         page_signature = hashlib.sha256(
             json.dumps(records, sort_keys=True, ensure_ascii=False).encode("utf-8")
@@ -388,14 +390,19 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
         all_records.extend(records)
 
         if not page_param:
+            pagination_complete = True
             break
         if has_more_path:
             has_more = bool(_get_path(payload, has_more_path))
             if not has_more:
+                pagination_complete = True
                 break
+            page += 1
+            continue
         if next_page_path:
             next_value = _get_path(payload, next_page_path)
             if next_value in (None, "", False):
+                pagination_complete = True
                 break
             try:
                 page = int(next_value)
@@ -403,9 +410,15 @@ def sync_myscheme(actor: str, dry_run: bool = True) -> dict[str, Any]:
                 raise ValueError("MYSCHEME_NEXT_PAGE_PATH must point to a numeric next-page value") from error
             continue
         if page_size_param and len(records) < page_size:
+            pagination_complete = True
             break
         page += 1
 
+    if not pagination_complete:
+        raise ValueError(
+            "myScheme pagination reached MYSCHEME_MAX_PAGES before the provider confirmed the final page; "
+            "increase the configured limit only after confirming the provider's pagination contract."
+        )
     if not all_records:
         raise ValueError("The configured myScheme API returned no scheme records")
     mapping = _read_dotenv_json("MYSCHEME_FIELD_MAP")
