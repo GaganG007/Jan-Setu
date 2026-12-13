@@ -1,11 +1,3 @@
-const form = document.querySelector("#profile");
-const results = document.querySelector("#results");
-const languageSelect = document.querySelector("#lang");
-const occupationSelect = document.querySelector("#occupation");
-const farmerExtra = { hidden: true };
-let currentLanguage = localStorage.getItem("jansethu-language") || "en";
-let lastPayload = null;
-
 const translations = {
   en: {
     brandTag:"PUBLIC BENEFITS, MADE CLEAR",navHow:"How it works",navDiscover:"Discover schemes",findSchemes:"Find schemes",
@@ -90,192 +82,9 @@ const translations = {
   }
 };
 
-function t(key) {
-  return (translations[currentLanguage] && translations[currentLanguage][key]) || translations.en[key] || key;
-}
-function escapeHtml(value) {
-  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
-}
-function applyLanguage(lang) {
-  currentLanguage = translations[lang] ? lang : "en";
-  localStorage.setItem("jansethu-language", currentLanguage);
-  languageSelect.value = currentLanguage;
-  document.documentElement.lang = currentLanguage;
-  document.querySelectorAll("[data-i18n]").forEach(el => {
-    const value = t(el.dataset.i18n);
-    if (value) el.textContent = value;
-  });
-  document.querySelectorAll("[data-i18n-placeholder]").forEach(el => {
-    el.placeholder = t(el.dataset.i18nPlaceholder);
-  });
-  document.title = currentLanguage === "kn" ? "ಜನಸೇತು — ನಿಮಗೆ ಹೊಂದುವ ಸೌಲಭ್ಯಗಳನ್ನು ಹುಡುಕಿ" :
-    currentLanguage === "hi" ? "जनसेतु — अपने लिए उपयुक्त सहायता खोजें" :
-    "JanSethu — Find the support meant for you";
-  if (lastPayload) renderResults(lastPayload);
-}
-const stateKeys = {"All India":"allIndia","Karnataka":"stateKarnataka","Maharashtra":"stateMaharashtra","Himachal Pradesh":"stateHimachal","Tamil Nadu":"stateTamilNadu","Kerala":"stateKerala","Telangana":"stateTelangana","Andhra Pradesh":"stateAndhra","Delhi":"stateDelhi","Other":"stateOther"};
-function localizedState(state) { return stateKeys[state] ? t(stateKeys[state]) : state; }
-function localizedCategory(category) {
-  if (category === "Education") return t("categoryEducation");
-  if (category === "Agriculture") return t("categoryAgriculture");
-  return category;
-}
-function localizedScheme(scheme, field) {
-  const local = scheme.translations && scheme.translations[currentLanguage];
-  return local && local[field] ? local[field] : scheme[field];
-}
-function renderResults(payload) {
-  if (!payload.results || payload.results.length === 0) {
-    const message = payload.message_key === "complete_profile" ? t("completeProfile") :
-      payload.message_key === "no_catalogue" ? t("noCatalogue") : t("noPotential");
-    results.innerHTML = "<div class='empty-icon'>✳</div><h3>" + escapeHtml(t("emptyResultsTitle")) + "</h3><p>" + escapeHtml(message) + "</p>";
-    return;
-  }
-  const cards = payload.results.map(item => {
-    const s = item.scheme, e = item.eligibility;
-    const statusKey = e.status === "potential_match" ? "potentialMatch" : e.status === "needs_information" ? "needsInformation" : "manualReview";
-    const summaryKey = e.status === "potential_match" ? "summaryPotential" : e.status === "needs_information" ? "summaryNeeds" : "summaryReview";
-    const checks = (e.checks || []).map(check => {
-      const labelKey = check.field === "occupation" ? "fieldOccupation" : check.field === "state" ? "fieldState" : check.field === "cultivable_land" ? "fieldCultivableLand" : null;
-      const status = check.status === "matched" ? t("statusMatched") : check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
-      return "<li>" + escapeHtml(labelKey ? t(labelKey) : check.label) + ": " + escapeHtml(status) + "</li>";
-    }).join("");
-    const documents = (localizedScheme(s,"documents") || []).map(value => "<li>" + escapeHtml(value) + "</li>").join("");
-    const steps = (localizedScheme(s,"steps") || []).map(value => "<li>" + escapeHtml(value) + "</li>").join("");
-    const name = localizedScheme(s,"name") || s.name;
-    const description = localizedScheme(s,"description") || s.description;
-    const verification = localizedScheme(s,"verification") || s.verification;
-    const benefits = localizedScheme(s,"benefits") || s.benefits;
-    return "<article class='result-card'><span class='pill " + (e.status !== "potential_match" ? "warn" : "") + "'>" + escapeHtml(t(statusKey)) + "</span><h4>" + escapeHtml(name) + "</h4><p>" + escapeHtml(localizedState(s.state)) + " · " + escapeHtml(localizedCategory(s.category)) + "</p><p>" + escapeHtml(description || "") + "</p><p><b>" + escapeHtml(benefits || "") + "</b></p><p class='verification-note'>" + escapeHtml(verification || "") + "</p><a class='source' target='_blank' rel='noopener' href='" + escapeHtml(s.source) + "'>" + escapeHtml(t("officialSource")) + "</a><details><summary>" + escapeHtml(t("viewDetails")) + "</summary><ul>" + checks + "</ul><p><b>" + escapeHtml(t("documents")) + "</b></p><ul>" + documents + "</ul><p><b>" + escapeHtml(t("applicationGuidance")) + "</b></p><ol>" + steps + "</ol></details></article>";
-  }).join("");
-  results.innerHTML = "<div class='eyebrow'>" + escapeHtml(t("resultsTitle")) + "</div><h3>" + escapeHtml(t("resultsTitle")) + "</h3><p>" + escapeHtml(t("resultsIntro")) + "</p>" + cards;
-}
-
-document.querySelector("#theme").addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  localStorage.setItem("jansethu-theme", document.body.classList.contains("dark") ? "dark" : "light");
-});
-if (localStorage.getItem("jansethu-theme") === "dark") document.body.classList.add("dark");
-languageSelect.addEventListener("change", event => applyLanguage(event.target.value));
-occupationSelect.addEventListener("change", () => {
-  const isFarmer = occupationSelect.value === "farmer";
-  farmerExtra.hidden = !isFarmer;
-  if (!isFarmer) document.querySelector("#cultivable-land").value = "";
-});
-form.addEventListener("submit", async event => {
-  event.preventDefault();
-  if (!form.reportValidity()) return;
-  const data = Object.fromEntries(new FormData(form));
-  if (data.age === "") delete data.age; else if (data.age !== undefined) data.age = Number(data.age);
-  Object.keys(data).forEach(key => { if (data[key] === "") delete data[key]; });
-  results.innerHTML = "<p>" + escapeHtml(t("checking")) + "</p>";
-  try {
-    const response = await fetch("/api/match", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({profile:data})
-    });
-    if (!response.ok) throw new Error("Request failed");
-    lastPayload = await response.json();
-    renderResults(lastPayload);
-  } catch (error) {
-    results.innerHTML = "<h3>" + escapeHtml(t("errorTitle")) + "</h3><p>" + escapeHtml(t("errorMessage")) + "</p>";
-  }
-});
-applyLanguage(currentLanguage);
-farmerExtra.hidden = occupationSelect.value !== "farmer";
-
 Object.assign(translations.en, {"additionalQuestions":"A FEW MORE DETAILS","enterValue":"Enter a value","emptyResultsTitle":"Your discovery starts here.","officialApplication":"Official application","eligibilityChecks":"Eligibility checks","readinessError":"Could not load the readiness checklist. Please retry.","noCatalogue":"No schemes in the current catalogue match this occupation and state.","noPotential":"No possible matches were found from the information provided."});
 Object.assign(translations.kn, {"additionalQuestions":"ಇನ್ನಷ್ಟು ಕೆಲವು ವಿವರಗಳು","enterValue":"ಮೌಲ್ಯ ನಮೂದಿಸಿ","emptyResultsTitle":"ನಿಮ್ಮ ಹುಡುಕಾಟ ಇಲ್ಲಿಂದ ಪ್ರಾರಂಭವಾಗುತ್ತದೆ.","officialApplication":"ಅಧಿಕೃತ ಅರ್ಜಿ","eligibilityChecks":"ಅರ್ಹತಾ ಪರಿಶೀಲನೆಗಳು","readinessError":"ಅರ್ಜಿ ಸಿದ್ಧತಾ ಪಟ್ಟಿಯನ್ನು ಲೋಡ್ ಮಾಡಲು ಸಾಧ್ಯವಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.","noCatalogue":"ಈ ಉದ್ಯೋಗ ಮತ್ತು ರಾಜ್ಯಕ್ಕೆ ಪ್ರಸ್ತುತ ಪಟ್ಟಿಯಲ್ಲಿ ಯೋಜನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ.","noPotential":"ನೀಡಿದ ಮಾಹಿತಿಯ ಆಧಾರದ ಮೇಲೆ ಹೊಂದುವ ಸಾಧ್ಯತೆಯಿರುವ ಯೋಜನೆಗಳು ಕಂಡುಬಂದಿಲ್ಲ."});
 Object.assign(translations.hi, {"additionalQuestions":"कुछ और जानकारी","enterValue":"मान दर्ज करें","emptyResultsTitle":"आपकी खोज यहाँ से शुरू होती है।","officialApplication":"आधिकारिक आवेदन","eligibilityChecks":"पात्रता जाँच","readinessError":"आवेदन तैयारी सूची लोड नहीं हो सकी। कृपया फिर प्रयास करें।","noCatalogue":"इस व्यवसाय और राज्य के लिए वर्तमान सूची में कोई योजना नहीं मिली।","noPotential":"दी गई जानकारी के आधार पर कोई संभावित मिलान नहीं मिला।"});
-
-// JanSethu 2.0 interactive profile, eligibility passport and readiness layer.
-const dynamicFields = document.querySelector("#dynamic-fields");
-const readinessDialog = document.querySelector("#readiness-dialog");
-const readinessContent = document.querySelector("#readiness-content");
-const booleanFields = new Set([
-  "class12_top_percentile","regular_course","diploma_course","post_class12_gap","other_scholarship",
-  "course_after_class12","full_time_course","institution_notified","admission_via_cap",
-  "landholding_farmer_family","institutional_landholder","income_tax_payer","constitutional_post_holder",
-  "government_employee_excluded","professional_practice_excluded","crop_in_notified_list","area_notified",
-  "insurable_interest","cultivation_document_available","agricultural_activity","cultivable_land_verified",
-  "new_enterprise","prior_government_subsidy","education_class8","street_vendor","certificate_of_vending",
-  "ulb_survey_identified","rural_resident","poor_household_identified","special_group","indian_national",
-  "job_role_eligible","unemployed","establishment_covered","establishment_covered_esic","disability",
-  "bpl_household","age_related_disability","senior_income_eligible","other_pension","covered_by_epfo_esic_nps"
-]);
-const numberFields = new Set([
-  "annual_family_income","monthly_income","family_beneficiaries","previous_semester_attendance",
-  "education_gap_years","project_cost","monthly_wages"
-]);
-const profileQuestionSets = {
-  student: [
-    ["social_category","qSocialCategory","select",[["SC","SC"],["ST","ST"],["OBC","OBC"],["EBC","EBC"],["EWS","EWS"],["General","General"]]],
-    ["economic_category","qEconomicCategory","select",[["EBC","EBC"],["EWS","EWS"],["General","General"]]],
-    ["annual_family_income","qAnnualIncome","number"],
-    ["class12_top_percentile","qTopPercentile","boolean"],
-    ["regular_course","qRegularCourse","boolean"],
-    ["diploma_course","qDiplomaCourse","boolean"],
-    ["post_class12_gap","qPostClass12Gap","boolean"],
-    ["other_scholarship","qOtherScholarship","boolean"],
-    ["course_after_class12","qCourseAfter12","boolean"],
-    ["full_time_course","qFullTimeCourse","boolean"],
-    ["institution_notified","qNotifiedInstitution","boolean"],
-    ["admission_via_cap","qAdmissionCAP","boolean"],
-    ["family_beneficiaries","qFamilyBeneficiaries","number"],
-    ["previous_semester_attendance","qAttendance","number"],
-    ["education_gap_years","qEducationGap","number"],
-    ["institution_type","qInstitutionType","select",[["government","Government"],["aided","Aided"],["private","Private"],["deemed_university","Deemed university"],["self_financed","Self-financed"]]]
-  ],
-  farmer: [
-    ["landholding_farmer_family","qLandholding","boolean"],
-    ["institutional_landholder","qInstitutionalLand","boolean"],
-    ["income_tax_payer","qTaxPayer","boolean"],
-    ["constitutional_post_holder","qConstitutionalPost","boolean"],
-    ["government_employee_excluded","qGovEmployee","boolean"],
-    ["professional_practice_excluded","qProfessional","boolean"],
-    ["crop_in_notified_list","qNotifiedCrop","boolean"],
-    ["area_notified","qNotifiedArea","boolean"],
-    ["insurable_interest","qInsurableInterest","boolean"],
-    ["cultivation_document_available","qCultivationProof","boolean"],
-    ["farmer_type","qFarmerType","select",[["owner_cultivator","Owner cultivator"],["tenant_farmer","Tenant farmer"],["oral_lessee","Oral lessee"],["sharecropper","Sharecropper"],["farmer_jlg","Farmer JLG"]]],
-    ["agricultural_activity","qAgriculturalActivity","boolean"],
-    ["cultivable_land_verified","qVerifiedLand","boolean"]
-  ],
-  self_employed: [
-    ["new_enterprise","qNewEnterprise","boolean"],
-    ["prior_government_subsidy","qPriorSubsidy","boolean"],
-    ["project_type","qProjectType","select",[["manufacturing","Manufacturing"],["service","Service / business"]]],
-    ["project_cost","qProjectCost","number"],
-    ["education_class8","qClass8","boolean"],
-    ["street_vendor","qStreetVendor","boolean"],
-    ["certificate_of_vending","qVendorCertificate","boolean"],
-    ["ulb_survey_identified","qULBSurvey","boolean"],
-    ["monthly_income","qMonthlyIncome","number"],
-    ["covered_by_epfo_esic_nps","qCoveredBySocialSecurity","boolean"]
-  ],
-  unemployed: [
-    ["unemployed","qCurrentlyUnemployed","boolean"],
-    ["rural_resident","qRuralResident","boolean"],
-    ["poor_household_identified","qPoorHousehold","boolean"],
-    ["special_group","qSpecialGroup","boolean"],
-    ["indian_national","qIndianNational","boolean"],
-    ["job_role_eligible","qJobRoleEligible","boolean"]
-  ],
-  employed: [
-    ["establishment_covered","qEPFCovered","boolean"],
-    ["monthly_wages","qMonthlyWages","number"],
-    ["establishment_covered_esic","qESICCovered","boolean"],
-    ["disability","qDisability","boolean"]
-  ],
-  senior_citizen: [
-    ["bpl_household","qBPL","boolean"],
-    ["age_related_disability","qAgeRelatedDisability","boolean"],
-    ["senior_income_eligible","qSeniorIncome","boolean"],
-    ["other_pension","qOtherPension","boolean"],
-    ["occupational_group","qSeniorOccupation","select",[["small_farmer","Small farmer"],["marginal_farmer","Marginal farmer"],["agricultural_labourer","Agricultural labourer"],["weaver","Weaver"],["unorganised_worker","Unorganised worker"]]]
-  ]
-};
 
 Object.assign(translations.en, {
   navAssistant:"Ask JanSethu", adminPortal:"Scheme verification admin",
@@ -403,6 +212,32 @@ Object.assign(translations.hi, {
   readinessNotice:"यह केवल आवेदन-तैयारी मार्गदर्शन है। आवेदन से पहले वर्तमान आधिकारिक शर्तें जाँचें।"
 });
 
+const form = document.querySelector("#profile");
+const results = document.querySelector("#results");
+const languageSelect = document.querySelector("#lang");
+const occupationSelect = document.querySelector("#occupation");
+const dynamicFields = document.querySelector("#dynamic-fields");
+const readinessDialog = document.querySelector("#readiness-dialog");
+const readinessContent = document.querySelector("#readiness-content");
+let currentLanguage = localStorage.getItem("jansethu-language") || "en";
+let lastPayload = null;
+
+const booleanFields = new Set([
+  "class12_top_percentile","regular_course","diploma_course","post_class12_gap","other_scholarship",
+  "course_after_class12","full_time_course","institution_notified","admission_via_cap",
+  "landholding_farmer_family","institutional_landholder","income_tax_payer","constitutional_post_holder",
+  "government_employee_excluded","professional_practice_excluded","crop_in_notified_list","area_notified",
+  "insurable_interest","cultivation_document_available","agricultural_activity","cultivable_land_verified",
+  "new_enterprise","prior_government_subsidy","education_class8","street_vendor","certificate_of_vending",
+  "ulb_survey_identified","rural_resident","poor_household_identified","special_group","indian_national",
+  "job_role_eligible","unemployed","establishment_covered","establishment_covered_esic","disability",
+  "bpl_household","age_related_disability","senior_income_eligible","other_pension","covered_by_epfo_esic_nps"
+]);
+const numberFields = new Set([
+  "annual_family_income","monthly_income","family_beneficiaries","previous_semester_attendance",
+  "education_gap_years","project_cost","monthly_wages"
+]);
+
 const fieldLabels = {
   occupation:"fieldOccupation",state:"fieldState",landholding_farmer_family:"qLandholding",
   institutional_landholder:"qInstitutionalLand",income_tax_payer:"qTaxPayer",
@@ -474,23 +309,97 @@ const profileQuestionSets = {
   ]
 };
 
+const optionTranslations = {
+  "Government":{kn:"ಸರ್ಕಾರಿ",hi:"सरकारी"},
+  "Aided":{kn:"ಅನುದಾನಿತ",hi:"अनुदानित"},
+  "Private":{kn:"ಖಾಸಗಿ",hi:"निजी"},
+  "Deemed university":{kn:"ಪರಿಗಣಿತ ವಿಶ್ವವಿದ್ಯಾಲಯ",hi:"मानित विश्वविद्यालय"},
+  "Self-financed":{kn:"ಸ್ವಯಂ ಹಣಕಾಸು",hi:"स्व-वित्तपोषित"},
+  "Manufacturing":{kn:"ಉತ್ಪಾದನೆ",hi:"विनिर्माण"},
+  "Service / business":{kn:"ಸೇವೆ / ವ್ಯಾಪಾರ",hi:"सेवा / व्यवसाय"},
+  "Owner cultivator":{kn:"ಸ್ವಂತ ಭೂಮಿಯಲ್ಲಿ ಕೃಷಿ ಮಾಡುವವರು",hi:"स्वयं खेती करने वाले"},
+  "Tenant farmer":{kn:"ಗುತ್ತಿಗೆ ರೈತ",hi:"किरायेदार किसान"},
+  "Oral lessee":{kn:"ಮೌಖಿಕ ಗುತ್ತಿಗೆದಾರ",hi:"मौखिक पट्टेदार"},
+  "Sharecropper":{kn:"ಪಾಲು ಬೆಳೆಗಾರ",hi:"बटाईदार"},
+  "Farmer JLG":{kn:"ರೈತ ಜಂಟಿ ಹೊಣೆಗಾರಿಕೆ ಗುಂಪು",hi:"किसान संयुक्त देयता समूह"},
+  "Small farmer":{kn:"ಸಣ್ಣ ರೈತ",hi:"लघु किसान"},
+  "Marginal farmer":{kn:"ಅತಿಸಣ್ಣ ರೈತ",hi:"सीमांत किसान"},
+  "Agricultural labourer":{kn:"ಕೃಷಿ ಕಾರ್ಮಿಕ",hi:"कृषि मज़दूर"},
+  "Weaver":{kn:"ನೇಕಾರ",hi:"बुनकर"},
+  "Unorganised worker":{kn:"ಅಸಂಘಟಿತ ಕಾರ್ಮಿಕ",hi:"असंगठित श्रमिक"}
+};
+
+function t(key) {
+  return (translations[currentLanguage] && translations[currentLanguage][key]) || translations.en[key] || key;
+}
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+}
+function applyLanguage(language) {
+  currentLanguage = translations[language] ? language : "en";
+  localStorage.setItem("jansethu-language", currentLanguage);
+  languageSelect.value = currentLanguage;
+  document.documentElement.lang = currentLanguage;
+  document.querySelectorAll("[data-i18n]").forEach(element => {
+    const value = t(element.dataset.i18n);
+    if (value) element.textContent = value;
+  });
+  document.querySelectorAll("[data-i18n-placeholder]").forEach(element => {
+    element.placeholder = t(element.dataset.i18nPlaceholder);
+  });
+  document.title = currentLanguage === "kn"
+    ? "ಜನಸೇತು — ನಿಮಗೆ ಹೊಂದುವ ಸೌಲಭ್ಯಗಳನ್ನು ಹುಡುಕಿ"
+    : currentLanguage === "hi"
+      ? "जनसेतु — अपने लिए उपयुक्त सहायता खोजें"
+      : "JanSethu — Find the support meant for you";
+  renderConditionalFields();
+  if (lastPayload) renderResults(lastPayload);
+}
+function localSchemeText(scheme, field) {
+  const local = scheme.translations && scheme.translations[currentLanguage];
+  return (local && local[field]) || scheme[field] || "";
+}
+const stateTranslationKeys = {
+  "All India":"allIndia","Karnataka":"stateKarnataka","Maharashtra":"stateMaharashtra",
+  "Himachal Pradesh":"stateHimachal","Tamil Nadu":"stateTamilNadu","Kerala":"stateKerala",
+  "Telangana":"stateTelangana","Andhra Pradesh":"stateAndhra","Delhi":"stateDelhi","Other":"stateOther"
+};
+function localState(value) {
+  return stateTranslationKeys[value] ? t(stateTranslationKeys[value]) : value;
+}
+function localCategory(value) {
+  if (value === "student") return t("student");
+  if (value === "farmer") return t("farmer");
+  if (value === "self_employed") return t("selfEmployed");
+  if (value === "unemployed") return t("unemployed");
+  if (value === "employed") return t("employed");
+  if (value === "senior_citizen") return t("seniorCitizen");
+  return value;
+}
+function localOption(value) {
+  return optionTranslations[value]?.[currentLanguage] || value;
+}
 function renderConditionalFields() {
   if (!dynamicFields) return;
   const category = occupationSelect.value;
   const items = profileQuestionSets[category] || [];
-  dynamicFields.innerHTML = items.length ? "<div class='conditional-heading'>" + escapeHtml(t("additionalQuestions")) + "</div><div class='fields conditional-fields'>" +
-    items.map(([name,label,type,options]) => {
-      const labelText = t(label);
-      let control = "";
-      if (type === "boolean") {
-        control = "<select name='" + name + "'><option value=''>" + escapeHtml(t("chooseAnswer")) + "</option><option value='true'>" + escapeHtml(t("yes")) + "</option><option value='false'>" + escapeHtml(t("no")) + "</option></select>";
-      } else if (type === "number") {
-        control = "<input name='" + name + "' type='number' min='0' step='any' placeholder='" + escapeHtml(t("enterValue")) + "'>";
-      } else {
-        control = "<select name='" + name + "'><option value=''>" + escapeHtml(t("chooseValue")) + "</option>" + (options || []).map(([value,text]) => "<option value='" + escapeHtml(value) + "'>" + escapeHtml(text) + "</option>").join("") + "</select>";
-      }
-      return "<label><span>" + escapeHtml(labelText) + "</span>" + control + "</label>";
-    }).join("") + "</div>" : "";
+  dynamicFields.innerHTML = items.length
+    ? "<div class='conditional-heading'>" + escapeHtml(t("additionalQuestions")) + "</div><div class='fields conditional-fields'>" +
+      items.map(([name,label,type,options]) => {
+        const labelText = t(label);
+        let control = "";
+        if (type === "boolean") {
+          control = "<select name='" + name + "'><option value=''>" + escapeHtml(t("chooseAnswer")) + "</option><option value='true'>" + escapeHtml(t("yes")) + "</option><option value='false'>" + escapeHtml(t("no")) + "</option></select>";
+        } else if (type === "number") {
+          control = "<input name='" + name + "' type='number' min='0' step='any' placeholder='" + escapeHtml(t("enterValue")) + "'>";
+        } else {
+          control = "<select name='" + name + "'><option value=''>" + escapeHtml(t("chooseValue")) + "</option>" +
+            (options || []).map(([value,text]) => "<option value='" + escapeHtml(value) + "'>" + escapeHtml(localOption(text)) + "</option>").join("") +
+            "</select>";
+        }
+        return "<label><span>" + escapeHtml(labelText) + "</span>" + control + "</label>";
+      }).join("") + "</div>"
+    : "";
 }
 function collectProfile() {
   const data = Object.fromEntries(new FormData(form).entries());
@@ -501,84 +410,57 @@ function collectProfile() {
   }
   return data;
 }
-function localSchemeText(scheme, key) {
-  const local = scheme.translations && scheme.translations[currentLanguage];
-  return (local && local[key]) || scheme[key] || "";
-}
 function renderResults(payload) {
   if (!payload.results || payload.results.length === 0) {
-    const message = payload.message_key === "complete_profile" ? t("completeProfile") :
-      payload.message_key === "no_catalogue" ? t("noCatalogue") : t("noRelevant");
-    results.innerHTML = "<div class='empty-icon'>✳</div><h3>" + escapeHtml(t("emptyResultsTitle")) + "</h3><p>" + escapeHtml(message) + "</p>";
+    const message = payload.message_key === "complete_profile" ? t("completeProfile")
+      : payload.message_key === "no_catalogue" ? t("noCatalogue") : t("noRelevant");
+    results.innerHTML = "<div class='empty-icon'>✳</div><h3>" + escapeHtml(t("emptyResultsTitle")) +
+      "</h3><p>" + escapeHtml(message) + "</p>";
     return;
   }
   const cards = payload.results.map(item => {
     const scheme = item.scheme;
     const eligibility = item.eligibility;
-    const statusKey = eligibility.status === "potential_match" ? "potentialMatch" :
-      eligibility.status === "needs_information" ? "needsInformation" :
-      eligibility.status === "needs_review" ? "manualReview" : "notMatched";
+    const statusKey = eligibility.status === "potential_match" ? "potentialMatch"
+      : eligibility.status === "needs_information" ? "needsInformation"
+      : eligibility.status === "needs_review" ? "manualReview" : "notMatched";
+    const summaryKey = eligibility.status === "potential_match" ? "summaryPotential"
+      : eligibility.status === "needs_information" ? "summaryNeeds" : "summaryReview";
     const checks = (eligibility.checks || []).map(check => {
       const label = fieldLabels[check.field] ? t(fieldLabels[check.field]) : (check.label || check.field || "Requirement");
-      const status = check.status === "matched" ? t("statusMatched") :
-        check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
-      return "<li class='check-" + escapeHtml(check.status) + "'><span>" + escapeHtml(label) + "</span><b>" + escapeHtml(status) + "</b></li>";
+      const status = check.status === "matched" ? t("statusMatched")
+        : check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
+      return "<li class='check-" + escapeHtml(check.status) + "'><span>" + escapeHtml(label) +
+        "</span><b>" + escapeHtml(status) + "</b></li>";
     }).join("");
-    const sourceList = (scheme.sources || []).map(source => "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(source.url) + "'>" + escapeHtml(source.title) + " ↗</a>").join("");
+    const sources = (scheme.sources || []).map(source =>
+      "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(source.url) + "'>" +
+      escapeHtml(source.title || t("officialSource")) + " ↗</a>"
+    ).join("");
+    const name = localSchemeText(scheme,"name");
+    const description = localSchemeText(scheme,"description");
     const verified = scheme.verification_status === "verified" ? t("statusVerified") : t("statusManual");
-    const summary = eligibility.summary;
-    const name = localSchemeText(scheme,"name") || scheme.name;
-    const description = localSchemeText(scheme,"description") || scheme.description;
     return "<article class='result-card'>" +
-      "<div class='result-card-top'><span class='pill " + (eligibility.status === "potential_match" ? "" : "warn") + "'>" + escapeHtml(t(statusKey)) + "</span><span class='verified-label'>" + escapeHtml(verified) + "</span></div>" +
-      "<h4>" + escapeHtml(name) + "</h4><p class='scheme-meta'>" + escapeHtml(scheme.state) + " · " + escapeHtml(scheme.category) + "</p>" +
-      "<p>" + escapeHtml(description || "") + "</p><p class='match-summary'>" + escapeHtml(t("matchExplanation")) + ": " + escapeHtml(summary) + "</p>" +
-      "<div class='result-actions'><button type='button' class='button readiness-trigger' data-readiness-scheme='" + escapeHtml(scheme.id) + "'>" + escapeHtml(t("prepareApplication")) + " ↗</button>" +
-      (scheme.application_url ? "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(scheme.application_url) + "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "") + "</div>" +
-      "<details><summary>" + escapeHtml(t("viewDetails")) + "</summary><h5>" + escapeHtml(t("eligibilityChecks")) + "</h5><ul class='check-list'>" + checks + "</ul>" +
-      "<h5>" + escapeHtml(t("officialNotification")) + "</h5><div class='source-list'>" + sourceList + "</div>" +
-      "<p class='verification-note'>" + escapeHtml(scheme.verification_note || scheme.verification_status || "") + "</p></details></article>";
+      "<div class='result-card-top'><span class='pill " + (eligibility.status === "potential_match" ? "" : "warn") +
+      "'>" + escapeHtml(t(statusKey)) + "</span><span class='verified-label'>" + escapeHtml(verified) + "</span></div>" +
+      "<h4>" + escapeHtml(name) + "</h4><p class='scheme-meta'>" + escapeHtml(localState(scheme.state)) +
+      " · " + escapeHtml(localCategory(scheme.category)) + "</p><p>" + escapeHtml(description) + "</p>" +
+      "<p class='match-summary'>" + escapeHtml(t("matchExplanation")) + ": " + escapeHtml(t(summaryKey)) + "</p>" +
+      "<div class='result-actions'><button type='button' class='button readiness-trigger' data-readiness-scheme='" +
+      escapeHtml(scheme.id) + "'>" + escapeHtml(t("prepareApplication")) + " ↗</button>" +
+      (scheme.application_url ? "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(scheme.application_url) +
+      "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "") + "</div>" +
+      "<details><summary>" + escapeHtml(t("viewDetails")) + "</summary><h5>" + escapeHtml(t("eligibilityChecks")) +
+      "</h5><ul class='check-list'>" + checks + "</ul><h5>" + escapeHtml(t("officialNotification")) +
+      "</h5><div class='source-list'>" + sources + "</div><p class='verification-note'>" +
+      escapeHtml(scheme.verification_note || "") + "</p></details></article>";
   }).join("");
-  results.innerHTML = "<div class='eyebrow'>" + escapeHtml(t("resultsTitle")) + "</div><h3>" + escapeHtml(t("resultsTitle")) + "</h3><p>" + escapeHtml(t("resultsIntro")) + "</p><p class='field-hint'>" + escapeHtml(payload.applicable_count || payload.results.length) + " " + escapeHtml(t("resultsCount")) + ". " + escapeHtml(t("filteredOut")) + "</p>" + cards +
+  results.innerHTML = "<div class='eyebrow'>" + escapeHtml(t("resultsTitle")) + "</div><h3>" +
+    escapeHtml(t("resultsTitle")) + "</h3><p>" + escapeHtml(t("resultsIntro")) + "</p><p class='field-hint'>" +
+    escapeHtml(payload.applicable_count || payload.results.length) + " " + escapeHtml(t("resultsCount")) +
+    ". " + escapeHtml(t("filteredOut")) + "</p>" + cards +
     "<p class='disclaimer'>" + escapeHtml(t("notAnOfficialDecision")) + "</p>";
 }
-renderResults = function(payload) { lastPayload = payload; return window.__jansethuRenderResults ? window.__jansethuRenderResults(payload) : renderResultsCore(payload); };
-
-
-function renderResultsCore(payload) {
-  if (!payload.results || payload.results.length === 0) {
-    const message = payload.message_key === "complete_profile" ? t("completeProfile") :
-      payload.message_key === "no_catalogue" ? t("noCatalogue") : t("noRelevant");
-    results.innerHTML = "<div class='empty-icon'>✳</div><h3>" + escapeHtml(t("emptyResultsTitle")) + "</h3><p>" + escapeHtml(message) + "</p>";
-    return;
-  }
-  const cards = payload.results.map(item => {
-    const scheme = item.scheme, eligibility = item.eligibility;
-    const statusKey = eligibility.status === "potential_match" ? "potentialMatch" :
-      eligibility.status === "needs_information" ? "needsInformation" :
-      eligibility.status === "needs_review" ? "manualReview" : "notMatched";
-    const checks = (eligibility.checks || []).map(check => {
-      const label = fieldLabels[check.field] ? t(fieldLabels[check.field]) : (check.label || check.field || "Requirement");
-      const status = check.status === "matched" ? t("statusMatched") :
-        check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
-      return "<li class='check-" + escapeHtml(check.status) + "'><span>" + escapeHtml(label) + "</span><b>" + escapeHtml(status) + "</b></li>";
-    }).join("");
-    const sourceList = (scheme.sources || []).map(source => "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(source.url) + "'>" + escapeHtml(source.title) + " ↗</a>").join("");
-    const name = localSchemeText(scheme,"name") || scheme.name;
-    const description = localSchemeText(scheme,"description") || scheme.description;
-    const verified = scheme.verification_status === "verified" ? t("statusVerified") : t("statusManual");
-    return "<article class='result-card'>" +
-      "<div class='result-card-top'><span class='pill " + (eligibility.status === "potential_match" ? "" : "warn") + "'>" + escapeHtml(t(statusKey)) + "</span><span class='verified-label'>" + escapeHtml(verified) + "</span></div>" +
-      "<h4>" + escapeHtml(name) + "</h4><p class='scheme-meta'>" + escapeHtml(scheme.state) + " · " + escapeHtml(scheme.category) + "</p>" +
-      "<p>" + escapeHtml(description || "") + "</p><p class='match-summary'>" + escapeHtml(t("matchExplanation")) + ": " + escapeHtml(eligibility.summary) + "</p>" +
-      "<div class='result-actions'><button type='button' class='button readiness-trigger' data-readiness-scheme='" + escapeHtml(scheme.id) + "'>" + escapeHtml(t("prepareApplication")) + " ↗</button>" +
-      (scheme.application_url ? "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(scheme.application_url) + "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "") + "</div>" +
-      "<details><summary>" + escapeHtml(t("viewDetails")) + "</summary><h5>" + escapeHtml(t("eligibilityChecks")) + "</h5><ul class='check-list'>" + checks + "</ul><h5>" + escapeHtml(t("officialNotification")) + "</h5><div class='source-list'>" + sourceList + "</div><p class='verification-note'>" + escapeHtml(scheme.verification_note || "") + "</p></details></article>";
-  }).join("");
-  results.innerHTML = "<div class='eyebrow'>" + escapeHtml(t("resultsTitle")) + "</div><h3>" + escapeHtml(t("resultsTitle")) + "</h3><p>" + escapeHtml(t("resultsIntro")) + "</p><p class='field-hint'>" + escapeHtml(payload.applicable_count || payload.results.length) + " " + escapeHtml(t("resultsCount")) + ". " + escapeHtml(t("filteredOut")) + "</p>" + cards + "<p class='disclaimer'>" + escapeHtml(t("notAnOfficialDecision")) + "</p>";
-}
-renderResults = renderResultsCore;
-
 async function loadReadiness(schemeId) {
   readinessContent.innerHTML = "<p>" + escapeHtml(t("checking")) + "</p>";
   readinessDialog.showModal();
@@ -590,26 +472,38 @@ async function loadReadiness(schemeId) {
     if (!response.ok) throw new Error("Request failed");
     const data = await response.json();
     readinessContent.innerHTML =
-      "<span class='pill " + (data.verification_status === "verified" ? "" : "warn") + "'>" + escapeHtml(data.verification_status === "verified" ? t("statusVerified") : t("statusManual")) + "</span>" +
-      "<p>" + escapeHtml(data.notice) + "</p><h4>" + escapeHtml(t("documents")) + "</h4><ul>" + (data.documents || []).map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>" +
-      "<h4>" + escapeHtml(t("applicationGuidance")) + "</h4><ol>" + (data.steps || []).map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ol>" +
-      "<h4>" + escapeHtml(t("officialNotification")) + "</h4>" + (data.sources || []).map(source => "<p><a class='source' target='_blank' rel='noopener' href='" + escapeHtml(source.url) + "'>" + escapeHtml(source.title) + " ↗</a></p>").join("") +
-      (data.application_url ? "<a class='button' target='_blank' rel='noopener' href='" + escapeHtml(data.application_url) + "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "");
+      "<span class='pill " + (data.verification_status === "verified" ? "" : "warn") + "'>" +
+      escapeHtml(data.verification_status === "verified" ? t("statusVerified") : t("statusManual")) + "</span>" +
+      "<p>" + escapeHtml(t("readinessNotice")) + "</p><h4>" + escapeHtml(t("documents")) + "</h4><ul>" +
+      (data.documents || []).map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>" +
+      "<h4>" + escapeHtml(t("applicationGuidance")) + "</h4><ol>" +
+      (data.steps || []).map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ol>" +
+      "<h4>" + escapeHtml(t("officialNotification")) + "</h4>" +
+      (data.sources || []).map(source => "<p><a class='source' target='_blank' rel='noopener' href='" +
+        escapeHtml(source.url) + "'>" + escapeHtml(source.title) + " ↗</a></p>").join("") +
+      (data.application_url ? "<a class='button' target='_blank' rel='noopener' href='" +
+        escapeHtml(data.application_url) + "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "");
   } catch (error) {
     readinessContent.innerHTML = "<p>" + escapeHtml(t("readinessError")) + "</p>";
   }
 }
 
+document.querySelector("#theme").addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("jansethu-theme", document.body.classList.contains("dark") ? "dark" : "light");
+});
+if (localStorage.getItem("jansethu-theme") === "dark") document.body.classList.add("dark");
+languageSelect.addEventListener("change", () => applyLanguage(languageSelect.value));
+occupationSelect.addEventListener("change", renderConditionalFields);
 form.addEventListener("submit", async event => {
   event.preventDefault();
-  event.stopImmediatePropagation();
   if (!form.reportValidity()) return;
-  const data = collectProfile();
+  const profile = collectProfile();
   results.innerHTML = "<p>" + escapeHtml(t("checking")) + "</p>";
   try {
     const response = await fetch("/api/match", {
       method:"POST",headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({profile:data})
+      body:JSON.stringify({profile})
     });
     if (!response.ok) throw new Error("Request failed");
     lastPayload = await response.json();
@@ -617,19 +511,11 @@ form.addEventListener("submit", async event => {
   } catch (error) {
     results.innerHTML = "<h3>" + escapeHtml(t("errorTitle")) + "</h3><p>" + escapeHtml(t("errorMessage")) + "</p>";
   }
-}, true);
-
-occupationSelect.addEventListener("change",renderConditionalFields);
-languageSelect.addEventListener("change",() => {
-  renderConditionalFields();
-  if (lastPayload) renderResults(lastPayload);
 });
-results.addEventListener("click",event => {
+results.addEventListener("click", event => {
   const button = event.target.closest("[data-readiness-scheme]");
   if (button) loadReadiness(button.dataset.readinessScheme);
 });
-document.querySelector("#close-readiness").addEventListener("click",()=>readinessDialog.close());
-readinessDialog.addEventListener("click",event=>{if(event.target===readinessDialog)readinessDialog.close();});
-renderConditionalFields();
-
+document.querySelector("#close-readiness").addEventListener("click", () => readinessDialog.close());
+readinessDialog.addEventListener("click", event => { if (event.target === readinessDialog) readinessDialog.close(); });
 applyLanguage(currentLanguage);
