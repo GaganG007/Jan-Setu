@@ -11,7 +11,14 @@
   const coverageByRegionBox = document.querySelector("#national-coverage-by-region");
   const resultCountBox = document.querySelector("#national-result-count");
   const loadMoreButton = document.querySelector("#national-load-more");
+  const localityRegionSelect = document.querySelector("#locality-region");
+  const localityForm = document.querySelector("#locality-form");
+  const localityResults = document.querySelector("#locality-results");
+  const localityCount = document.querySelector("#locality-result-count");
+  const localityLoadMore = document.querySelector("#locality-load-more");
   const pageSize = 30;
+  let localityOffset = 0;
+  let localityTotal = 0;
   let currentOffset = 0;
   let currentTotal = 0;
 
@@ -57,6 +64,7 @@
     (data.regions || []).forEach(region => regionNames.set(region.id, region.name));
     populateRegionSelect(regionSelect, data.regions || [], "All indexed regions", true);
     populateRegionSelect(assistantRegionSelect, data.regions || [], "Ask me when location is needed", true);
+    if (localityRegionSelect) populateRegionSelect(localityRegionSelect, data.regions || [], "Select State / UT", false);
   }
 
   async function loadDistricts(regionId) {
@@ -250,6 +258,75 @@
     }
   }
 
+  function renderLocalities(data, append = false) {
+    const records = data.records || [];
+    if (!records.length) {
+      if (!append && localityResults) {
+        localityResults.innerHTML = "<div class='national-empty'><b>No verified LGD locality records are indexed for this selection yet.</b>" +
+          "<p>JanSethu does not invent district or Panchayat codes. Import the official LGD dataset through the protected admin desk after checking its publisher metadata.</p>" +
+          "<a target='_blank' rel='noopener noreferrer' href='https://lgdirectory.gov.in/'>Local Government Directory ↗</a> · " +
+          "<a target='_blank' rel='noopener noreferrer' href='https://data.gov.in/catalog/local-government-directory-lgd'>Open Government Data LGD catalogue ↗</a></div>";
+      }
+      return;
+    }
+    const cards = records.map(record => {
+      const region = regionNames.get(record.region_id) || record.region_id;
+      const sourceUrl = safeUrl(record.source_url);
+      return "<article class='locality-card'><div class='national-record-meta'>" +
+        escapeHtml(record.unit_type.replaceAll("_"," ")) + " · " + escapeHtml(region) + "</div>" +
+        "<h5>" + escapeHtml(record.name_english) + (record.name_local ? " / " + escapeHtml(record.name_local) : "") + "</h5>" +
+        "<p>LGD code: <b>" + escapeHtml(record.lgd_code) + "</b>" +
+        (record.district_name ? " · District: " + escapeHtml(record.district_name) : "") +
+        (record.parent_lgd_code ? " · Parent code: " + escapeHtml(record.parent_lgd_code) : "") + "</p>" +
+        "<div class='national-record-footer'><span>Verified " + escapeHtml(record.last_verified || "date unavailable") + "</span>" +
+        (sourceUrl ? "<a target='_blank' rel='noopener noreferrer' href='" + escapeHtml(sourceUrl) + "'>LGD dataset source ↗</a>" : "") +
+        "</div></article>";
+    }).join("");
+    if (append) localityResults.insertAdjacentHTML("beforeend", cards);
+    else localityResults.innerHTML = cards;
+  }
+
+  async function searchLocalities(event) {
+    if (event) event.preventDefault();
+    localityOffset = 0;
+    localityTotal = 0;
+    await fetchLocalities(false);
+  }
+
+  async function fetchLocalities(append) {
+    if (!localityResults) return;
+    const region = localityRegionSelect?.value || "";
+    if (!region) {
+      localityResults.innerHTML = "<p>Select a State/UT to browse the verified LGD directory.</p>";
+      if (localityCount) localityCount.textContent = "";
+      if (localityLoadMore) localityLoadMore.hidden = true;
+      return;
+    }
+    const params = new URLSearchParams({region,limit:String(pageSize),offset:String(localityOffset)});
+    const type = document.querySelector("#locality-type")?.value || "";
+    const query = document.querySelector("#locality-query")?.value.trim() || "";
+    if (type) params.set("type",type);
+    if (query) params.set("q",query);
+    if (!append) localityResults.innerHTML = "<p>Searching verified LGD location codes…</p>";
+    if (localityLoadMore) localityLoadMore.disabled = true;
+    try {
+      const response = await fetch("/api/v3/locations?"+params.toString());
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || "Could not search the LGD directory.");
+      renderLocalities(data,append);
+      localityOffset += (data.records || []).length;
+      localityTotal = Number(data.total || 0);
+      if (localityCount) localityCount.textContent = "Showing " + localityOffset + " of " + localityTotal + " verified locality units";
+      if (localityLoadMore) {
+        localityLoadMore.hidden = localityOffset >= localityTotal;
+        localityLoadMore.disabled = false;
+      }
+    } catch(error) {
+      if (!append) localityResults.textContent = error.message;
+      if (localityLoadMore) localityLoadMore.disabled = false;
+    }
+  }
+
   async function loadSources() {
     if (!sourcesBox) return;
     try {
@@ -270,6 +347,10 @@
 
   form.addEventListener("submit", searchCatalog);
   loadMoreButton?.addEventListener("click", () => fetchCatalogPage(true));
+  localityForm?.addEventListener("submit", searchLocalities);
+  localityRegionSelect?.addEventListener("change", () => searchLocalities());
+  document.querySelector("#locality-type")?.addEventListener("change", () => searchLocalities());
+  localityLoadMore?.addEventListener("click", () => fetchLocalities(true));
   regionSelect.addEventListener("change", async () => {
     await loadDirectoryDistricts(regionSelect.value);
     searchCatalog();
