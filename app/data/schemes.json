@@ -9,14 +9,7 @@
     "category": "Education",
     "description": "A discovery pointer for post-matric scholarship opportunities. Actual eligibility differs by scheme, community, income, course and academic year.",
     "benefits": "As specified in the current official notification.",
-    "criteria": [
-      {
-        "field": "occupation",
-        "op": "eq",
-        "value": "student",
-        "label": "Applicant is a student"
-      }
-    ],
+    "criteria": [],
     "documents": [
       "Current academic records",
       "Income certificate if required by the scheme",
@@ -30,7 +23,7 @@
     ],
     "source": "https://scholarships.gov.in/",
     "source_name": "National Scholarship Portal",
-    "verification": "Catalogue pointer; current scheme-specific criteria and dates require verification.",
+    "verification": "Portal/catalogue pointer only. Select an individual scheme and verify its current official criteria before treating it as a potential match.",
     "translations": {
       "kn": {
         "name": "ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳ ಪಟ್ಟಿ",
@@ -78,20 +71,7 @@
     "category": "Education",
     "description": "Karnataka scholarship service discovery. Specific scheme eligibility varies by department and notification.",
     "benefits": "Varies by department and scheme.",
-    "criteria": [
-      {
-        "field": "state",
-        "op": "eq",
-        "value": "Karnataka",
-        "label": "Karnataka domicile"
-      },
-      {
-        "field": "occupation",
-        "op": "eq",
-        "value": "student",
-        "label": "Applicant is a student"
-      }
-    ],
+    "criteria": [],
     "documents": [
       "Identity proof only where officially required",
       "Income/caste certificate where applicable",
@@ -104,7 +84,7 @@
     ],
     "source": "https://ssp.postmatric.karnataka.gov.in/",
     "source_name": "Karnataka SSP",
-    "verification": "Verify current scheme and department rules.",
+    "verification": "Portal/catalogue pointer only. Select an individual scheme and verify its current official criteria before treating it as a potential match.",
     "translations": {
       "kn": {
         "name": "ಕರ್ನಾಟಕ ರಾಜ್ಯ ವಿದ್ಯಾರ್ಥಿವೇತನ ಪೋರ್ಟಲ್",
@@ -150,20 +130,7 @@
     "category": "Education",
     "description": "Maharashtra's scholarship portal lists multiple department-specific post-matric schemes.",
     "benefits": "Depends on the selected scheme.",
-    "criteria": [
-      {
-        "field": "state",
-        "op": "eq",
-        "value": "Maharashtra",
-        "label": "Maharashtra domicile"
-      },
-      {
-        "field": "occupation",
-        "op": "eq",
-        "value": "student",
-        "label": "Applicant is a student"
-      }
-    ],
+    "criteria": [],
     "documents": [
       "Domicile proof where required",
       "Income certificate where required",
@@ -177,7 +144,7 @@
     ],
     "source": "https://mahadbt.maharashtra.gov.in/",
     "source_name": "MahaDBT",
-    "verification": "Verify scheme-specific rules.",
+    "verification": "Portal/catalogue pointer only. Select an individual scheme and verify its current official criteria before treating it as a potential match.",
     "translations": {
       "kn": {
         "name": "ಮಹಾDBT ಪೋಸ್ಟ್-ಮ್ಯಾಟ್ರಿಕ್ ವಿದ್ಯಾರ್ಥಿವೇತನಗಳು",
