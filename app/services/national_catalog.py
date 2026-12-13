@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import json
 import re
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from typing import Any
 from urllib.parse import urlparse
 
@@ -314,6 +314,7 @@ def verify_national_record(
             raise ValueError("Evidence URL must be a valid HTTPS URL") from error
         if parsed.scheme != "https" or not parsed.hostname:
             raise ValueError("Evidence URL must be a valid HTTPS URL")
+        evidence_host = parsed.hostname.casefold()
     with connect() as db:
         row = db.execute(
             "SELECT data_json, status FROM national_catalog_records WHERE record_id=?",
@@ -322,6 +323,15 @@ def verify_national_record(
         if not row:
             return None
         old_data = json.loads(row["data_json"])
+        if status == "verified":
+            source_hosts = {
+                (urlparse(item.get("url", "")).hostname or "").casefold()
+                for item in old_data.get("sources", [])
+                if isinstance(item, dict) and item.get("url")
+            }
+            trusted_domain = evidence_host.endswith((".gov.in", ".nic.in", ".gov"))
+            if evidence_host not in source_hosts and not trusted_domain:
+                raise ValueError("Verification evidence must use a listed source host or an official government domain")
         updated = dict(old_data)
         updated["status"] = status
         updated["review_note"] = reviewer_note.strip()
@@ -543,7 +553,11 @@ def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> int:
             if not sources:
                 continue
             stored_status = scheme.get("stored_verification_status") or scheme.get("verification_status") or "manual_review"
-            status = "verified" if stored_status == "verified" and not scheme.get("review_due", False) else "needs_review"
+            verified_date = scheme.get("last_verified")
+            status = (
+                "verified" if stored_status == "verified" and not scheme.get("review_due", False) and verified_date
+                else "needs_review"
+            )
             record = {
                 "id": "scheme-" + scheme_id,
                 "record_type": "scheme",
@@ -562,9 +576,11 @@ def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> int:
                 "sources": sources,
                 "tags": scheme.get("audiences") or [],
                 "languages": ["en", "kn", "hi"],
+                "translations": scheme.get("translations") or {},
                 "source_record_id": scheme_id,
                 "verification_note": scheme.get("verification_note") or "",
-                "last_verified": scheme.get("last_verified") if status == "verified" else None,
+                "verification_evidence_url": scheme.get("verification_evidence_url") or (sources[0].get("url") if status == "verified" else None),
+                "last_verified": verified_date if status == "verified" else None,
                 "status": status,
             }
             db.execute(
@@ -592,22 +608,42 @@ def bootstrap_legacy_schemes(legacy_schemes: list[dict[str, Any]]) -> int:
 
 
 def bootstrap_curated_records(records: list[dict[str, Any]]) -> int:
-    """Insert reviewed, source-backed initial service records once."""
+    """Insert validated, source-backed initial service records once."""
     inserted = 0
     now = _now()
     with connect() as db:
         for raw in records:
-            record = dict(raw)
-            record_id = str(record.get("id") or "")
-            if not record_id or db.execute(
+            record = validate_national_record(raw)
+            record_id = record["id"]
+            if db.execute(
                 "SELECT 1 FROM national_catalog_records WHERE record_id=?", (record_id,)
             ).fetchone():
                 continue
-            status = record.get("status", "needs_review")
-            if status not in {"verified", "needs_review"}:
-                status = "needs_review"
-            if status == "verified" and (not record.get("last_verified") or not record.get("verification_note") or len(record.get("verification_note", "")) < 20):
-                status = "needs_review"
+            requested_status = raw.get("status", "needs_review")
+            status = "needs_review"
+            if requested_status == "verified":
+                evidence_url = raw.get("verification_evidence_url") or record["sources"][0]["url"]
+                try:
+                    evidence_host = (urlparse(evidence_url).hostname or "").casefold()
+                except ValueError:
+                    evidence_host = ""
+                source_hosts = {
+                    (urlparse(item["url"]).hostname or "").casefold()
+                    for item in record["sources"]
+                }
+                if (
+                    raw.get("last_verified")
+                    and len(str(raw.get("verification_note") or "").strip()) >= 20
+                    and evidence_host
+                    and (
+                        evidence_host in source_hosts
+                        or evidence_host.endswith((".gov.in", ".nic.in", ".gov"))
+                    )
+                ):
+                    status = "verified"
+                    record["verification_evidence_url"] = evidence_url
+                    record["last_verified"] = raw["last_verified"]
+                    record["verification_note"] = str(raw["verification_note"]).strip()
             record["status"] = status
             db.execute(
                 """INSERT INTO national_catalog_records
@@ -631,3 +667,49 @@ def bootstrap_curated_records(records: list[dict[str, Any]]) -> int:
             )
             inserted += 1
     return inserted
+def expire_stale_national_records(review_after_days: int = 90) -> int:
+    """Remove records older than the freshness window from public use."""
+    cutoff = datetime.now(timezone.utc) - timedelta(days=max(1, review_after_days))
+    changed = 0
+    with connect() as db:
+        rows = db.execute(
+            "SELECT record_id, data_json, last_verified FROM national_catalog_records WHERE status='verified'"
+        ).fetchall()
+        for row in rows:
+            value = row["last_verified"]
+            if not value:
+                is_stale = True
+            else:
+                try:
+                    parsed = datetime.fromisoformat(str(value).replace("Z", "+00:00"))
+                    if parsed.tzinfo is None:
+                        parsed = parsed.replace(tzinfo=timezone.utc)
+                    is_stale = parsed < cutoff
+                except ValueError:
+                    is_stale = True
+            if not is_stale:
+                continue
+            old_data = json.loads(row["data_json"])
+            updated = dict(old_data)
+            updated["status"] = "outdated"
+            updated["review_note"] = (
+                "Automatically moved out of public search because its last verification "
+                f"date is older than the {review_after_days}-day JanSethu freshness window. "
+                "Re-check the current issuing-department source before restoring it."
+            )
+            now = _now()
+            db.execute(
+                "UPDATE national_catalog_records SET status='outdated', data_json=?, updated_at=? WHERE record_id=?",
+                (json.dumps(updated, ensure_ascii=False), now, row["record_id"]),
+            )
+            db.execute(
+                """INSERT INTO national_catalog_audit
+                   (record_id, actor, action, old_value_json, new_value_json, reviewer_note, created_at)
+                   VALUES (?, 'system', 'verification_expired', ?, ?, ?, ?)""",
+                (
+                    row["record_id"], json.dumps(old_data, ensure_ascii=False),
+                    json.dumps(updated, ensure_ascii=False), updated["review_note"], now,
+                ),
+            )
+            changed += 1
+    return changed
