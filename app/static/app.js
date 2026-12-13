@@ -255,6 +255,32 @@ Object.assign(translations.hi,{
   trading:"व्यापार",alliedAgriculture:"कृषि-संबद्ध गतिविधि"
 });
 
+
+Object.assign(translations.en,{
+  matchedConditions:"Conditions met",missingConditions:"Details still needed",failedConditions:"Conditions not met",
+  excludedSchemes:"Other schemes checked",excludedSchemesHint:"These schemes are relevant to your selected category and state, but one or more recorded conditions did not match.",
+  checksPassed:"passed",checksMissing:"need details",checksFailed:"not met",reviewFreshness:"This scheme record needs a fresh source review.",
+  progressTitle:"Preparation progress",documentsChecklist:"Document checklist",stepsChecklist:"Application steps",
+  progressOf:"completed",resetChecklist:"Reset checklist",localProgressNote:"Checklist progress is saved only in this browser. Your profile answers are not saved.",
+  noChecklistItems:"No checklist items are available for this scheme.",nextStepHint:"Tick items as you prepare them. This does not submit an application."
+});
+Object.assign(translations.kn,{
+  matchedConditions:"ಹೊಂದಿದ ಷರತ್ತುಗಳು",missingConditions:"ಇನ್ನೂ ಬೇಕಾದ ವಿವರಗಳು",failedConditions:"ಹೊಂದದ ಷರತ್ತುಗಳು",
+  excludedSchemes:"ಪರಿಶೀಲಿಸಿದ ಇತರ ಯೋಜನೆಗಳು",excludedSchemesHint:"ಈ ಯೋಜನೆಗಳು ನಿಮ್ಮ ಆಯ್ದ ವರ್ಗ ಮತ್ತು ರಾಜ್ಯಕ್ಕೆ ಸಂಬಂಧಿಸಿದವು; ಆದರೆ ದಾಖಲಾದ ಒಂದು ಅಥವಾ ಹೆಚ್ಚಿನ ಷರತ್ತುಗಳು ಹೊಂದಲಿಲ್ಲ.",
+  checksPassed:"ಹೊಂದಿವೆ",checksMissing:"ವಿವರಗಳು ಅಗತ್ಯ",checksFailed:"ಹೊಂದಿಲ್ಲ",reviewFreshness:"ಈ ಯೋಜನಾ ದಾಖಲೆಗೆ ಹೊಸ ಮೂಲ ಪರಿಶೀಲನೆ ಅಗತ್ಯ.",
+  progressTitle:"ಸಿದ್ಧತಾ ಪ್ರಗತಿ",documentsChecklist:"ದಾಖಲೆಗಳ ಪಟ್ಟಿ",stepsChecklist:"ಅರ್ಜಿ ಹಂತಗಳು",
+  progressOf:"ಪೂರ್ಣ",resetChecklist:"ಪಟ್ಟಿಯನ್ನು ಮರುಹೊಂದಿಸಿ",localProgressNote:"ಪಟ್ಟಿಯ ಪ್ರಗತಿ ಈ ಬ್ರೌಸರ್‌ನಲ್ಲಿ ಮಾತ್ರ ಉಳಿಯುತ್ತದೆ. ನಿಮ್ಮ ಪ್ರೊಫೈಲ್ ಉತ್ತರಗಳನ್ನು ಉಳಿಸಲಾಗುವುದಿಲ್ಲ.",
+  noChecklistItems:"ಈ ಯೋಜನೆಗೆ ಪಟ್ಟಿ ಲಭ್ಯವಿಲ್ಲ.",nextStepHint:"ಸಿದ್ಧಪಡಿಸಿದ ಅಂಶಗಳನ್ನು ಗುರುತಿಸಿ. ಇದರಿಂದ ಅರ್ಜಿ ಸಲ್ಲಿಕೆಯಾಗುವುದಿಲ್ಲ."
+});
+Object.assign(translations.hi,{
+  matchedConditions:"पूरी हुई शर्तें",missingConditions:"अभी आवश्यक जानकारी",failedConditions:"पूरी न हुई शर्तें",
+  excludedSchemes:"जाँची गई अन्य योजनाएँ",excludedSchemesHint:"ये योजनाएँ आपकी चुनी हुई श्रेणी और राज्य से संबंधित हैं, लेकिन दर्ज की गई एक या अधिक शर्तें पूरी नहीं हुईं।",
+  checksPassed:"पूरी",checksMissing:"जानकारी चाहिए",checksFailed:"पूरी नहीं",reviewFreshness:"इस योजना रिकॉर्ड के स्रोत की दोबारा जाँच आवश्यक है।",
+  progressTitle:"तैयारी की प्रगति",documentsChecklist:"दस्तावेज़ सूची",stepsChecklist:"आवेदन के चरण",
+  progressOf:"पूरे",resetChecklist:"सूची रीसेट करें",localProgressNote:"सूची की प्रगति केवल इस ब्राउज़र में सहेजी जाती है। आपकी प्रोफ़ाइल जानकारी सहेजी नहीं जाती।",
+  noChecklistItems:"इस योजना के लिए कोई सूची उपलब्ध नहीं है।",nextStepHint:"तैयार वस्तुओं को चिह्नित करें। इससे आवेदन जमा नहीं होता।"
+});
+
 const form = document.querySelector("#profile");
 const results = document.querySelector("#results");
 const languageSelect = document.querySelector("#lang");
@@ -467,56 +493,104 @@ function collectProfile() {
   }
   return data;
 }
-function renderResults(payload) {
-  if (!payload.results || payload.results.length === 0) {
-    const message = payload.message_key === "complete_profile" ? t("completeProfile")
-      : payload.message_key === "no_catalogue" ? t("noCatalogue") : t("noRelevant");
-    results.innerHTML = "<div class='empty-icon'>✳</div><h3>" + escapeHtml(t("emptyResultsTitle")) +
-      "</h3><p>" + escapeHtml(message) + "</p>";
-    return;
-  }
-  const cards = payload.results.map(item => {
-    const scheme = item.scheme;
-    const eligibility = item.eligibility;
-    const statusKey = eligibility.status === "potential_match" ? "potentialMatch"
-      : eligibility.status === "needs_information" ? "needsInformation"
-      : eligibility.status === "needs_review" ? "manualReview" : "notMatched";
-    const summaryKey = eligibility.status === "potential_match" ? "summaryPotential"
-      : eligibility.status === "needs_information" ? "summaryNeeds" : "summaryReview";
-    const checks = (eligibility.checks || []).map(check => {
-      const label = fieldLabels[check.field] ? t(fieldLabels[check.field]) : (check.label || check.field || "Requirement");
-      const status = check.status === "matched" ? t("statusMatched")
-        : check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
-      return "<li class='check-" + escapeHtml(check.status) + "'><span>" + escapeHtml(label) +
-        "</span><b>" + escapeHtml(status) + "</b></li>";
-    }).join("");
-    const sources = (scheme.sources || []).map(source =>
-      "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(source.url) + "'>" +
-      escapeHtml(source.title || t("officialSource")) + " ↗</a>"
-    ).join("");
-    const name = localSchemeText(scheme,"name");
-    const description = localSchemeText(scheme,"description");
-    const verified = scheme.verification_status === "verified" ? t("statusVerified") : t("statusManual");
-    return "<article class='result-card'>" +
-      "<div class='result-card-top'><span class='pill " + (eligibility.status === "potential_match" ? "" : "warn") +
-      "'>" + escapeHtml(t(statusKey)) + "</span><span class='verified-label'>" + escapeHtml(verified) + "</span></div>" +
-      "<h4>" + escapeHtml(name) + "</h4><p class='scheme-meta'>" + escapeHtml(localState(scheme.state)) +
-      " · " + escapeHtml(localCategory(scheme.category)) + "</p><p>" + escapeHtml(description) + "</p>" +
-      "<p class='match-summary'>" + escapeHtml(t("matchExplanation")) + ": " + escapeHtml(t(summaryKey)) + "</p>" +
-      "<div class='result-actions'><button type='button' class='button readiness-trigger' data-readiness-scheme='" +
-      escapeHtml(scheme.id) + "'>" + escapeHtml(t("prepareApplication")) + " ↗</button>" +
-      (scheme.application_url ? "<a class='source' target='_blank' rel='noopener' href='" + escapeHtml(scheme.application_url) +
-      "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "") + "</div>" +
-      "<details><summary>" + escapeHtml(t("viewDetails")) + "</summary><h5>" + escapeHtml(t("eligibilityChecks")) +
-      "</h5><ul class='check-list'>" + checks + "</ul><h5>" + escapeHtml(t("officialNotification")) +
-      "</h5><div class='source-list'>" + sources + "</div><p class='verification-note'>" +
-      escapeHtml(scheme.verification_note || "") + "</p></details></article>";
+function renderSchemeCard(item, excluded = false) {
+  const scheme = item.scheme;
+  const eligibility = item.eligibility;
+  const explanation = eligibility.explanation || {};
+  const statusKey = eligibility.status === "potential_match" ? "potentialMatch"
+    : eligibility.status === "needs_information" ? "needsInformation"
+    : eligibility.status === "needs_review" ? "manualReview" : "notMatched";
+  const checks = (eligibility.checks || []).map(check => {
+    const label = fieldLabels[check.field] ? t(fieldLabels[check.field]) : (check.label || check.field || "Requirement");
+    const status = check.status === "matched" ? t("statusMatched")
+      : check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
+    const source = check.source_url
+      ? " <a class='source check-source' target='_blank' rel='noopener noreferrer' href='" + escapeHtml(check.source_url) + "' aria-label='" + escapeHtml(t("officialSource")) + "'>↗</a>"
+      : "";
+    return "<li class='check-" + escapeHtml(check.status) + "'><span>" + escapeHtml(label) +
+      source + "</span><b>" + escapeHtml(status) + "</b></li>";
   }).join("");
-  results.innerHTML = "<div class='eyebrow'>" + escapeHtml(t("resultsTitle")) + "</div><h3>" +
-    escapeHtml(t("resultsTitle")) + "</h3><p>" + escapeHtml(t("resultsIntro")) + "</p><p class='field-hint'>" +
-    escapeHtml(payload.applicable_count || payload.results.length) + " " + escapeHtml(t("resultsCount")) +
-    ". " + escapeHtml(t("filteredOut")) + "</p>" + cards +
+  const sources = (scheme.sources || []).map(source =>
+    "<a class='source' target='_blank' rel='noopener noreferrer' href='" + escapeHtml(source.url) + "'>" +
+    escapeHtml(source.title || t("officialSource")) + " ↗</a>"
+  ).join("");
+  const name = localSchemeText(scheme,"name");
+  const description = localSchemeText(scheme,"description");
+  const verified = scheme.verification_status === "verified" && !scheme.review_due ? t("statusVerified") : t("statusManual");
+  const counts = (explanation.matched_count || 0) + " " + t("checksPassed") + " · " +
+    (explanation.missing_count || 0) + " " + t("checksMissing") + " · " +
+    (explanation.failed_count || 0) + " " + t("checksFailed");
+  const statusClass = eligibility.status === "potential_match" ? "" : "warn";
+  return "<article class='result-card" + (excluded ? " excluded-result-card" : "") + "'>" +
+    "<div class='result-card-top'><span class='pill " + statusClass + "'>" + escapeHtml(t(statusKey)) +
+    "</span><span class='verified-label'>" + escapeHtml(verified) + "</span></div>" +
+    "<h4>" + escapeHtml(name) + "</h4><p class='scheme-meta'>" + escapeHtml(localState(scheme.state)) +
+    " · " + escapeHtml(localCategory(scheme.category)) + "</p><p>" + escapeHtml(description) + "</p>" +
+    (scheme.benefits ? "<p class='scheme-benefit'>" + escapeHtml(scheme.benefits) + "</p>" : "") +
+    "<p class='match-summary'>" + escapeHtml(eligibility.summary || t("matchExplanation")) + " <span class='field-hint'>" + escapeHtml(counts) + "</span></p>" +
+    (scheme.review_due ? "<p class='verification-note'>" + escapeHtml(t("reviewFreshness")) + "</p>" : "") +
+    (!excluded ? "<div class='result-actions'><button type='button' class='button readiness-trigger' data-readiness-scheme='" +
+      escapeHtml(scheme.id) + "'>" + escapeHtml(t("prepareApplication")) + " ↗</button>" +
+      (scheme.application_url ? "<a class='source' target='_blank' rel='noopener noreferrer' href='" + escapeHtml(scheme.application_url) +
+      "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "") + "</div>" : "") +
+    "<details><summary>" + escapeHtml(t("viewDetails")) + "</summary>" +
+    (explanation.matched?.length ? "<h5>" + escapeHtml(t("matchedConditions")) + "</h5><ul>" + explanation.matched.map(x => "<li>" + escapeHtml(x) + "</li>").join("") + "</ul>" : "") +
+    (explanation.missing?.length ? "<h5>" + escapeHtml(t("missingConditions")) + "</h5><ul>" + explanation.missing.map(x => "<li>" + escapeHtml(x) + "</li>").join("") + "</ul>" : "") +
+    (explanation.failed?.length ? "<h5>" + escapeHtml(t("failedConditions")) + "</h5><ul>" + explanation.failed.map(x => "<li>" + escapeHtml(x) + "</li>").join("") + "</ul>" : "") +
+    "<h5>" + escapeHtml(t("eligibilityChecks")) + "</h5><ul class='check-list'>" + checks + "</ul>" +
+    "<h5>" + escapeHtml(t("officialNotification")) + "</h5><div class='source-list'>" + sources + "</div>" +
+    "<p class='verification-note'>" + escapeHtml(scheme.verification_note || "") + "</p></details></article>";
+}
+function renderResults(payload) {
+  const active = payload.results || [];
+  const excluded = payload.excluded_results || [];
+  const cards = active.map(item => renderSchemeCard(item)).join("");
+  const excludedCards = excluded.map(item => renderSchemeCard(item, true)).join("");
+  const emptyMessage = payload.message_key === "complete_profile" ? t("completeProfile")
+    : payload.message_key === "no_catalogue" ? t("noCatalogue") : t("noPotential");
+  results.innerHTML =
+    (active.length
+      ? "<div class='eyebrow'>" + escapeHtml(t("resultsTitle")) + "</div><h3>" + escapeHtml(t("resultsTitle")) +
+        "</h3><p>" + escapeHtml(t("resultsIntro")) + "</p><p class='field-hint'>" +
+        escapeHtml(payload.applicable_count || active.length) + " " + escapeHtml(t("resultsCount")) +
+        ". " + escapeHtml(t("filteredOut")) + "</p>" + cards
+      : "<div class='empty-icon'>✳</div><h3>" + escapeHtml(t("emptyResultsTitle")) + "</h3><p>" + escapeHtml(emptyMessage) + "</p>") +
+    (excludedCards ? "<details class='excluded-results'><summary>" + escapeHtml(t("excludedSchemes")) +
+      " (" + excluded.length + ")</summary><p>" + escapeHtml(t("excludedSchemesHint")) + "</p>" + excludedCards + "</details>" : "") +
     "<p class='disclaimer'>" + escapeHtml(t("notAnOfficialDecision")) + "</p>";
+}
+function readinessStorageKey(schemeId) {
+  return "jansethu-readiness:" + schemeId;
+}
+function readReadinessState(schemeId) {
+  try { return JSON.parse(localStorage.getItem(readinessStorageKey(schemeId)) || "{}"); }
+  catch (error) { return {}; }
+}
+function saveReadinessState(schemeId, state) {
+  try {
+    localStorage.setItem(readinessStorageKey(schemeId), JSON.stringify(state));
+    return true;
+  } catch (error) {
+    return false;
+  }
+}
+function renderReadinessItems(items, kind, state) {
+  return (items || []).map(item => {
+    const checked = state[item.id] === true;
+    return "<label class='readiness-check'><input type='checkbox' data-check-id='" + escapeHtml(item.id) +
+      "' data-check-label='" + escapeHtml(item.label) + "' " + (checked ? "checked" : "") + "><span>" +
+      escapeHtml(item.label) + "</span></label>";
+  }).join("") || "<p class='field-hint'>" + escapeHtml(t("noChecklistItems")) + "</p>";
+}
+function updateReadinessProgress() {
+  const checks = Array.from(readinessContent.querySelectorAll("input[data-check-id]"));
+  const complete = checks.filter(input => input.checked).length;
+  const total = checks.length;
+  const percent = total ? Math.round(complete * 100 / total) : 0;
+  const label = readinessContent.querySelector("[data-progress-label]");
+  const bar = readinessContent.querySelector("[data-progress-bar]");
+  if (label) label.textContent = complete + "/" + total + " " + t("progressOf");
+  if (bar) bar.style.width = percent + "%";
 }
 async function loadReadiness(schemeId) {
   readinessContent.innerHTML = "<p>" + escapeHtml(t("checking")) + "</p>";
@@ -528,28 +602,59 @@ async function loadReadiness(schemeId) {
     });
     if (!response.ok) throw new Error("Request failed");
     const data = await response.json();
+    const state = readReadinessState(schemeId);
+    const documents = data.document_items || (data.documents || []).map((label,index)=>({id:schemeId+":document:"+index,label}));
+    const steps = data.step_items || (data.steps || []).map((label,index)=>({id:schemeId+":step:"+index,label}));
+    const total = documents.length + steps.length;
+    const complete = [...documents,...steps].filter(item=>state[item.id]===true).length;
+    const percent = total ? Math.round(complete*100/total) : 0;
+    const sourceLinks = (data.sources || []).map(source => "<p><a class='source' target='_blank' rel='noopener noreferrer' href='" +
+      escapeHtml(source.url) + "'>" + escapeHtml(source.title || t("officialSource")) + " ↗</a></p>").join("");
+    const checks = (data.eligibility_checks || []).map(check => {
+      const label = fieldLabels[check.field] ? t(fieldLabels[check.field]) : (check.label || check.field || "Requirement");
+      const status = check.status === "matched" ? t("statusMatched")
+        : check.status === "not_matched" ? t("statusNotMatched") : t("statusUnknown");
+      return "<li class='check-" + escapeHtml(check.status) + "'>" + escapeHtml(label) + " — <b>" + escapeHtml(status) + "</b></li>";
+    }).join("");
     readinessContent.innerHTML =
-      "<span class='pill " + (data.verification_status === "verified" ? "" : "warn") + "'>" +
-      escapeHtml(data.verification_status === "verified" ? t("statusVerified") : t("statusManual")) + "</span>" +
-      "<p>" + escapeHtml(t("readinessNotice")) + "</p><h4>" + escapeHtml(t("documents")) + "</h4><ul>" +
-      (data.documents || []).map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ul>" +
-      "<h4>" + escapeHtml(t("applicationGuidance")) + "</h4><ol>" +
-      (data.steps || []).map(item => "<li>" + escapeHtml(item) + "</li>").join("") + "</ol>" +
-      "<h4>" + escapeHtml(t("officialNotification")) + "</h4>" +
-      (data.sources || []).map(source => "<p><a class='source' target='_blank' rel='noopener' href='" +
-        escapeHtml(source.url) + "'>" + escapeHtml(source.title) + " ↗</a></p>").join("") +
-      (data.application_url ? "<a class='button' target='_blank' rel='noopener' href='" +
+      "<span class='pill " + (data.verification_status === "verified" && !data.review_due ? "" : "warn") + "'>" +
+      escapeHtml(data.verification_status === "verified" && !data.review_due ? t("statusVerified") : t("statusManual")) + "</span>" +
+      "<p>" + escapeHtml(data.notice || t("readinessNotice")) + "</p>" +
+      "<h4>" + escapeHtml(t("progressTitle")) + "</h4><div class='readiness-progress'><span data-progress-label>" +
+      complete + "/" + total + " " + escapeHtml(t("progressOf")) + "</span><div class='bar'><i data-progress-bar style='width:" + percent + "%'></i></div></div>" +
+      "<p class='field-hint'>" + escapeHtml(t("localProgressNote")) + "</p>" +
+      "<h4>" + escapeHtml(t("documentsChecklist")) + "</h4><div class='readiness-items'>" + renderReadinessItems(documents,"document",state) + "</div>" +
+      "<h4>" + escapeHtml(t("stepsChecklist")) + "</h4><div class='readiness-items'>" + renderReadinessItems(steps,"step",state) + "</div>" +
+      "<p class='field-hint'>" + escapeHtml(t("nextStepHint")) + "</p>" +
+      (checks ? "<h4>" + escapeHtml(t("eligibilityChecks")) + "</h4><ul class='check-list'>" + checks + "</ul>" : "") +
+      "<h4>" + escapeHtml(t("officialNotification")) + "</h4>" + sourceLinks +
+      (data.application_url ? "<a class='button' target='_blank' rel='noopener noreferrer' href='" +
         escapeHtml(data.application_url) + "'>" + escapeHtml(t("officialApplication")) + " ↗</a>" : "");
+    updateReadinessProgress();
   } catch (error) {
     readinessContent.innerHTML = "<p>" + escapeHtml(t("readinessError")) + "</p>";
   }
 }
-
-document.querySelector("#theme").addEventListener("click", () => {
-  document.body.classList.toggle("dark");
-  localStorage.setItem("jansethu-theme", document.body.classList.contains("dark") ? "dark" : "light");
+readinessContent.addEventListener("change", event => {
+  const input = event.target.closest("input[data-check-id]");
+  if (!input) return;
+  const schemeId = input.dataset.checkId.split(":")[0];
+  const state = readReadinessState(schemeId);
+  state[input.dataset.checkId] = input.checked;
+  saveReadinessState(schemeId,state);
+  updateReadinessProgress();
 });
-if (localStorage.getItem("jansethu-theme") === "dark") document.body.classList.add("dark");
+
+document.querySelector("#theme").addEventListener("click", event => {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+  localStorage.setItem("jansethu-theme", isDark ? "dark" : "light");
+  event.currentTarget.setAttribute("aria-pressed", String(isDark));
+});
+if (localStorage.getItem("jansethu-theme") === "dark") {
+  document.body.classList.add("dark");
+  document.querySelector("#theme").setAttribute("aria-pressed", "true");
+}
 languageSelect.addEventListener("change", () => applyLanguage(languageSelect.value));
 occupationSelect.addEventListener("change", renderConditionalFields);
 document.querySelectorAll('input[name="secondary_categories"]').forEach(input => input.addEventListener("change", renderConditionalFields));
