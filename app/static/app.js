@@ -257,6 +257,16 @@ Object.assign(translations.hi,{
 
 
 Object.assign(translations.en,{
+  translationsNotice:"Translated guidance is provided for convenience. The latest official notification and source wording take priority."
+});
+Object.assign(translations.kn,{
+  translationsNotice:"ಅನುವಾದಿತ ಮಾರ್ಗದರ್ಶನವು ಅನುಕೂಲಕ್ಕಾಗಿ ಮಾತ್ರ. ಇತ್ತೀಚಿನ ಅಧಿಕೃತ ಅಧಿಸೂಚನೆ ಮತ್ತು ಮೂಲದಲ್ಲಿನ ಪದಗಳೇ ಮುಖ್ಯ."
+});
+Object.assign(translations.hi,{
+  translationsNotice:"अनुवादित मार्गदर्शन सुविधा के लिए है। नवीनतम आधिकारिक अधिसूचना और स्रोत की मूल भाषा ही मान्य होगी।"
+});
+
+Object.assign(translations.en,{
   matchedConditions:"Conditions met",missingConditions:"Details still needed",failedConditions:"Conditions not met",
   excludedSchemes:"Other schemes checked",excludedSchemesHint:"These schemes are relevant to your selected category and state, but one or more recorded conditions did not match.",
   checksPassed:"passed",checksMissing:"need details",checksFailed:"not met",reviewFreshness:"This scheme record needs a fresh source review.",
@@ -603,8 +613,11 @@ async function loadReadiness(schemeId) {
     if (!response.ok) throw new Error("Request failed");
     const data = await response.json();
     const state = readReadinessState(schemeId);
-    const documents = data.document_items || (data.documents || []).map((label,index)=>({id:schemeId+":document:"+index,label}));
-    const steps = data.step_items || (data.steps || []).map((label,index)=>({id:schemeId+":step:"+index,label}));
+    const localized = (data.translations || {})[currentLanguage] || {};
+    const documents = (data.document_items || (data.documents || []).map((label,index)=>({id:schemeId+":document:"+index,label})))
+      .map((item,index)=>({...item,label:(localized.documents || [])[index] || item.label}));
+    const steps = (data.step_items || (data.steps || []).map((label,index)=>({id:schemeId+":step:"+index,label})))
+      .map((item,index)=>({...item,label:(localized.steps || [])[index] || item.label}));
     const total = documents.length + steps.length;
     const complete = [...documents,...steps].filter(item=>state[item.id]===true).length;
     const percent = total ? Math.round(complete*100/total) : 0;
@@ -619,7 +632,7 @@ async function loadReadiness(schemeId) {
     readinessContent.innerHTML =
       "<span class='pill " + (data.verification_status === "verified" && !data.review_due ? "" : "warn") + "'>" +
       escapeHtml(data.verification_status === "verified" && !data.review_due ? t("statusVerified") : t("statusManual")) + "</span>" +
-      "<p>" + escapeHtml(data.notice || t("readinessNotice")) + "</p>" +
+      "<p>" + escapeHtml(data.notice || t("readinessNotice")) + "</p><p class='field-hint'>" + escapeHtml(t("translationsNotice")) + "</p>" +
       "<h4>" + escapeHtml(t("progressTitle")) + "</h4><div class='readiness-progress'><span data-progress-label>" +
       complete + "/" + total + " " + escapeHtml(t("progressOf")) + "</span><div class='bar'><i data-progress-bar style='width:" + percent + "%'></i></div></div>" +
       "<p class='field-hint'>" + escapeHtml(t("localProgressNote")) + "</p>" +
