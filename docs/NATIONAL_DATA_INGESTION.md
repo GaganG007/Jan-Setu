@@ -1,0 +1,93 @@
+# JanSethu 3.0 — National Data Ingestion and Verification
+
+## Purpose
+The catalogue contains two record families: government schemes and citizen-facing services. Import success is not verification. Every imported record enters `needs_review` and remains excluded from public search and assistant retrieval until a reviewer approves it.
+
+## Source strategy
+
+| Source | Intended use | Integration boundary |
+|---|---|---|
+| myScheme | Central and State/UT scheme search/detail | Official API documentation exists; third-party access must be arranged through API Setu and approved by the API publisher. |
+| API Setu | Discover, subscribe to and consume government APIs | Use only issued credentials and publisher-approved endpoints. |
+| UMANG | Discover citizen-facing services | Treat as a directory/reference until a specific approved integration route is confirmed. |
+| National Portal of India | Discover department/service pages | Follow each linked department's source page for actual procedure. |
+| data.gov.in | Supplementary datasets/APIs | Check dataset owner, metadata, licence/terms, publication date and cadence; not a complete scheme register. |
+| State/UT/district portals | Local documents, forms, offices and procedures | Use as the source of record for local procedures; preserve geographic scope. |
+
+Official starting points:
+- myScheme: https://www.myscheme.gov.in/
+- myScheme search API docs: https://docs.myscheme.in/category/search-versioned-api
+- myScheme detail API docs: https://docs.myscheme.in/category/schemes-versioned-api
+- API Setu: https://www.apisetu.gov.in/ and https://docs.apisetu.gov.in/
+- UMANG: https://web.umang.gov.in/
+- National Portal services: https://www.india.gov.in/services/
+- Open Government Data: https://data.gov.in/
+
+## Authorised myScheme connector
+The connector does not hard-code an undocumented endpoint. After an API Setu subscription and publisher approval, configure the endpoint and credential format from the actual subscription details:
+
+```dotenv
+MYSCHEME_API_URL=
+MYSCHEME_API_TOKEN=
+MYSCHEME_API_AUTH_HEADER=Authorization
+MYSCHEME_API_AUTH_PREFIX=Bearer
+MYSCHEME_RESPONSE_PATH=
+MYSCHEME_FIELD_MAP={"id":"id","title":"title","summary":"description","department":"department","category":"category","scope":"scope","region_id":"region_id","eligibility":"eligibility","documents":"documents","steps":"steps","sources":"sources"}
+```
+
+Never commit credentials. The endpoint must be HTTPS. The current connector reads one JSON response and uses the configured response path and field map. Production integration still needs provider-specific pagination, rate-limit, retry and token renewal logic once the issued API contract is known.
+
+## Canonical record requirements
+A record includes:
+- Stable slug ID, record type (`scheme` or `service`), scope and region.
+- District/local-body identifiers when the record is local.
+- Title, summary, issuing department and category.
+- Eligibility, documents and application steps.
+- Benefits, fees, processing time and validity only where sourced.
+- Official/application URLs.
+- One or more sources with title, publisher, URL, source date and check date.
+- Optional aliases and reviewed translations.
+
+See `app/data/national_catalog_record.schema.json` for the JSON schema and `app/services/national_catalog.py` for runtime validation.
+
+## JSON/CSV import workflow
+1. Sign in to the protected `/admin` page.
+2. Choose a source ID and default record type.
+3. Upload JSON/CSV; provide a JSON field map for non-canonical source formats.
+4. Click **Preview import** and inspect valid/duplicate/invalid counts and row-level errors.
+5. Fix rejected data and preview again.
+6. Commit only after reviewing the preview. Committed records enter `needs_review`, not the public catalogue.
+7. Review the official source and every material field.
+8. Verify only with an HTTPS evidence URL and a reviewer note of at least 20 characters.
+
+Limits: 10 MB and 5,000 records per file/import. CSV fields that contain arrays/objects (eligibility, documents, steps, sources, tags, languages, translations) must contain valid JSON strings.
+
+## Duplicate handling
+- Existing IDs are skipped.
+- A fingerprint of record type, scope, region and normalized title detects likely duplicates with different provider IDs.
+- Duplicates within a batch are reported.
+- Similar titles must not be merged automatically when jurisdiction, target beneficiary, programme version or application window differs.
+
+## Review checklist
+Reviewers should confirm:
+- Issuing department and jurisdiction.
+- Source is official and supports the record.
+- Current status: active, seasonal, closed, paused or unknown.
+- Eligibility, exclusions, documents and required steps.
+- Fees, timeline, validity and deadline only when stated in the source.
+- Direct application URL and whether the service is currently available.
+- Publisher's last-updated date and JanSethu's check date.
+- District/local-body scope.
+- Translation accuracy.
+
+Edited records return to review. Verified records older than 90 days automatically become `outdated`; this is JanSethu's internal freshness policy, not a government expiry rule.
+
+## Data protection
+- Do not ingest citizen profiles, Aadhaar numbers, bank details, passwords, application receipts or identity-document images.
+- Do not persist user questions as personal profiles.
+- Keep API tokens in local environment variables or a production secret store.
+- Protect admin endpoints with HTTPS, strong credentials and a security review.
+- Retain import and review audit logs.
+
+## Coverage reporting
+Report total indexed records, scheme/service split, verified/review/outdated split, State/UT coverage, district coverage and completeness of key fields. Do not claim "all schemes in India" or full national coverage until a source-by-source coverage audit supports that claim.
