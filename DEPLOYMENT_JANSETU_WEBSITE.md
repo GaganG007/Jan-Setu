@@ -14,7 +14,7 @@ The existing scheme finder, assistant, voice controls, application-readiness che
 - `/how-it-works`, `/about`, `/guides`, `/contact`
 - `/privacy-policy`, `/terms`, `/disclaimer`, `/accessibility`
 
-Directory and detail pages use only records marked `verified` in the national catalogue. Empty catalogues show a clear empty state rather than sample or unverified government claims.
+Directory and detail pages use verified national-catalogue records plus existing legacy scheme records whose 90-day verification is still fresh. Manual-review, outdated and archived entries stay hidden. Empty service catalogues show a clear empty state rather than sample or unverified government claims.
 
 ## Run locally
 
