@@ -32,7 +32,7 @@ from app.services.national_catalog import (
     national_catalog_coverage, search_national_catalog, get_national_record,
     validate_national_record, save_national_record, verify_national_record,
     list_admin_national_records, list_national_audit, bootstrap_legacy_schemes,
-    bootstrap_curated_records, verified_national_records,
+    bootstrap_curated_records, verified_national_records, expire_stale_national_records,
 )
 from app.services.national_ingestion import (
     initialize_ingestion, parse_import_content, ingest_records,
@@ -47,10 +47,11 @@ initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
 bootstrap_legacy_schemes(list_schemes())
 bootstrap_curated_records(SEED_NATIONAL_SERVICES)
+expire_stale_national_records(review_after_days=90)
 initialize_ingestion()
 SCHEMES = list_schemes()
 
-app = FastAPI(title="JanSethu", version="3.0.0-alpha.1")
+app = FastAPI(title="JanSethu", version="3.0.0-alpha.2")
 app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
 security = HTTPBasic(auto_error=False)
@@ -170,12 +171,20 @@ async def admin_page(request: Request, actor: str = Depends(require_admin)):
 @app.get("/health")
 async def health():
     schemes = list_schemes()
+    coverage = national_catalog_coverage()
     return {
         "status": "ok",
-        "version": "3.0.0-alpha.1",
-        "scheme_records": len(schemes),
-        "verified_records": sum(s.get("verification_status") == "verified" for s in schemes),
-        "manual_review_records": sum(s.get("verification_status") != "verified" for s in schemes),
+        "version": "3.0.0-alpha.2",
+        "legacy_scheme_records": len(schemes),
+        "legacy_verified_records": sum(s.get("verification_status") == "verified" and not s.get("review_due") for s in schemes),
+        "national_catalogue": {
+            "records_total": coverage["records_total"],
+            "states_total": coverage["states_total"],
+            "union_territories_total": coverage["union_territories_total"],
+            "verified_records": sum(region["verified"] for region in coverage["by_region"]),
+            "needs_review_records": sum(region["needs_review"] for region in coverage["by_region"]),
+            "outdated_records": sum(region["outdated"] for region in coverage["by_region"]),
+        },
     }
 
 @app.get("/api/schemes")
