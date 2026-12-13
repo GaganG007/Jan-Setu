@@ -11,7 +11,7 @@
 <a class="skip-link" href="#main-content">Skip to main content</a>
 <header class="nav">
   <a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a>
-  <nav><a href="#how" data-i18n="navHow">How it works</a><a href="#discover" data-i18n="navDiscover">Discover schemes</a><a href="#assistant" data-i18n="navAssistant">Ask JanSethu</a></nav>
+  <nav><a href="#how" data-i18n="navHow">How it works</a><a href="#national-directory">India-wide directory</a><a href="#assistant" data-i18n="navAssistant">Ask JanSethu</a></nav>
   <div class="nav-actions">
     <select id="lang" class="ghost language-select" aria-label="Choose language">
       <option value="en">English</option><option value="kn">ಕನ್ನಡ</option><option value="hi">हिन्दी</option>
@@ -80,11 +80,33 @@
     </form>
     <div id="results" class="results" aria-live="polite" aria-atomic="true"><div class="empty-icon">✳</div><h3 data-i18n="emptyTitle">Your discovery starts here.</h3><p data-i18n="emptyDescription">Complete your state and occupation to see relevant scheme opportunities. Unrelated schemes will be filtered out.</p></div>
   </div>
+  <section class="national-directory" id="national-directory" aria-labelledby="national-directory-title">
+    <div class="national-directory-head">
+      <div><div class="eyebrow">JANSETHU 3.0 / INDIA-WIDE DIRECTORY</div><h3 id="national-directory-title">Explore schemes and government services <em>across India.</em></h3>
+      <p>Search the verified JanSethu catalogue. Coverage expands as official records are imported and reviewed.</p></div>
+      <div class="national-coverage" id="national-coverage" aria-live="polite"><b>Loading coverage…</b></div>
+    </div>
+    <form id="national-catalog-form" class="national-catalog-form">
+      <label>Record type<select id="national-type"><option value="">Schemes and services</option><option value="scheme">Government schemes</option><option value="service">Citizen services</option></select></label>
+      <label>Coverage<select id="national-region"><option value="">All covered regions</option></select></label>
+      <label class="national-query">Search<input id="national-query" type="search" maxlength="120" placeholder="e.g. income certificate, scholarship, pension"></label>
+      <button class="button" type="submit">Search directory ↗</button>
+    </form>
+    <div id="national-records" class="national-records" aria-live="polite"><p>Search the catalogue to explore verified records.</p></div>
+  </section>
+
   <div class="assistant-panel" id="assistant">
-    <div class="assistant-copy"><div class="eyebrow" data-i18n="assistantEyebrow">VOICE-FIRST MULTILINGUAL HELP</div><h3 data-i18n="assistantTitle">Ask JanSethu in your language.</h3><p data-i18n="assistantDescription">Ask about scheme eligibility, documents or next steps. Voice input is optional; you can always type.</p></div>
+    <div class="assistant-copy">
+      <div class="eyebrow">PAN-INDIA AI GOVERNMENT GUIDE</div>
+      <h3>Ask JanSethu about schemes and services.</h3>
+      <p>Ask how to apply for certificates, pensions, scholarships and other government services. Get eligibility, documents, steps and official sources. English, Kannada and Hindi are supported.</p>
+      <p class="field-hint">State-specific procedures need your State/UT. JanSethu only answers from verified catalogue records.</p>
+    </div>
     <div class="assistant-controls">
+      <label class="assistant-region-label" for="assistant-region">Your State / Union Territory <span>(optional for Central schemes)</span></label>
+      <select id="assistant-region" class="assistant-region-select"><option value="">Ask me when location is needed</option></select>
       <form id="assistant-form" class="assistant-form">
-        <input id="assistant-query" type="text" maxlength="1500" placeholder="Ask about a scheme…" data-i18n-placeholder="assistantPlaceholder" required>
+        <input id="assistant-query" type="text" maxlength="1500" placeholder="How do I apply for an income certificate?" data-i18n-placeholder="assistantPlaceholder" required>
         <button class="button" type="submit" data-i18n="askButton">Ask</button>
         <button class="ghost voice-button" type="button" id="voice-btn" aria-label="Start voice input"><span aria-hidden="true">🎙</span><span data-i18n="speakButton">Speak</span></button>
       </form>
@@ -101,5 +123,6 @@
 <dialog id="readiness-dialog" class="readiness-dialog" aria-labelledby="readiness-title"><div class="dialog-head"><h3 id="readiness-title" data-i18n="readinessTitle">Application readiness</h3><button type="button" class="ghost" id="close-readiness" aria-label="Close">✕</button></div><div id="readiness-content"></div></dialog>
 <footer><a class="brand" href="#"><span class="brand-mark">J</span><span>JanSethu<small data-i18n="brandTag">PUBLIC BENEFITS, MADE CLEAR</small></span></a><p data-i18n="footerDisclaimer">Independent information prototype. Not affiliated with any government department.</p><span><a href="/admin" data-i18n="adminPortal">Scheme verification admin</a> · © 2026 JanSethu</span></footer>
 <script src="/static/app.js"></script>
+<script src="/static/national.js"></script>
 <script src="/static/voice.js"></script>
 </body></html>
