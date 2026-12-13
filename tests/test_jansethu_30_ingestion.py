@@ -1,3 +1,5 @@
+import csv
+import io
 import json
 
 from app import database
@@ -75,12 +77,25 @@ def test_import_deduplicates_by_title_geography_even_with_different_ids(monkeypa
 def test_json_and_csv_import_parsers():
     json_rows = extract_records({"records": [_record()]})
     assert len(json_rows) == 1
-    csv_text = (
-        "id,record_type,scope,region_id,category,title,summary,department,eligibility,documents,steps,sources\n"
-        "karnataka-income-certificate,service,state,karnataka,certificates,Income Certificate,Summary,Department,"
-        "\"[\\\"Eligibility\\\"]\",\"[\\\"Identity proof\\\"]\",\"[\\\"Apply\\\"]\","
-        "\"[{\\\"title\\\":\\\"Official portal\\\",\\\"publisher\\\":\\\"Government of Karnataka\\\",\\\"url\\\":\\\"https://sevasindhu.karnataka.gov.in/\\\"}]\\"\n"
-    )
+    buffer = io.StringIO()
+    writer = csv.writer(buffer)
+    writer.writerow([
+        "id", "record_type", "scope", "region_id", "category", "title",
+        "summary", "department", "eligibility", "documents", "steps", "sources",
+    ])
+    writer.writerow([
+        "karnataka-income-certificate", "service", "state", "karnataka",
+        "certificates", "Income Certificate", "Summary", "Department",
+        json.dumps(["Eligibility"]),
+        json.dumps(["Identity proof"]),
+        json.dumps(["Apply"]),
+        json.dumps([{
+            "title": "Official portal",
+            "publisher": "Government of Karnataka",
+            "url": "https://sevasindhu.karnataka.gov.in/",
+        }]),
+    ])
+    csv_text = buffer.getvalue()
     rows = parse_import_content(csv_text, "services.csv")
     assert rows[0]["documents"] == ["Identity proof"]
     assert rows[0]["sources"][0]["publisher"] == "Government of Karnataka"
