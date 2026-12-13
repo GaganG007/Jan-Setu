@@ -405,6 +405,7 @@ def expire_stale_national_records() -> int:
 def search_national_catalog(
     record_type: str | None = None,
     region_id: str | None = None,
+    district_id: str | None = None,
     category: str | None = None,
     query: str | None = None,
     limit: int = 30,
@@ -426,13 +427,18 @@ def search_national_catalog(
         else:
             clauses.append("region_id IN ('india', ?)")
             params.append(region_id)
+    if district_id:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", district_id):
+            raise ValueError("district_id must be a lowercase slug")
+        clauses.append("json_extract(data_json, '$.district_id')=?")
+        params.append(district_id)
     if category:
         clauses.append("category=?")
         params.append(category)
     if query:
-        clauses.append("(lower(json_extract(data_json, '$.title')) LIKE ? OR lower(json_extract(data_json, '$.summary')) LIKE ? OR lower(json_extract(data_json, '$.department')) LIKE ? OR lower(json_extract(data_json, '$.category')) LIKE ?)")
+        clauses.append("(lower(json_extract(data_json, '$.title')) LIKE ? OR lower(json_extract(data_json, '$.summary')) LIKE ? OR lower(json_extract(data_json, '$.department')) LIKE ? OR lower(json_extract(data_json, '$.category')) LIKE ? OR lower(json_extract(data_json, '$.district_name')) LIKE ?)")
         term = f"%{query.strip().casefold()}%"
-        params.extend([term, term, term, term])
+        params.extend([term, term, term, term, term])
     where = " AND ".join(clauses)
     limit = max(1, min(int(limit), 100))
     offset = max(0, int(offset))
@@ -448,8 +454,12 @@ def search_national_catalog(
         ).fetchall()
     return {"total": total, "limit": limit, "offset": offset, "records": [_record_from_row(row) for row in rows]}
 
-def verified_national_records(region_id: str | None = None, limit: int = 10000) -> list[dict[str, Any]]:
-    """Return verified records for retrieval; regional views also include Central records."""
+def verified_national_records(
+    region_id: str | None = None,
+    district_id: str | None = None,
+    limit: int = 10000,
+) -> list[dict[str, Any]]:
+    """Return verified records; when district is selected, include Central, State and that district."""
     expire_stale_national_records()
     clauses = ["status='verified'"]
     params: list[Any] = []
@@ -461,6 +471,14 @@ def verified_national_records(region_id: str | None = None, limit: int = 10000) 
         else:
             clauses.append("region_id IN ('india', ?)")
             params.append(region_id)
+    if district_id:
+        if not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", district_id):
+            raise ValueError("district_id must be a lowercase slug")
+        clauses.append("(scope IN ('central','state','union_territory') OR json_extract(data_json, '$.district_id')=?)")
+        params.append(district_id)
+    elif region_id and region_id != "india":
+        # Avoid using a district/local-body process as though it applied to an entire State/UT.
+        clauses.append("scope NOT IN ('district','local_body')")
     with connect() as db:
         rows = db.execute(
             f"""SELECT data_json FROM national_catalog_records
@@ -469,6 +487,26 @@ def verified_national_records(region_id: str | None = None, limit: int = 10000) 
             [*params, max(1, min(int(limit), 10000))],
         ).fetchall()
     return [_record_from_row(row) for row in rows]
+
+def list_verified_districts(region_id: str | None = None) -> list[dict[str, str]]:
+    expire_stale_national_records()
+    clauses = ["status='verified'", "json_extract(data_json, '$.district_id') IS NOT NULL"]
+    params: list[Any] = []
+    if region_id:
+        if region_id not in REGION_BY_ID:
+            raise ValueError("District list requires a valid State/UT region_id")
+        clauses.append("region_id=?")
+        params.append(region_id)
+    with connect() as db:
+        rows = db.execute(
+            f"""SELECT DISTINCT
+                    json_extract(data_json, '$.district_id') AS district_id,
+                    json_extract(data_json, '$.district_name') AS district_name
+                FROM national_catalog_records
+                WHERE {' AND '.join(clauses)}
+                ORDER BY district_name COLLATE NOCASE"""
+        , params).fetchall()
+    return [{"id": row["district_id"], "name": row["district_name"] or row["district_id"]} for row in rows]
 
 def get_national_record(record_id: str) -> dict[str, Any] | None:
     expire_stale_national_records()
