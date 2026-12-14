@@ -61,6 +61,10 @@ templates = Jinja2Templates(directory=str(ROOT / "templates"))
 security = HTTPBasic(auto_error=False)
 
 
+# First public rollout: Central Government records plus Karnataka state records.
+# The catalogue schema still supports every State/UT for later expansion.
+LAUNCH_CATALOGUE_REGIONS = {"india", "karnataka"}
+
 SCHEME_CATEGORIES = {"student", "farmer", "self_employed", "unemployed", "employed", "senior_citizen"}
 RULE_OPERATORS = {"eq", "neq", "in", "not_in", "gte", "lte", "between", "any_of", "lte_if", "lte_or_true"}
 
@@ -251,6 +255,14 @@ def _public_catalogue_search(record_type: str | None, region: str | None,
                 continue
             if not any(existing.get("id") == item["id"] for existing in records):
                 records.append(item)
+    if region == "india":
+        records = [item for item in records if item.get("region_id") == "india"]
+    elif region == "karnataka":
+        records = [item for item in records if item.get("region_id") in {"india", "karnataka"}]
+    elif region:
+        records = []
+    else:
+        records = [item for item in records if item.get("region_id") in LAUNCH_CATALOGUE_REGIONS]
     records.sort(key=lambda item: str(item.get("title", "")).casefold())
     safe_limit = max(1, min(int(limit), 100))
     safe_offset = max(0, int(offset))
@@ -651,7 +663,14 @@ async def match(payload: MatchRequest):
     if not profile.get("state") or not profile.get("occupation"):
         return {"results": [], "message_key": "complete_profile", "applicable_count": 0}
 
-    applicable = [scheme for scheme in list_schemes() if _is_applicable(profile, scheme)]
+    selected_state = re.sub(r"[^a-z]+", " ", str(profile.get("state", "")).casefold()).strip()
+    in_karnataka = selected_state == "karnataka"
+    launch_schemes = [
+        scheme for scheme in list_schemes()
+        if str(scheme.get("state", "")).casefold() in {"all india", "india", "central"}
+        or (in_karnataka and str(scheme.get("state", "")).casefold() == "karnataka")
+    ]
+    applicable = [scheme for scheme in launch_schemes if _is_applicable(profile, scheme)]
     results = []
     excluded_results = []
     for scheme in applicable:
