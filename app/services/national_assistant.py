@@ -201,6 +201,14 @@ def answer_national_question(
                 region_id = region_key
                 break
 
+    # The selected location is a filter, not a keyword for matching every
+    # service in that state.
+    if region_id:
+        region = REGION_BY_ID.get(region_id)
+        if region:
+            query_tokens -= _tokens(region.get("name", ""))
+        query_tokens -= _tokens(region_id.replace("-", " "))
+
     intent = _query_intent(query)
     records = verified_national_records(region_id=region_id, limit=10000)
     if intent:
