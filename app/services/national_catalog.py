@@ -102,6 +102,17 @@ SOURCE_DIRECTORY: list[dict[str, Any]] = [
         "integration_status": "dataset_by_dataset",
         "notes": "Use only datasets with relevant metadata, terms and provenance; it is not treated as a complete scheme directory.",
     },
+    {
+        "id": "buddy4study",
+        "name": "Buddy4Study — Scholarship discovery",
+        "source_type": "external_scholarship_reference",
+        "website_url": "https://www.buddy4study.com/scholarships",
+        "documentation_url": "https://www.buddy4study.com/disclaimer",
+        "publisher": "Buddy4Study",
+        "coverage": "Supplementary scholarship discovery; state, category and education-level listings",
+        "integration_status": "external_discovery_only",
+        "notes": "No authorised public bulk API or republication licence has been confirmed for JanSetu. Link citizens to the original listing and follow its official provider link. Do not scrape or bulk-republish listings without written permission or a documented authorised feed.",
+    },
 ]
 
 def _now() -> str:
