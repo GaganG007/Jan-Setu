@@ -113,7 +113,7 @@
       "<p><b>Validity:</b> " + esc(record.validity || "Not specified in the verified record.") + "</p></details>";
     const preliminaryDetails = "<details><summary>About this preliminary listing</summary>" +
       "<p class='preliminary-note'>Discovery listing only. JanSetu has not yet verified this individual scheme's current eligibility, benefits, documents, fees, active status or application route. Do not rely on this entry to decide eligibility or prepare an application.</p>" +
-      (sourceDate ? "<p class='field-hint'><b>Source listing date:</b> " + esc(sourceDate) + "</p>" : "") +
+      (sourceDate ? "<p class='field-hint'><b>Source page note:</b> " + esc(sourceDate) + "</p>" : "") +
       "<p class='field-hint'>Check the official department source for the current scheme notification and application instructions.</p></details>";
     return "<article class='national-record-card'><div class='national-record-meta'><span class='pill'>" +
       esc(record.record_type === "scheme" ? "Government scheme" : "Citizen service") +
