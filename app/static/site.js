@@ -62,16 +62,44 @@
       }).join(""):'<div class="empty-state">No published records matched that search. Try a different phrase or browse the scheme and document directories. Only verified catalogue records are shown.</div>';
     }catch(_){host.innerHTML='<div class="empty-state">Search is temporarily unavailable. Please try again.</div>';}
   }
-  function initServiceChecklist() {\n    document.querySelectorAll(".service-checklist[data-service-id]").forEach(panel => {\n      const serviceId = panel.dataset.serviceId;\n      const storageKey = "jansetu-service-checklist:" + serviceId;\n      let saved = {};\n      try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) {}\n      const boxes = Array.from(panel.querySelectorAll("[data-service-check]"));\n      boxes.forEach(box => { box.checked = saved[box.dataset.serviceCheck] === true; });\n      const update = () => {\n        const complete = boxes.filter(box => box.checked).length;\n        const total = boxes.length;\n        const label = panel.querySelector("[data-service-progress]");\n        const bar = panel.querySelector("[data-service-progress-bar]");\n        if (label) label.textContent = complete + " / " + total + " ready";\n        if (bar) bar.style.width = (total ? Math.round(complete * 100 / total) : 0) + "%";\n      };\n      panel.addEventListener("change", event => {\n        const box = event.target.closest("[data-service-check]");\n        if (!box) return;\n        saved[box.dataset.serviceCheck] = box.checked;\n        try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}\n        update();\n      });\n      update();\n    });\n  }\n  async function loadDirectory(kind) {
+  function initServiceChecklist() {
+    document.querySelectorAll(".service-checklist[data-service-id]").forEach(panel => {
+      const serviceId = panel.dataset.serviceId;
+      const storageKey = "jansetu-service-checklist:" + serviceId;
+      let saved = {};
+      try { saved = JSON.parse(localStorage.getItem(storageKey) || "{}"); } catch (_) {}
+      const boxes = Array.from(panel.querySelectorAll("[data-service-check]"));
+      boxes.forEach(box => { box.checked = saved[box.dataset.serviceCheck] === true; });
+      const update = () => {
+        const complete = boxes.filter(box => box.checked).length;
+        const total = boxes.length;
+        const label = panel.querySelector("[data-service-progress]");
+        const bar = panel.querySelector("[data-service-progress-bar]");
+        if (label) label.textContent = complete + " / " + total + " ready";
+        if (bar) bar.style.width = (total ? Math.round(complete * 100 / total) : 0) + "%";
+      };
+      panel.addEventListener("change", event => {
+        const box = event.target.closest("[data-service-check]");
+        if (!box) return;
+        saved[box.dataset.serviceCheck] = box.checked;
+        try { localStorage.setItem(storageKey, JSON.stringify(saved)); } catch (_) {}
+        update();
+      });
+      update();
+    });
+  }
+  async function loadDirectory(kind) {
     const host = $("#directory-results");
     if (!host) return;
     const params = new URLSearchParams(location.search);
     const query = params.get("q") || "";
-    const category = params.get("category") || "";\n    const categorySelect = $("#directory-category");
+    const category = params.get("category") || "";
+    const categorySelect = $("#directory-category");
     const region = params.get("region") || "";
     const search = $("#directory-search"), filter = $("#directory-region");
     if (search) search.value = query;
-    if (filter) filter.value = region;\n    if (categorySelect) categorySelect.value = category;
+    if (filter) filter.value = region;
+    if (categorySelect) categorySelect.value = category;
     const endpoint = kind === "schemes" ? "/api/v3/catalog?type=scheme" : "/api/v3/catalog?type=service";
     const url = new URL(endpoint,location.origin);
     if (query) url.searchParams.set("q",query);
@@ -104,7 +132,8 @@
     const kind = document.body.dataset.page;
     const params = new URLSearchParams();
     const q = $("#directory-search")?.value.trim();
-    const region = $("#directory-region")?.value;\n    const category = $("#directory-category")?.value;
+    const region = $("#directory-region")?.value;
+    const category = $("#directory-category")?.value;
     if(q) params.set("q",q); if(region) params.set("region",region); if(category) params.set("category",category);
     location.href="/"+kind+(params.toString()?"?"+params:"");
   });
