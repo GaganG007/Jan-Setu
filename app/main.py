@@ -27,6 +27,8 @@ from app.schemas import MatchRequest, ReadinessRequest, AssistantRequest, Nation
 from app.services.eligibility import evaluate
 from app.services.assistant import answer_question
 from app.services.national_assistant import answer_national_question
+from app.services.common_services import initialize_common_services
+from html import escape as html_escape
 from app.services.scheme_catalog import applicable_to_profile
 from app.services.application_readiness import build_readiness
 from app.services.scheme_verification import update_scheme_verification
@@ -171,12 +173,15 @@ def _public_page(request: Request, page_type: str, title: str, description: str,
                  heading: str, intro: str, kicker: str = "JANSETU / CITIZEN INFORMATION",
                  blocks: list[dict[str, Any]] | None = None, extra_context: dict[str, Any] | None = None):
     regions = list_regions()
+    # Only the exact <em> marker is allowed; all other title text is HTML-escaped.
+    heading_html = html_escape(heading).replace("&lt;em&gt;", "<em>").replace("&lt;/em&gt;", "</em>")
     return templates.TemplateResponse(
         request=request, name="page.html",
         context={
             "page_type": page_type, "title": title, "description": description,
             "canonical": str(request.base_url).rstrip("/") + request.url.path,
-            "heading": heading, "intro": intro, "kicker": kicker,
+            "heading": heading, "heading_html": heading_html,
+            "intro": intro, "kicker": kicker,
             "regions": regions, "content_blocks": blocks or [], **(extra_context or {}),
         },
     )
@@ -701,9 +706,19 @@ async def application_readiness(payload: ReadinessRequest):
     }
 
 @app.post("/api/assistant")
-async def assistant(payload: AssistantRequest):
-    result = answer_question(payload.query, payload.language, list_schemes())
-    return result
+async def assistant(payload: NationalAssistantRequest):
+    # Keep the original frontend endpoint compatible, but route every citizen
+    # question through the service-aware retrieval system rather than a
+    # scholarship-only legacy matcher.
+    try:
+        return answer_national_question(
+            query=payload.query,
+            language=payload.language,
+            region_id=payload.region_id,
+            legacy_schemes=list_schemes(),
+        )
+    except ValueError as error:
+        raise HTTPException(status_code=422, detail=str(error)) from error
 
 
 @app.post("/api/v3/assistant")
@@ -713,6 +728,7 @@ async def national_assistant(payload: NationalAssistantRequest):
             query=payload.query,
             language=payload.language,
             region_id=payload.region_id,
+            legacy_schemes=list_schemes(),
         )
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
