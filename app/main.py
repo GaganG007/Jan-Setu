@@ -558,6 +558,41 @@ async def national_catalog_record(record_id: str):
         raise HTTPException(status_code=404, detail="Verified catalogue record not found")
     return record
 
+@app.post("/api/admin/v3/catalog/import")
+async def import_national_catalog_records(
+    payload: dict[str, Any],
+    actor: str = Depends(require_admin),
+):
+    """Import source records into the review queue; imports are never auto-published."""
+    records = payload.get("records")
+    source_label = str(payload.get("source", "manual import")).strip()[:120]
+    if not isinstance(records, list) or not records:
+        raise HTTPException(status_code=422, detail="Provide a non-empty records array.")
+    if len(records) > 500:
+        raise HTTPException(status_code=413, detail="Import batches are limited to 500 records.")
+    imported: list[str] = []
+    rejected: list[dict[str, str]] = []
+    for index, raw in enumerate(records):
+        try:
+            record = validate_national_record(raw)
+            saved = save_national_record(
+                record,
+                actor=actor,
+                reviewer_note=f"Imported from {source_label}. Requires independent human verification against current official evidence before publication.",
+            )
+            imported.append(saved["id"])
+        except (ValueError, KeyError) as error:
+            rejected.append({"index": str(index), "reason": str(error)})
+    return {
+        "imported_count": len(imported),
+        "rejected_count": len(rejected),
+        "imported_ids": imported,
+        "rejected": rejected,
+        "publication_status": "needs_review",
+        "message": "Imported records are private to the review queue. They are not visible in public directories until independently verified.",
+    }
+
+
 @app.get("/api/admin/v3/catalog")
 async def admin_national_catalog(
     type: str | None = None,
