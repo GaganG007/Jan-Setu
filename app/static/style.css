@@ -342,3 +342,50 @@ body.dark .scheme-json-editor summary{color:#aabaff}
 .locality-card p{font-size:9px;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
 @media(max-width:1050px){.locality-form{grid-template-columns:repeat(2,minmax(0,1fr))}.locality-form button{grid-column:1/-1}}
 @media(max-width:700px){.locality-directory{padding:14px}.locality-form,.locality-results{grid-template-columns:1fr}.locality-form button{grid-column:auto}}
+
+
+/* Theme canvas fix: cover the root canvas as well as the body. */
+html {
+  background: #ffffff;
+  color-scheme: light;
+}
+html.dark {
+  background: #050507;
+  color-scheme: dark;
+}
+html.dark body,
+body.dark {
+  background-color: #050507;
+}
+.preliminary-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border: 1px solid #a76a1c55;
+  border-radius: 999px;
+  background: #fff2dd;
+  color: #82500f;
+  font-size: 9px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+.preliminary-note {
+  padding: 12px 13px;
+  border: 1px solid #b57a2a55;
+  border-radius: 8px;
+  background: #fff5e5;
+  color: #664516 !important;
+  font-size: 11px !important;
+  line-height: 1.65 !important;
+}
+body.dark .preliminary-label {
+  border-color: #d0a85b66;
+  background: #312718;
+  color: #f0cc89;
+}
+body.dark .preliminary-note {
+  border-color: #d0a85b55;
+  background: #211b12;
+  color: #ead7b4 !important;
+}
