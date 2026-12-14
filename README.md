@@ -7,7 +7,7 @@
 ## Included in this build
 
 - Six citizen categories: student, farmer, self-employed, unemployed/job-seeker, employed/worker and senior citizen.
-- 18 scheme records, including central programmes and selected Karnataka, Maharashtra and other-state entries.
+- 18 structured legacy scheme records used by the original eligibility matcher, plus 170 central-government scheme/programme discovery listings in the national catalogue. The 170 additions are explicitly preliminary and are not yet eligibility-ready.
 - State and occupation filtering before eligibility evaluation.
 - Explainable Eligibility Passport outcomes: potential match, needs information, manual verification and not matched, with explicit matched/missing/failed condition summaries.
 - Expandable visibility into relevant schemes that were checked but did not match.
@@ -22,7 +22,7 @@
 
 ## Important data-quality note
 
-The catalogue contains **18 individually documented scheme records**, exactly three for each of the six citizen categories (within the project's 12–18 target). Some records are marked `manual_review` because their source is older, season-specific, state-notification-dependent or insufficient for an automatic eligibility conclusion. These records must not be shown as confirmed eligible. An administrator must check the current official evidence before changing a record to `verified`.
+The legacy eligibility matcher contains **18 individually documented scheme records**, exactly three for each of its six citizen categories. Some are marked `manual_review` because their source is older, season-specific, state-notification-dependent or insufficient for an automatic eligibility conclusion. Separately, the national directory now includes **170 central-government scheme/programme discovery listings** sourced from official department directories. All 170 are imported as `needs_review`, visibly labelled preliminary and excluded from verified assistant retrieval. They must not be presented as confirmed eligibility guidance. An administrator must inspect scheme-specific evidence before changing a record to `verified`.
 
 The initial list covers:
 - Students: PM-USP CSSS, Top Class Education for SC Students, Maharashtra Rajarshi Chhatrapati Shahu Maharaj fee scholarship.
@@ -32,7 +32,7 @@ The initial list covers:
 - Employed workers: EPF, ESIC and PM-SYM (manual review for current contribution/operational terms).
 - Senior citizens: Ayushman Vay Vandana, Rashtriya Vayoshri Yojana and Karnataka Sandhya Suraksha.
 
-Each record includes an official-source URL, source publisher, checked date, documents, steps, geographic scope and a verification state. Check source pages for current benefit amounts, exclusions, deadlines, state notifications and application windows.
+The 18 legacy eligibility records include scheme-specific documents, steps, geographic scope and a verification state. Each of the 170 new discovery entries includes an official department listing URL, source publisher, retrieval/check date and a clear note that individual eligibility, benefits, documents, fees, active status and application routes have not yet been audited. These listings are not imported from myScheme; authorised API Setu access is still required for that integration. Check the source department for current benefit amounts, exclusions, deadlines, notifications and application windows.
 
 ## Requirements
 
