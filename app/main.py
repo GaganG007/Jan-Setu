@@ -255,11 +255,12 @@ async def national_catalog(
     q: str | None = None,
     limit: int = 30,
     offset: int = 0,
+    include_review: bool = False,
 ):
     try:
         return search_national_catalog(
             record_type=type, region_id=region, district_id=district, category=category,
-            query=q, limit=limit, offset=offset,
+            query=q, limit=limit, offset=offset, include_review=include_review,
         )
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
