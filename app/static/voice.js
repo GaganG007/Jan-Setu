@@ -21,12 +21,17 @@ async function askJanSethu(query){
   assistantSources.innerHTML="";
   speakAnswerButton.hidden=true;
   try{
-    const response=await fetch("/api/assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,language})});
+    const response=await fetch("/api/v3/assistant",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query,language})});
     if(!response.ok)throw new Error("assistant request failed");
     const data=await response.json();
     lastAssistantAnswer=data.answer || "";
     assistantAnswer.textContent=lastAssistantAnswer;
-    assistantSources.innerHTML=(data.sources||[]).map(source=>"<a class='source' target='_blank' rel='noopener' href='"+String(source.url).replace(/&/g,"&amp;").replace(/"/g,"&quot;")+"'>"+String(source.name).replace(/&/g,"&amp;").replace(/</g,"&lt;")+" ↗</a>").join("");
+    assistantSources.innerHTML=(data.sources||[]).map(source=>{
+      const url=safeSourceUrl(source.url);
+      const title=escapeHtml(source.title || source.name || "Official source");
+      const publisher=source.publisher ? "<small>"+escapeHtml(source.publisher)+"</small>" : "";
+      return "<a class='source' target='_blank' rel='noopener noreferrer' href='"+escapeHtml(url)+"'>"+title+publisher+" ↗</a>";
+    }).join("");
     speakAnswerButton.hidden=!lastAssistantAnswer;
   }catch(error){
     assistantAnswer.textContent=voiceMessages[language].error;
@@ -65,3 +70,13 @@ voiceButton.addEventListener("click",()=>{
     voiceStatus.textContent=voiceMessages[language].error;
   }
 });
+
+function escapeHtml(value){
+  return String(value??"").replace(/[&<>"']/g,character=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[character]));
+}
+function safeSourceUrl(value){
+  try{
+    const url=new URL(value);
+    return url.protocol==="https:" ? url.href : "#";
+  }catch(_){return "#";}
+}
