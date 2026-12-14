@@ -67,10 +67,10 @@ OFFICIAL_ROUTES: list[dict[str, Any]] = [
             "Use only the document list published by UIDAI for the specific update."
         ],
         "portal_note": "Official portal route only. The acceptable-document list and charges can change; check UIDAI before visiting or submitting a request.",
-        "official_url": "https://uidai.gov.in/en/",
+        "official_url": "https://uidai.gov.in/en/aadhaar-online-services",
         "application_url": "https://myaadhaar.uidai.gov.in/",
         "sources": [
-            {"title": "UIDAI — Enrolment and Updates", "publisher": "Unique Identification Authority of India, Government of India", "url": "https://uidai.gov.in/en/enrolment-and-updates?isFilter=false&source=documents&sourceTitle=Documents"},
+            {"title": "UIDAI — Enrolment and Updates", "publisher": "Unique Identification Authority of India, Government of India", "url": "https://uidai.gov.in/en/aadhaar-online-servicesenrolment-and-updates?isFilter=false&source=documents&sourceTitle=Documents"},
             {"title": "UIDAI — Aadhaar Online Services", "publisher": "Unique Identification Authority of India, Government of India", "url": "https://www.uidai.gov.in/en/aadhaar-online-services"}
         ],
         "aliases": ["aadhaar", "aadhar", "aadhaar card", "aadhar card", "aadhaar update", "aadhar update", "uidai", "myaadhaar"],
@@ -99,11 +99,11 @@ OFFICIAL_ROUTES: list[dict[str, Any]] = [
             "Submit the requested details and supporting proofs through the authorised provider."
         ],
         "portal_note": "Official portal route only. Application forms and provider instructions have changed; confirm the current forms before submitting.",
-        "official_url": "https://www.incometaxindia.gov.in/en/pan",
-        "application_url": "https://tinpan.proteantech.in/services/pan/pan-index.html",
+        "official_url": "https://www.incometaxindia.gov.in/en/tax-services/apply-for-pan",
+        "application_url": "https://tinpan.proteantech.in/services/pan/pan-index",
         "sources": [
-            {"title": "Income Tax Department — PAN", "publisher": "Income Tax Department, Government of India", "url": "https://www.incometaxindia.gov.in/en/pan"},
-            {"title": "Protean — PAN Application Services", "publisher": "Protean eGov Technologies Limited, authorised PAN service provider", "url": "https://tinpan.proteantech.in/services/pan/pan-index.html"},
+            {"title": "Income Tax Department — PAN", "publisher": "Income Tax Department, Government of India", "url": "https://www.incometaxindia.gov.in/en/tax-services/apply-for-pan"},
+            {"title": "Protean — PAN Application Services", "publisher": "Protean eGov Technologies Limited, authorised PAN service provider", "url": "https://tinpan.proteantech.in/services/pan/pan-index"},
             {"title": "UTIITSL — PAN Services", "publisher": "UTI Infrastructure Technology and Services Limited, authorised PAN service provider", "url": "https://www.pan.utiitsl.com/"}
         ],
         "aliases": ["pan", "pan card", "permanent account number", "apply for pan", "pan correction", "pan reprint", "pan update"],
