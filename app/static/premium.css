@@ -41,3 +41,140 @@ body.dark input,body.dark select,body.dark textarea{background:#0e1712;color:var
 input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--js-green);outline-offset:1px}
 button:disabled{opacity:.6;cursor:not-allowed}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* JanSetu readability and citizen-service directory refinement */
+html { font-size: 16px; }
+body {
+  font-size: 15px;
+  line-height: 1.65;
+  letter-spacing: 0;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+h1, h2, h3, h4, .brand-name {
+  font-family: "Manrope", sans-serif;
+  text-wrap: balance;
+}
+.content-hero h1 {
+  max-width: 980px;
+  font-size: clamp(2.55rem, 5.2vw, 4.25rem);
+  line-height: 1.08;
+  letter-spacing: -.045em;
+  font-weight: 750;
+}
+.content-hero > p,
+.content-card p,
+.content-card li,
+.directory-card p,
+.official-route-card .route-note {
+  font-size: 14px;
+  line-height: 1.8;
+  letter-spacing: .005em;
+}
+.content-card h2,
+.directory-card h3 {
+  letter-spacing: -.025em;
+}
+.section-kicker, .eyebrow {
+  letter-spacing: .16em;
+}
+.assistant-copy p,
+.assistant-answer,
+.assistant-form input,
+.assistant-sources,
+.voice-button {
+  font-size: 13px;
+}
+.assistant-answer {
+  line-height: 1.8;
+}
+.official-route-section {
+  margin: 42px 0 26px;
+}
+.official-route-section .section-heading-row {
+  margin-bottom: 20px;
+}
+.official-route-section .section-heading-row h2 {
+  font: 750 clamp(25px, 3vw, 34px)/1.2 Manrope;
+  letter-spacing: -.035em;
+  margin: 8px 0 0;
+}
+.official-route-section .section-heading-row > p {
+  max-width: 390px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--js-muted);
+}
+.official-route-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-height: 100%;
+}
+.official-route-card .route-note {
+  margin-top: auto;
+  padding-top: 8px;
+  color: var(--js-muted);
+}
+.official-route-card .route-source {
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--js-muted);
+  margin: 8px 0 0;
+}
+.official-route-card a {
+  display: inline-flex;
+  margin-top: 13px;
+}
+.checklist-progress {
+  font-size: 12px !important;
+  font-weight: 700;
+  color: var(--js-green);
+  margin: 0 0 12px;
+}
+.checklist-items {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+.checklist-row {
+  border-top: 1px solid var(--js-line);
+  padding: 11px 0;
+}
+.checklist-row:last-child {
+  border-bottom: 1px solid var(--js-line);
+}
+.checklist-row label {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  cursor: pointer;
+  color: var(--js-ink);
+  font-size: 14px;
+  line-height: 1.65;
+}
+.checklist-row input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: 0 0 17px;
+  margin: 2px 0 0;
+  accent-color: var(--js-green);
+}
+.checklist-row input:checked + span {
+  color: var(--js-muted);
+  text-decoration: line-through;
+  text-decoration-thickness: 1px;
+}
+@media(max-width:720px) {
+  .content-hero h1 {
+    font-size: clamp(2.35rem, 10vw, 3.5rem);
+    letter-spacing: -.04em;
+  }
+  .official-route-section .section-heading-row {
+    display: block;
+  }
+  .official-route-section .section-heading-row > p {
+    margin-top: 12px;
+  }
+}

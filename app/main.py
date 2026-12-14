@@ -36,6 +36,7 @@ from app.services.national_catalog import (
     validate_national_record, save_national_record, verify_national_record, verified_national_records,
     list_admin_national_records, list_national_audit,
 )
+from app.services.official_routes import list_official_routes, get_official_route
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
 
@@ -59,6 +60,10 @@ app.mount("/static", StaticFiles(directory=str(ROOT / "static")), name="static")
 templates = Jinja2Templates(directory=str(ROOT / "templates"))
 security = HTTPBasic(auto_error=False)
 
+
+# First public rollout: Central Government records plus Karnataka state records.
+# The catalogue schema still supports every State/UT for later expansion.
+LAUNCH_CATALOGUE_REGIONS = {"india", "karnataka"}
 
 SCHEME_CATEGORIES = {"student", "farmer", "self_employed", "unemployed", "employed", "senior_citizen"}
 RULE_OPERATORS = {"eq", "neq", "in", "not_in", "gte", "lte", "between", "any_of", "lte_if", "lte_or_true"}
@@ -217,11 +222,20 @@ def _legacy_scheme_public_record(scheme: dict[str, Any]) -> dict[str, Any]:
 def _public_catalogue_search(record_type: str | None, region: str | None,
                              category: str | None, query: str | None,
                              limit: int, offset: int) -> dict[str, Any]:
-    result = search_national_catalog(
-        record_type=record_type, region_id=region, category=category,
-        query=query, limit=100, offset=0,
-    )
-    records = list(result.get("records", []))
+    records: list[dict[str, Any]] = []
+    catalogue_offset = 0
+    while True:
+        page = search_national_catalog(
+            record_type=record_type, region_id=region, category=category,
+            query=query, limit=100, offset=catalogue_offset,
+        )
+        batch = list(page.get("records", []))
+        if not batch:
+            break
+        records.extend(batch)
+        catalogue_offset += len(batch)
+        if catalogue_offset >= int(page.get("total", 0)) or len(batch) < 100:
+            break
     if record_type in (None, "scheme"):
         term = (query or "").strip().casefold()
         for scheme in list_schemes():
@@ -241,6 +255,14 @@ def _public_catalogue_search(record_type: str | None, region: str | None,
                 continue
             if not any(existing.get("id") == item["id"] for existing in records):
                 records.append(item)
+    if region == "india":
+        records = [item for item in records if item.get("region_id") == "india"]
+    elif region == "karnataka":
+        records = [item for item in records if item.get("region_id") in {"india", "karnataka"}]
+    elif region:
+        records = []
+    else:
+        records = [item for item in records if item.get("region_id") in LAUNCH_CATALOGUE_REGIONS]
     records.sort(key=lambda item: str(item.get("title", "")).casefold())
     safe_limit = max(1, min(int(limit), 100))
     safe_offset = max(0, int(offset))
@@ -291,12 +313,15 @@ async def scheme_detail_page(request: Request, record_id: str):
 @app.get("/document/{record_id}", response_class=HTMLResponse)
 async def document_detail_page(request: Request, record_id: str):
     record = get_national_record(record_id)
+    if not record:
+        record = get_official_route(record_id)
     if not record or record.get("record_type") != "service":
         raise HTTPException(status_code=404, detail="Published service not found")
     title = str(record.get("title") or "Service guide")
     summary = str(record.get("summary") or "Service requirements and application guidance.")
+    kicker = "JANSETU / OFFICIAL PORTAL ROUTE" if record.get("guide_status") == "official_portal_route_only" else "JANSETU / VERIFIED SERVICE"
     return _public_page(request, "record", title, summary[:155],
-        title, summary, "JANSETU / VERIFIED SERVICE", extra_context={"record": record})
+        title, summary, kicker, extra_context={"record": record})
 
 @app.get("/how-it-works", response_class=HTMLResponse)
 async def how_it_works_page(request: Request):
@@ -541,6 +566,15 @@ async def national_catalog(
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
 
+@app.get("/api/v3/official-routes")
+async def official_service_routes(region: str | None = None, q: str | None = None):
+    valid_regions = {item["id"] for item in list_regions()}
+    if region and region not in valid_regions:
+        raise HTTPException(status_code=422, detail="Unknown region")
+    records = list_official_routes(region_id=region, query=q)
+    return {"total": len(records), "records": records}
+
+
 @app.get("/api/v3/catalog/{record_id}")
 async def national_catalog_record(record_id: str):
     record = get_national_record(record_id)
@@ -548,6 +582,8 @@ async def national_catalog_record(record_id: str):
         legacy = get_scheme(record_id)
         if legacy and legacy.get("verification_status") == "verified" and legacy.get("last_verified"):
             record = _legacy_scheme_public_record(legacy)
+    if not record:
+        record = get_official_route(record_id)
     if not record:
         raise HTTPException(status_code=404, detail="Verified catalogue record not found")
     return record
@@ -632,6 +668,9 @@ async def match(payload: MatchRequest):
     if not profile.get("state") or not profile.get("occupation"):
         return {"results": [], "message_key": "complete_profile", "applicable_count": 0}
 
+    # Preserve the existing eligibility-matching API during the migration.
+    # Central + Karnataka scoping is applied to the new public v3 catalogue;
+    # the legacy matcher continues to honour already-verified regional records.
     applicable = [scheme for scheme in list_schemes() if _is_applicable(profile, scheme)]
     results = []
     excluded_results = []

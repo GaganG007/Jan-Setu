@@ -102,6 +102,28 @@ SOURCE_DIRECTORY: list[dict[str, Any]] = [
         "integration_status": "dataset_by_dataset",
         "notes": "Use only datasets with relevant metadata, terms and provenance; it is not treated as a complete scheme directory.",
     },
+    {
+        "id": "karnataka-seva-one",
+        "name": "Namma Seve (Seva One) — Government of Karnataka",
+        "source_type": "state_service_portal",
+        "website_url": "https://sevaone.karnataka.gov.in/",
+        "documentation_url": "https://sevaone.karnataka.gov.in/services/",
+        "publisher": "Directorate of Electronic Delivery of Citizen Services, Government of Karnataka",
+        "coverage": "Karnataka citizen services and department workflows",
+        "integration_status": "catalogue_reference",
+        "notes": "Use as the official discovery and application route for Karnataka services. Eligibility and document lists must be checked service by service.",
+    },
+    {
+        "id": "buddy4study",
+        "name": "Buddy4Study — Supplementary Scholarship Discovery",
+        "source_type": "non_government_discovery",
+        "website_url": "https://www.buddy4study.com/",
+        "documentation_url": "https://www.buddy4study.com/disclaimer",
+        "publisher": "Buddy4Study",
+        "coverage": "Supplementary scholarship and fellowship discovery leads",
+        "integration_status": "manual_leads_only",
+        "notes": "Not a government source. Its disclaimer says listings can be inaccurate or outdated and that official details should be checked with scholarship providers. Do not scrape or republish its content without permission; use only as a lead, then verify and cite the official provider.",
+    },
 ]
 
 def _now() -> str:
@@ -317,6 +339,22 @@ def verify_national_record(
         if not row:
             return None
         old_data = json.loads(row["data_json"])
+        if status == "verified":
+            for field in ("eligibility", "documents", "steps"):
+                if not old_data.get(field):
+                    raise ValueError(f"A record needs reviewed {field} information before it can be published")
+            evidence_host = (urlparse(evidence_url or "").hostname or "").casefold()
+            source_hosts = {
+                (urlparse(source.get("url", "")).hostname or "").casefold()
+                for source in old_data.get("sources", [])
+                if isinstance(source, dict) and source.get("url")
+            }
+            allowed_domain = (
+                evidence_host in source_hosts
+                or evidence_host.endswith((".gov.in", ".nic.in", ".gov"))
+            )
+            if not allowed_domain:
+                raise ValueError("Verification evidence must use a listed source host or an official government domain")
         updated = dict(old_data)
         updated["status"] = status
         updated["review_note"] = reviewer_note.strip()
