@@ -28,6 +28,17 @@
       if (event.target.closest("a")) { mobileNav.hidden = true; menuButton.setAttribute("aria-expanded","false"); }
     });
   }
+  document.addEventListener("click", event => {
+    const prompt = event.target.closest("[data-assistant-prompt]");
+    if (!prompt) return;
+    const query = $("#assistant-query");
+    const form = $("#assistant-form");
+    if (query && form) {
+      query.value = prompt.dataset.assistantPrompt || "";
+      form.requestSubmit();
+      $("#assistant")?.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  });
   const searchForm = $("#hero-search");
   if (searchForm) searchForm.addEventListener("submit", event => {
     event.preventDefault();
