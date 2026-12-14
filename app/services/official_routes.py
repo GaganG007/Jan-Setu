@@ -41,7 +41,7 @@ OFFICIAL_ROUTES: list[dict[str, Any]] = [
             {"title": "Sarathi — Driving Licence Services", "publisher": "Ministry of Road Transport and Highways, Government of India", "url": "https://sarathi.parivahan.gov.in/"},
             {"title": "Obtain Driving Licence Online", "publisher": "National Portal of India", "url": "https://www.india.gov.in/category/driving-transport/subcategory/roads-road-transport/details/obtain-driving-licence-online"}
         ],
-        "aliases": ["driving licence", "driving license", "driver licence", "driver license", "learner licence", "learner license", "learning licence", "learning license", "sarathi", "dl renewal", "driving licence renewal", "driving license renewal"],
+        "aliases": ["driving licence", "driving license", "driver licence", "driver license", "sarathi", "dl"],
         "source_checked_on": SOURCE_CHECKED_ON,
         "guide_status": "official_portal_route_only"
     },
@@ -204,6 +204,412 @@ OFFICIAL_ROUTES: list[dict[str, Any]] = [
         "aliases": ["seva one", "sevaone", "namma seve", "seva sindhu", "caste certificate", "income certificate", "residence certificate", "domicile certificate", "karnataka certificate", "nadakacheri"],
         "source_checked_on": SOURCE_CHECKED_ON,
         "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "learner-driving-licence",
+        "record_type": "service",
+        "scope": "central",
+        "region_id": "india",
+        "category": "transport",
+        "title": "Learner Driving Licence",
+        "summary": "A separate guide for the learner-licence stage. Start with Sarathi, select the State/UT where you ordinarily reside and confirm the current vehicle-class eligibility, documents, fee and test workflow shown for that State.",
+        "department": "Ministry of Road Transport and Highways",
+        "eligibility": [
+            "Age and vehicle-class requirements depend on the vehicle category and applicable rules. Confirm the current eligibility shown by Sarathi after selecting the State/UT."
+        ],
+        "documents": [
+            "Use the live Sarathi checklist for the selected learner-licence application and State/RTO. This guide does not substitute a current applicant-specific document list."
+        ],
+        "steps": [
+            "Open the official Sarathi portal.",
+            "Select the State/UT where you are applying.",
+            "Choose Learner Licence and the relevant vehicle class.",
+            "Read the portal's current eligibility, document, fee and test instructions before submitting.",
+            "Keep the application number and follow the portal's status instructions."
+        ],
+        "portal_note": "Portal route only. State/RTO selection changes the workflow. JanSetu does not currently publish an applicant-specific document list for every State or vehicle class.",
+        "official_url": "https://parivahan.gov.in/parivahan/",
+        "application_url": "https://sarathi.parivahan.gov.in/",
+        "sources": [
+            {
+                "title": "Sarathi — Driving Licence Services",
+                "publisher": "Ministry of Road Transport and Highways, Government of India",
+                "url": "https://sarathi.parivahan.gov.in/"
+            },
+            {
+                "title": "Parivahan — Driving Licence information",
+                "publisher": "Ministry of Road Transport and Highways, Government of India",
+                "url": "https://parivahan.gov.in/parivahan/"
+            }
+        ],
+        "aliases": [
+            "learner licence",
+            "learner license",
+            "learning licence",
+            "learning license",
+            "learner driving licence",
+            "learner driving license",
+            "llr"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "new-driving-licence",
+        "record_type": "service",
+        "scope": "central",
+        "region_id": "india",
+        "category": "transport",
+        "title": "New Permanent Driving Licence",
+        "summary": "A separate guide for moving from a learner licence to a permanent driving licence. The correct application window, test slot and requirements depend on the State/RTO and the applicant's learner-licence details.",
+        "department": "Ministry of Road Transport and Highways",
+        "eligibility": [
+            "The learner-licence validity, waiting period, vehicle class and test requirements must be checked in the current Sarathi workflow for the selected State/RTO."
+        ],
+        "documents": [
+            "Use Sarathi's live checklist for the permanent driving-licence transaction. Requirements may depend on the learner-licence record, vehicle class and State/RTO."
+        ],
+        "steps": [
+            "Open Sarathi and select the State/UT.",
+            "Choose Driving Licence and the New Driving Licence transaction.",
+            "Enter the learner-licence details requested by the portal.",
+            "Follow the portal's current appointment, driving-test, fee and document instructions.",
+            "Save the application number and use Application Status to follow the request."
+        ],
+        "portal_note": "Portal route only. Check the selected State/RTO portal instructions; do not rely on a generic list for every vehicle class.",
+        "official_url": "https://parivahan.gov.in/parivahan/",
+        "application_url": "https://sarathi.parivahan.gov.in/",
+        "sources": [
+            {
+                "title": "Sarathi — Driving Licence Services",
+                "publisher": "Ministry of Road Transport and Highways, Government of India",
+                "url": "https://sarathi.parivahan.gov.in/"
+            }
+        ],
+        "aliases": [
+            "new driving licence",
+            "new driving license",
+            "permanent driving licence",
+            "permanent driving license",
+            "permanent licence",
+            "permanent license"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "driving-licence-renewal-duplicate",
+        "record_type": "service",
+        "scope": "central",
+        "region_id": "india",
+        "category": "transport",
+        "title": "Driving Licence Renewal and Duplicate",
+        "summary": "A separate guide for renewing or replacing an existing driving licence. Renewal, duplicate, address and other transactions are distinct options; availability and requirements are controlled by the selected State/RTO.",
+        "department": "Ministry of Road Transport and Highways",
+        "eligibility": [
+            "Renewal and duplicate requests have different conditions. Check the current State/RTO workflow and the licence's status and validity before selecting the transaction."
+        ],
+        "documents": [
+            "Use the live Sarathi checklist for the exact transaction selected. The portal may request details or supporting proof specific to renewal, duplicate or another service."
+        ],
+        "steps": [
+            "Open Sarathi and select the State/UT that issued or administers the licence.",
+            "Choose Services on Driving Licence and select Renewal, Duplicate or the exact required transaction.",
+            "Complete the portal form and follow its current fee, document and appointment instructions.",
+            "Attend the RTO or upload supporting documents if the portal directs you to do so.",
+            "Keep the acknowledgement and track the request through the official portal."
+        ],
+        "portal_note": "Portal route only. The current Parivahan FAQ notes that state customisation affects available transactions and that expired licences may require additional steps.",
+        "official_url": "https://parivahan.gov.in/parivahan/",
+        "application_url": "https://sarathi.parivahan.gov.in/",
+        "sources": [
+            {
+                "title": "Sarathi — Driving Licence Services",
+                "publisher": "Ministry of Road Transport and Highways, Government of India",
+                "url": "https://sarathi.parivahan.gov.in/"
+            },
+            {
+                "title": "Parivahan — Driving Licence FAQ",
+                "publisher": "Ministry of Road Transport and Highways, Government of India",
+                "url": "https://parivahan.gov.in/parivahan/"
+            }
+        ],
+        "aliases": [
+            "driving licence renewal",
+            "driving license renewal",
+            "dl renewal",
+            "duplicate driving licence",
+            "duplicate driving license",
+            "renewal of driving licence",
+            "renewal of driving license"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "karnataka-income-certificate",
+        "record_type": "service",
+        "scope": "state",
+        "region_id": "karnataka",
+        "category": "certificates",
+        "title": "Karnataka Income Certificate",
+        "summary": "A dedicated Karnataka income-certificate guide. Use the Government of Karnataka's Seva One citizen-services directory to locate the current income-certificate workflow and the responsible department or service centre.",
+        "department": "Government of Karnataka — responsible service department",
+        "eligibility": [
+            "Eligibility and accepted applicant categories must be checked in the live Karnataka service entry. This route does not assume a general income threshold."
+        ],
+        "documents": [
+            "Use the live service-specific document checklist displayed by the Karnataka portal. JanSetu does not substitute a generic proof list for the current department requirements."
+        ],
+        "steps": [
+            "Open Seva One, Government of Karnataka.",
+            "Search for Income Certificate and confirm that the service applies to your district and applicant category.",
+            "Read the current eligibility, proof, fee and service-time information shown for that service.",
+            "Apply only through the official service route or the authorised service centre named by the portal.",
+            "Keep the acknowledgement and use the official application-status facility."
+        ],
+        "portal_note": "Dedicated service page; official portal route only. Exact document requirements, fee and processing time must be confirmed in the live Karnataka service entry.",
+        "official_url": "https://sevaone.karnataka.gov.in/",
+        "application_url": "https://sevaone.karnataka.gov.in/",
+        "sources": [
+            {
+                "title": "Namma Seve (Seva One)",
+                "publisher": "Government of Karnataka",
+                "url": "https://sevaone.karnataka.gov.in/"
+            }
+        ],
+        "aliases": [
+            "karnataka income certificate",
+            "income certificate",
+            "income and caste certificate income",
+            "income proof certificate"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "karnataka-caste-certificate",
+        "record_type": "service",
+        "scope": "state",
+        "region_id": "karnataka",
+        "category": "certificates",
+        "title": "Karnataka Caste Certificate",
+        "summary": "A dedicated Karnataka caste-certificate guide. Locate the exact certificate and applicant category in the Government of Karnataka service directory before preparing proofs or applying.",
+        "department": "Government of Karnataka — Revenue / responsible service department",
+        "eligibility": [
+            "The category, issuing authority and eligibility conditions depend on the certificate type and the current Karnataka service entry. Confirm the exact category before applying."
+        ],
+        "documents": [
+            "Use the live Karnataka service-specific document list. Do not treat a generic caste-certificate checklist as valid for every category or applicant."
+        ],
+        "steps": [
+            "Open Seva One, Government of Karnataka.",
+            "Search for the exact caste or category certificate service.",
+            "Check the service details for the responsible authority, eligibility, documents, fee and processing instructions.",
+            "Apply through the official route or the authorised service centre listed by the portal.",
+            "Save the application acknowledgement and track it through the official service."
+        ],
+        "portal_note": "Dedicated service page; official portal route only. Category-specific rules and documentary proof must be checked in the live Karnataka service entry.",
+        "official_url": "https://sevaone.karnataka.gov.in/",
+        "application_url": "https://sevaone.karnataka.gov.in/",
+        "sources": [
+            {
+                "title": "Namma Seve (Seva One)",
+                "publisher": "Government of Karnataka",
+                "url": "https://sevaone.karnataka.gov.in/"
+            }
+        ],
+        "aliases": [
+            "karnataka caste certificate",
+            "caste certificate",
+            "community certificate karnataka",
+            "caste and income certificate"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "karnataka-residence-certificate",
+        "record_type": "service",
+        "scope": "state",
+        "region_id": "karnataka",
+        "category": "certificates",
+        "title": "Karnataka Residence Certificate",
+        "summary": "A dedicated Karnataka residence-certificate guide. The correct proof and issuing authority depend on the exact certificate and the local service workflow.",
+        "department": "Government of Karnataka — responsible service department",
+        "eligibility": [
+            "Confirm the purpose-specific and location-specific conditions on the live Karnataka service listing. Residence, domicile and nativity certificates may not be interchangeable."
+        ],
+        "documents": [
+            "Use the document list for the exact service selected on the official Karnataka portal. JanSetu does not merge residence, domicile and nativity requirements."
+        ],
+        "steps": [
+            "Open Seva One, Government of Karnataka.",
+            "Search for Residence Certificate and check whether the required service is described as residence, domicile or nativity.",
+            "Read the applicable district, eligibility and document instructions.",
+            "Submit through the official portal or an authorised service centre if the service listing directs you there.",
+            "Retain the acknowledgement and use the portal's official status-check function."
+        ],
+        "portal_note": "Dedicated service page; official portal route only. Residence, domicile and nativity are kept distinct until the responsible department confirms the exact service.",
+        "official_url": "https://sevaone.karnataka.gov.in/",
+        "application_url": "https://sevaone.karnataka.gov.in/",
+        "sources": [
+            {
+                "title": "Namma Seve (Seva One)",
+                "publisher": "Government of Karnataka",
+                "url": "https://sevaone.karnataka.gov.in/"
+            }
+        ],
+        "aliases": [
+            "karnataka residence certificate",
+            "residence certificate",
+            "residential certificate",
+            "karnataka domicile certificate",
+            "domicile certificate",
+            "nativity certificate karnataka"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "karnataka-birth-certificate",
+        "record_type": "service",
+        "scope": "state",
+        "region_id": "karnataka",
+        "category": "vital-records",
+        "title": "Karnataka Birth Registration and Certificate",
+        "summary": "A dedicated Karnataka birth-registration and certificate guide. Births are registered through the appropriate local Registrar under the State's civil-registration arrangements; use the Karnataka citizen-services directory to identify the current local route.",
+        "department": "Government of Karnataka — local Birth Registrar / Civil Registration Authority",
+        "eligibility": [
+            "The competent Registrar depends on the place where the birth occurred. For delayed registration, corrections or older records, follow the applicable Registrar and statutory procedure."
+        ],
+        "documents": [
+            "The documents depend on whether this is a first registration, a certificate copy, correction or delayed-registration request. Confirm the current checklist with the local Registrar or Karnataka service entry."
+        ],
+        "steps": [
+            "Identify the local Registrar for the place where the birth occurred.",
+            "Open Seva One or the relevant local-body service page and locate Birth Registration / Birth Certificate.",
+            "Select the correct task: new registration, certificate copy, correction or delayed registration.",
+            "Follow the local authority's current proof, fee and timing instructions.",
+            "Keep the acknowledgement and obtain the certificate only through the issuing authority."
+        ],
+        "portal_note": "Dedicated Karnataka guide; portal route only. Do not use the Central CRS self-service portal unless the official portal explicitly lists the State and event jurisdiction. Registration authority is local/state-administered.",
+        "official_url": "https://sevaone.karnataka.gov.in/",
+        "application_url": "https://sevaone.karnataka.gov.in/",
+        "sources": [
+            {
+                "title": "Namma Seve (Seva One)",
+                "publisher": "Government of Karnataka",
+                "url": "https://sevaone.karnataka.gov.in/"
+            },
+            {
+                "title": "Civil Registration System — FAQ",
+                "publisher": "Office of the Registrar General, India, Ministry of Home Affairs",
+                "url": "https://uat.crsorgi.gov.in/assets/download/FAQ_of_CRS_Latest.pdf"
+            }
+        ],
+        "aliases": [
+            "karnataka birth certificate",
+            "birth certificate",
+            "birth registration karnataka",
+            "register a birth karnataka"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "karnataka-death-certificate",
+        "record_type": "service",
+        "scope": "state",
+        "region_id": "karnataka",
+        "category": "vital-records",
+        "title": "Karnataka Death Registration and Certificate",
+        "summary": "A dedicated Karnataka death-registration and certificate guide. Deaths are registered through the appropriate local Registrar under the State's civil-registration arrangements; use the official Karnataka service directory to identify the current local workflow.",
+        "department": "Government of Karnataka — local Death Registrar / Civil Registration Authority",
+        "eligibility": [
+            "The competent Registrar depends on the place where the death occurred. Certificate copies, corrections and delayed registration follow different procedures."
+        ],
+        "documents": [
+            "The required record or supporting proofs depend on whether this is an initial registration, a certificate copy, a correction or delayed registration. Confirm the current local checklist."
+        ],
+        "steps": [
+            "Identify the local Registrar for the place where the death occurred.",
+            "Open Seva One or the relevant local-body service page and locate Death Registration / Death Certificate.",
+            "Choose the correct task: registration, certificate copy, correction or delayed registration.",
+            "Follow the Registrar's current supporting-document, fee and timing instructions.",
+            "Keep the acknowledgement and obtain the certificate through the issuing authority."
+        ],
+        "portal_note": "Dedicated Karnataka guide; portal route only. Local Registrar instructions take precedence. Do not assume the Central CRS public portal handles Karnataka events.",
+        "official_url": "https://sevaone.karnataka.gov.in/",
+        "application_url": "https://sevaone.karnataka.gov.in/",
+        "sources": [
+            {
+                "title": "Namma Seve (Seva One)",
+                "publisher": "Government of Karnataka",
+                "url": "https://sevaone.karnataka.gov.in/"
+            },
+            {
+                "title": "Civil Registration System — FAQ",
+                "publisher": "Office of the Registrar General, India, Ministry of Home Affairs",
+                "url": "https://uat.crsorgi.gov.in/assets/download/FAQ_of_CRS_Latest.pdf"
+            }
+        ],
+        "aliases": [
+            "karnataka death certificate",
+            "death certificate",
+            "death registration karnataka",
+            "register a death karnataka"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
+    },
+    {
+        "id": "karnataka-ration-card-services",
+        "record_type": "service",
+        "scope": "state",
+        "region_id": "karnataka",
+        "category": "food-security",
+        "title": "Karnataka Ration Card Services",
+        "summary": "A separate Karnataka Food Department guide for ration-card status, corrections and public services. The department's official website currently displays a notice that new-card processing is limited to applications already received before March 2023; check the latest notice before starting a new application.",
+        "department": "Department of Food, Civil Supplies and Consumer Affairs, Government of Karnataka",
+        "eligibility": [
+            "Eligibility and card type are determined by the Karnataka Food Department under applicable Central and State rules. Check the current department notice and service-specific criteria."
+        ],
+        "documents": [
+            "Use the live Food Department checklist for the exact task. New-card applications, corrections, status checks and grievances may have different required information."
+        ],
+        "steps": [
+            "Open the official Karnataka Food Department website.",
+            "Read the latest public notice before starting a new ration-card request.",
+            "Choose the relevant public service: new-card request, correction, status check or grievance.",
+            "Select the correct regional service link for Bengaluru, Mysuru or Kalaburagi where the portal asks for it.",
+            "Keep the acknowledgement and use the official status service."
+        ],
+        "portal_note": "Dedicated Karnataka guide; live availability can change. The department page checked on 14 December 2026 displayed a notice that it was disposing of applications received before March 2023 and that new ration cards were not then being issued. Recheck the current official notice before acting.",
+        "official_url": "https://www.ahara.karnataka.gov.in/Home/EServices",
+        "application_url": "https://www.ahara.karnataka.gov.in/",
+        "sources": [
+            {
+                "title": "Karnataka Food, Civil Supplies and Consumer Affairs Department",
+                "publisher": "Government of Karnataka",
+                "url": "https://www.ahara.karnataka.gov.in/"
+            },
+            {
+                "title": "Food Department — E-Services",
+                "publisher": "Government of Karnataka",
+                "url": "https://www.ahara.karnataka.gov.in/Home/EServices"
+            }
+        ],
+        "aliases": [
+            "karnataka ration card",
+            "ration card karnataka",
+            "new ration card karnataka",
+            "ration card correction karnataka",
+            "ration card status karnataka",
+            "ahara ration card"
+        ],
+        "source_checked_on": "2026-12-14",
+        "guide_status": "official_portal_route_only"
     }
 ]
 
@@ -228,7 +634,12 @@ def find_official_routes(query: str, region_id: str | None = None, limit: int = 
         matched_aliases = [alias for alias in route["aliases"] if _matches_alias(normal_query, alias)]
         if not matched_aliases:
             continue
-        score = max(len(_normalise(alias).split()) for alias in matched_aliases)
+        alias_score = max(len(_normalise(alias).split()) for alias in matched_aliases)
+        query_tokens = set(normal_query.split())
+        title_hits = sum(token in query_tokens for token in _normalise(route["title"]).split())
+        # Prefer the dedicated service guide over a broad directory shortcut
+        # when both share the same search alias.
+        score = alias_score * 100 + title_hits * 10
         matches.append((score, route))
     matches.sort(key=lambda item: (-item[0], item[1]["title"]))
     return [dict(route) for _, route in matches[:max(1, min(limit, 10))]]

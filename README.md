@@ -185,3 +185,14 @@ No imported record becomes public merely because it was retrieved from a source.
 ### Run this branch
 
 Use the existing Windows instructions above. The local `/health` endpoint reports the development version as `3.0.0-alpha.1`.
+
+
+## Build 3.1 development — Application Manager and service guides
+
+The next build adds a browser-local Application Manager at `/applications`. Citizens can create multiple independent journeys, save a journey from a scheme/service guide, maintain separate document and step checklists, update self-reported progress, add notes/dates and export/import a JSON backup. It does not confirm submissions or sync between devices.
+
+Nine additional service-route records separate learner licence, new permanent licence, licence renewal/duplicate and common Karnataka certificate, vital-record and ration-card journeys. They remain explicitly labelled `official_portal_route_only` where department-specific rules have not yet been reviewed; do not treat them as complete service guides.
+
+The Application Manager interface supports English, Kannada and Hindi. Where reviewed translations of official facts are unavailable, JanSetu retains the source wording instead of silently translating legal or eligibility requirements.
+
+See [Application Manager documentation](docs/APPLICATION_MANAGER.md). The bundled scheme dataset remains 18 records and is not exhaustive across all Central and Karnataka citizen categories.
