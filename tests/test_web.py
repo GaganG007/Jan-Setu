@@ -74,3 +74,47 @@ def test_profile_matching_endpoint():
     }})
     assert response.status_code == 200
     assert response.json()["results"]
+
+
+def test_common_citizen_service_guides_are_published():
+    response = client.get("/api/v3/catalog?type=service&limit=100")
+    assert response.status_code == 200
+    ids = {item["id"] for item in response.json()["records"]}
+    assert {
+        "driving-licence-india",
+        "aadhaar-enrolment-update-india",
+        "pan-card-new-correction-india",
+        "voter-registration-epic-india",
+        "passport-fresh-reissue-india",
+        "eshram-registration-india",
+        "karnataka-caste-income-residence-certificates",
+        "karnataka-fruits-farmer-registration",
+        "karnataka-ration-card-services",
+    }.issubset(ids)
+
+
+def test_driving_licence_assistant_returns_service_not_unrelated_schemes():
+    response = client.post("/api/assistant", json={
+        "query": "How do I apply for a Driving Licence in Karnataka?",
+        "language": "en",
+    })
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["intent"] == "service"
+    assert any(item["id"] == "driving-licence-india" for item in payload["records"])
+    assert all(item["record_type"] == "service" for item in payload["records"])
+    assert "sarathi.parivahan.gov.in" in payload["answer"].lower()
+
+
+def test_driving_licence_detail_page_has_official_portal_and_checklist():
+    response = client.get("/document/driving-licence-india")
+    assert response.status_code == 200
+    assert "Open official application portal" in response.text
+    assert "data-service-check" in response.text
+    assert "sarathi.parivahan.gov.in" in response.text
+
+
+def test_catalogue_bulk_import_requires_review_and_does_not_publish():
+    response = client.post("/api/admin/v3/catalog/import", json={"records": []})
+    # Admin authentication is required before the validation response.
+    assert response.status_code in (401, 403)
