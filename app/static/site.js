@@ -37,6 +37,7 @@
   });
   const page = document.body.dataset.page;
   if (page === "schemes" || page === "documents") loadDirectory(page);
+  if (page === "documents") loadOfficialRoutes();
   if (page === "search") loadSearch();
   if (page === "record") loadRecord();
   if (page === "contact") setupContactForm();
@@ -98,6 +99,38 @@
       host.innerHTML = '<div class="empty-state">We could not load the catalogue. Please check your connection and try again.</div>';
     }
   }
+  async function loadOfficialRoutes() {
+    const host = $("#official-route-results");
+    if (!host) return;
+    const region = new URLSearchParams(location.search).get("region") || "";
+    const url = new URL("/api/v3/official-routes", location.origin);
+    if (region) url.searchParams.set("region", region);
+    host.innerHTML = '<div class="empty-state">Loading official portal routes…</div>';
+    try {
+      const response = await fetch(url);
+      if (!response.ok) throw new Error("Official routes unavailable");
+      const data = await response.json();
+      const records = data.records || [];
+      if (!records.length) {
+        host.innerHTML = '<div class="empty-state">No portal shortcut is currently listed for this filter. Browse the official directories below.</div>';
+        return;
+      }
+      host.innerHTML = records.map(record => {
+        const regionName = record.region_id === "india" ? "Central Government" : esc(record.region_id.replaceAll("-", " "));
+        const portal = safeUrl(record.application_url || record.official_url);
+        const source = (record.sources || [])[0];
+        return '<article class="directory-card official-route-card">' +
+          '<div class="meta"><span class="pill">Official portal route</span><span class="pill">' + regionName + '</span></div>' +
+          '<h3>' + esc(record.title) + '</h3><p>' + esc(record.summary || "") + '</p>' +
+          '<p class="route-note">' + esc(record.portal_note || "Confirm current requirements with the responsible authority.") + '</p>' +
+          '<a href="' + portal + '" target="_blank" rel="noopener noreferrer">Open official portal ↗</a>' +
+          (source ? '<p class="route-source">Source: ' + esc(source.publisher || "") + '</p>' : '') +
+        '</article>';
+      }).join("");
+    } catch (_) {
+      host.innerHTML = '<div class="empty-state">Official portal shortcuts could not be loaded. Please try again.</div>';
+    }
+  }
   const filterForm = $("#directory-filter");
   if (filterForm) filterForm.addEventListener("submit",event=>{
     event.preventDefault();
@@ -118,9 +151,31 @@
       document.title=(r.title||"Service details")+" — JanSetu";
       $("#record-title").textContent=r.title||"Service details";
       $("#record-summary").textContent=r.summary||"";
-      const list=(items)=>Array.isArray(items)&&items.length?'<ul>'+items.map(item=>'<li>'+esc(typeof item==="string"?item:(item.label||item.description||JSON.stringify(item)))+'</li>').join("")+'</ul>':'<p>Information not available in this published record.</p>';
+      let progress = {};
+      const progressKey = "jansetu-progress:" + id;
+      try { progress = JSON.parse(localStorage.getItem(progressKey) || "{}") || {}; } catch (_) {}
+      const checklist = (items, group) => {
+        if (!Array.isArray(items) || !items.length) return '<p>Information not available in this published record.</p>';
+        const completed = Array.isArray(progress[group]) ? progress[group] : [];
+        const rows = items.map((item, index) => {
+          const label = typeof item === "string" ? item : (item.label || item.description || JSON.stringify(item));
+          const checked = completed.includes(index) ? " checked" : "";
+          return '<li class="checklist-row"><label><input type="checkbox" data-checklist-group="' + group + '" data-checklist-index="' + index + '"' + checked + '><span>' + esc(label) + '</span></label></li>';
+        }).join("");
+        const count = completed.length;
+        return '<div class="checklist" data-checklist="' + group + '"><p class="checklist-progress" aria-live="polite">' + count + ' of ' + items.length + ' completed on this device</p><ul class="checklist-items">' + rows + '</ul></div>';
+      };
       const sources=(r.sources||[]).map(s=>'<p><a class="text-link" href="'+safeUrl(s.url)+'" target="_blank" rel="noopener noreferrer">'+esc(s.title||"Official source")+' ↗</a> <small>'+esc(s.publisher||"")+'</small></p>').join("");
-      host.innerHTML='<section class="content-card"><div class="meta"><span class="pill">'+esc(r.scope||"")+'</span><span class="pill">'+esc(r.category||"")+'</span></div><h2>About this '+(r.record_type==="scheme"?"scheme":"service")+'</h2><p>'+esc(r.summary||"")+'</p><p><b>Department:</b> '+esc(r.department||"Not specified")+'</p><p><b>Last verified:</b> '+esc(r.last_verified||"Date not provided")+'</p></section><section class="content-card"><h2>Who may be eligible?</h2>'+list(r.eligibility)+'</section><section class="content-card"><h2>Documents to prepare</h2>'+list(r.documents)+'</section><section class="content-card"><h2>Application steps</h2>'+list(r.steps)+'</section><section class="content-card"><h2>Official information</h2>'+sources+(r.official_url?'<p><a class="button button-primary" href="'+safeUrl(r.official_url)+'" target="_blank" rel="noopener noreferrer">Visit official information ↗</a></p>':'')+(r.application_url?'<p><a class="button button-primary" href="'+safeUrl(r.application_url)+'" target="_blank" rel="noopener noreferrer">Continue to official service ↗</a></p>':'')+'</section><p class="field-hint">JanSetu provides independent guidance, not an official eligibility decision. Confirm current requirements with the responsible department before applying.</p>';
+      host.innerHTML='<section class="content-card"><div class="meta"><span class="pill">'+esc(r.scope||"")+'</span><span class="pill">'+esc(r.category||"")+'</span></div><h2>About this '+(r.record_type==="scheme"?"scheme":"service")+'</h2><p>'+esc(r.summary||"")+'</p><p><b>Department:</b> '+esc(r.department||"Not specified")+'</p><p><b>Last verified:</b> '+esc(r.last_verified||"Date not provided")+'</p></section><section class="content-card"><h2>Who may be eligible?</h2>'+(Array.isArray(r.eligibility)&&r.eligibility.length?'<ul>'+r.eligibility.map(item=>'<li>'+esc(typeof item==="string"?item:(item.label||item.description||JSON.stringify(item)))+'</li>').join("")+'</ul>':'<p>Information not available in this published record.</p>')+'</section><section class="content-card"><h2>Documents to prepare</h2>'+checklist(r.documents,"documents")+'</section><section class="content-card"><h2>Application steps</h2>'+checklist(r.steps,"steps")+'</section><section class="content-card"><h2>Official information</h2>'+sources+(r.official_url?'<p><a class="button button-primary" href="'+safeUrl(r.official_url)+'" target="_blank" rel="noopener noreferrer">Visit official information ↗</a></p>':'')+(r.application_url?'<p><a class="button button-primary" href="'+safeUrl(r.application_url)+'" target="_blank" rel="noopener noreferrer">Continue to official service ↗</a></p>':'')+'</section><p class="field-hint">JanSetu provides independent guidance, not an official eligibility decision. Confirm current requirements with the responsible department before applying. Checklist progress is stored only in this browser on this device; it does not confirm that an external application was submitted.</p>';
+      host.querySelectorAll("[data-checklist-group]").forEach(input => input.addEventListener("change", () => {
+        const group = input.dataset.checklistGroup;
+        const checks = [...host.querySelectorAll('[data-checklist-group="' + group + '"]')];
+        const done = checks.filter(item => item.checked).map(item => Number(item.dataset.checklistIndex));
+        progress[group] = done;
+        try { localStorage.setItem(progressKey, JSON.stringify(progress)); } catch (_) {}
+        const meter = host.querySelector('[data-checklist="' + group + '"] .checklist-progress');
+        if (meter) meter.textContent = done.length + " of " + checks.length + " completed on this device";
+      }));
     } catch (_) {
       host.innerHTML='<div class="empty-state">This item is unavailable. It may not yet be published or may have been withdrawn for review. <a href="/'+(location.pathname.startsWith("/scheme/")?"schemes":"documents")+'">Return to the directory</a>.</div>';
     }
