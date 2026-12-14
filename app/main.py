@@ -36,7 +36,7 @@ from app.services.national_catalog import (
     validate_national_record, save_national_record, verify_national_record, verified_national_records,
     list_admin_national_records, list_national_audit,
 )
-from app.services.official_routes import list_official_routes
+from app.services.official_routes import list_official_routes, get_official_route
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
 
@@ -313,12 +313,15 @@ async def scheme_detail_page(request: Request, record_id: str):
 @app.get("/document/{record_id}", response_class=HTMLResponse)
 async def document_detail_page(request: Request, record_id: str):
     record = get_national_record(record_id)
+    if not record:
+        record = get_official_route(record_id)
     if not record or record.get("record_type") != "service":
         raise HTTPException(status_code=404, detail="Published service not found")
     title = str(record.get("title") or "Service guide")
     summary = str(record.get("summary") or "Service requirements and application guidance.")
+    kicker = "JANSETU / OFFICIAL PORTAL ROUTE" if record.get("guide_status") == "official_portal_route_only" else "JANSETU / VERIFIED SERVICE"
     return _public_page(request, "record", title, summary[:155],
-        title, summary, "JANSETU / VERIFIED SERVICE", extra_context={"record": record})
+        title, summary, kicker, extra_context={"record": record})
 
 @app.get("/how-it-works", response_class=HTMLResponse)
 async def how_it_works_page(request: Request):
@@ -579,6 +582,8 @@ async def national_catalog_record(record_id: str):
         legacy = get_scheme(record_id)
         if legacy and legacy.get("verification_status") == "verified" and legacy.get("last_verified"):
             record = _legacy_scheme_public_record(legacy)
+    if not record:
+        record = get_official_route(record_id)
     if not record:
         raise HTTPException(status_code=404, detail="Verified catalogue record not found")
     return record
