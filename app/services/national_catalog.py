@@ -396,12 +396,15 @@ def search_national_catalog(
     query: str | None = None,
     limit: int = 30,
     offset: int = 0,
+    include_review: bool = False,
 ) -> dict[str, Any]:
     if record_type and record_type not in RECORD_TYPES:
         raise ValueError("type must be scheme or service")
     if region_id and region_id not in {"india", *REGION_BY_ID.keys()}:
         raise ValueError("Unknown region_id")
-    clauses = ["status='verified'"]
+    # Public discovery can optionally include clearly labelled review-pending
+    # listings. Assistant retrieval and default API callers remain verified-only.
+    clauses = ["status IN ('verified','needs_review')" if include_review else "status='verified'"]
     params: list[Any] = []
     if record_type:
         clauses.append("record_type=?")
