@@ -103,7 +103,7 @@ def test_driving_licence_assistant_returns_service_not_unrelated_schemes():
     assert payload["intent"] == "service"
     assert any(item["id"] == "driving-licence-india" for item in payload["records"])
     assert all(item["record_type"] == "service" for item in payload["records"])
-    assert "sarathi.parivahan.gov.in" in payload["answer"].lower()
+    assert any("sarathi.parivahan.gov.in" in source["url"].lower() for source in payload["sources"])
 
 
 def test_driving_licence_detail_page_has_official_portal_and_checklist():
