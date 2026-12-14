@@ -43,6 +43,7 @@ with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
 
 initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
+COMMON_SERVICE_SEED_RESULT = initialize_common_services()
 SCHEMES = list_schemes()
 
 app = FastAPI(title="JanSetu", version="3.0.0-alpha.1")
