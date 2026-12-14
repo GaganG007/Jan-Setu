@@ -67,3 +67,8 @@ h1,h2,h3,h4{font-family:Manrope,sans-serif;text-rendering:optimizeLegibility}
 .directory-tools{align-items:center}
 .directory-tools select{min-width:160px}
 @media(max-width:720px){.service-checklist{padding:12px}.service-checklist-top{font-size:9px}.content-hero h1{letter-spacing:-.02em}}
+
+.assistant-suggestions{display:flex;flex-wrap:wrap;gap:7px;margin:0 0 12px}
+.assistant-suggestions button{border:1px solid var(--js-line);border-radius:999px;background:var(--js-bg);color:var(--js-green);padding:8px 11px;font:600 9px "DM Sans";cursor:pointer;transition:background .2s,border-color .2s}
+.assistant-suggestions button:hover{background:var(--js-soft);border-color:#afc1b4}
+body.dark .assistant-suggestions button{color:#d2e6d8}
