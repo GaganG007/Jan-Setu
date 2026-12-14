@@ -42,6 +42,25 @@
   if (page === "record") loadRecord();
   if (page === "contact") setupContactForm();
   if (page === "guides") loadGuides();
+  async function fetchAllCatalog(baseUrl) {
+    const records = [];
+    let offset = 0;
+    let total = 0;
+    while (true) {
+      const pageUrl = new URL(baseUrl.toString());
+      pageUrl.searchParams.set("limit", "100");
+      pageUrl.searchParams.set("offset", String(offset));
+      const response = await fetch(pageUrl);
+      if (!response.ok) throw new Error("Catalogue unavailable");
+      const page = await response.json();
+      const batch = Array.isArray(page.records) ? page.records : [];
+      total = Number(page.total || 0);
+      records.push(...batch);
+      if (!batch.length || records.length >= total) break;
+      offset += batch.length;
+    }
+    return { records, total };
+  }
   async function loadSearch() {
     const host=$("#search-results"); if(!host)return;
     const query=new URLSearchParams(location.search).get("q")||"";
@@ -51,11 +70,12 @@
     try{
       const term=encodeURIComponent(query);
       const [schemes,services]=await Promise.all([
-        fetch("/api/v3/catalog?type=scheme&q="+term+"&limit=100").then(r=>r.json()),
-        fetch("/api/v3/catalog?type=service&q="+term+"&limit=100").then(r=>r.json())
+        fetchAllCatalog(new URL("/api/v3/catalog?type=scheme&q="+term,location.origin)),
+        fetchAllCatalog(new URL("/api/v3/catalog?type=service&q="+term,location.origin))
       ]);
-      const records=[...(schemes.records||[]),...(services.records||[])];
-      $("#search-count").textContent=records.length+" published result"+(records.length===1?"":"s");
+      const records=[...schemes.records,...services.records];
+      const total=schemes.total+services.total;
+      $("#search-count").textContent=records.length+" of "+total+" published result"+(total===1?"":"s");
       host.innerHTML=records.length?records.map(r=>{
         const kind=r.record_type==="scheme"?"Scheme":"Public service";
         const href=(r.record_type==="scheme"?"/scheme/":"/document/")+encodeURIComponent(r.id);
@@ -78,14 +98,11 @@
     if (query) url.searchParams.set("q",query);
     if (category) url.searchParams.set("category",category);
     if (region) url.searchParams.set("region",region);
-    url.searchParams.set("limit","100");
     host.innerHTML = '<div class="empty-state">Loading the published catalogue…</div>';
     try {
-      const response = await fetch(url);
-      if (!response.ok) throw new Error("Catalogue unavailable");
-      const data = await response.json();
+      const data = await fetchAllCatalog(url);
       const records = data.records || [];
-      $("#directory-count").textContent = records.length ? records.length+" published "+(kind==="schemes"?"schemes":"services") : "No published records";
+      $("#directory-count").textContent = records.length ? records.length+" of "+data.total+" published "+(kind==="schemes"?"schemes":"services") : "No published records";
       if (!records.length) {
         host.innerHTML = '<div class="empty-state"><b>Nothing published here yet.</b><br>We are careful not to display unverified catalogue entries. Try another search or visit an official government directory below.</div>';
         return;
