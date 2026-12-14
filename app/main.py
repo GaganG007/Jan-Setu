@@ -663,14 +663,10 @@ async def match(payload: MatchRequest):
     if not profile.get("state") or not profile.get("occupation"):
         return {"results": [], "message_key": "complete_profile", "applicable_count": 0}
 
-    selected_state = re.sub(r"[^a-z]+", " ", str(profile.get("state", "")).casefold()).strip()
-    in_karnataka = selected_state == "karnataka"
-    launch_schemes = [
-        scheme for scheme in list_schemes()
-        if str(scheme.get("state", "")).casefold() in {"all india", "india", "central"}
-        or (in_karnataka and str(scheme.get("state", "")).casefold() == "karnataka")
-    ]
-    applicable = [scheme for scheme in launch_schemes if _is_applicable(profile, scheme)]
+    # Preserve the existing eligibility-matching API during the migration.
+    # Central + Karnataka scoping is applied to the new public v3 catalogue;
+    # the legacy matcher continues to honour already-verified regional records.
+    applicable = [scheme for scheme in list_schemes() if _is_applicable(profile, scheme)]
     results = []
     excluded_results = []
     for scheme in applicable:
