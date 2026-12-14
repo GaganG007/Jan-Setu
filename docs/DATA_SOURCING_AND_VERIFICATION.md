@@ -63,7 +63,7 @@ Do not invent fees, deadlines, benefit amounts, document lists, processing times
 
 ## Progress tracking and privacy
 
-JanSetu's checklist is a preparation aid. The initial checklist stores ticks in the user's current browser only. It does not detect submissions on another portal and does not prove an application was filed. Never ask users for government-portal passwords or OTPs. Avoid collecting Aadhaar numbers, PAN numbers or copies of identity documents unless a future, separately reviewed feature has a compelling need, clear consent, security controls and retention limits.
+JanSetu's checklist is a preparation aid. Official portal shortcuts also have JanSetu detail pages with the available eligibility notes, document checklist and application-step checklist before the user opens the responsible portal. The initial checklist stores ticks in the user's current browser only. It does not detect submissions on another portal and does not prove an application was filed. Never ask users for government-portal passwords or OTPs. Avoid collecting Aadhaar numbers, PAN numbers or copies of identity documents unless a future, separately reviewed feature has a compelling need, clear consent, security controls and retention limits.
 
 ## Current data limitation
 
