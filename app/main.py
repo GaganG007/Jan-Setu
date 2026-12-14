@@ -36,6 +36,7 @@ from app.services.national_catalog import (
     validate_national_record, save_national_record, verify_national_record, verified_national_records,
     list_admin_national_records, list_national_audit,
 )
+from app.services.official_routes import list_official_routes
 with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
 
@@ -540,6 +541,15 @@ async def national_catalog(
         )
     except ValueError as error:
         raise HTTPException(status_code=422, detail=str(error)) from error
+
+@app.get("/api/v3/official-routes")
+async def official_service_routes(region: str | None = None, q: str | None = None):
+    valid_regions = {item["id"] for item in list_regions()}
+    if region and region not in valid_regions:
+        raise HTTPException(status_code=422, detail="Unknown region")
+    records = list_official_routes(region_id=region, query=q)
+    return {"total": len(records), "records": records}
+
 
 @app.get("/api/v3/catalog/{record_id}")
 async def national_catalog_record(record_id: str):
