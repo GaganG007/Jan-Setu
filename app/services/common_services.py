@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from app.services.national_catalog import list_admin_national_records
 from app.services.national_catalog import (
     get_national_record, save_national_record, validate_national_record,
     verify_national_record,
@@ -370,8 +371,9 @@ def initialize_common_services() -> dict[str, int]:
     """Seed verified official-source starter service guides without overwriting reviewed records."""
     created = 0
     skipped = 0
+    existing_ids = {item.get("id") for item in list_admin_national_records(limit=500)}
     for raw in COMMON_SERVICES:
-        if get_national_record(raw["id"]):
+        if raw["id"] in existing_ids:
             skipped += 1
             continue
         record = validate_national_record(raw)
