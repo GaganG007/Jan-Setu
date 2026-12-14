@@ -218,11 +218,20 @@ def _legacy_scheme_public_record(scheme: dict[str, Any]) -> dict[str, Any]:
 def _public_catalogue_search(record_type: str | None, region: str | None,
                              category: str | None, query: str | None,
                              limit: int, offset: int) -> dict[str, Any]:
-    result = search_national_catalog(
-        record_type=record_type, region_id=region, category=category,
-        query=query, limit=100, offset=0,
-    )
-    records = list(result.get("records", []))
+    records: list[dict[str, Any]] = []
+    catalogue_offset = 0
+    while True:
+        page = search_national_catalog(
+            record_type=record_type, region_id=region, category=category,
+            query=query, limit=100, offset=catalogue_offset,
+        )
+        batch = list(page.get("records", []))
+        if not batch:
+            break
+        records.extend(batch)
+        catalogue_offset += len(batch)
+        if catalogue_offset >= int(page.get("total", 0)) or len(batch) < 100:
+            break
     if record_type in (None, "scheme"):
         term = (query or "").strip().casefold()
         for scheme in list_schemes():
