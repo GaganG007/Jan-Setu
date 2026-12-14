@@ -251,3 +251,14 @@ def list_official_routes(region_id: str | None = None, query: str | None = None)
         public = {key: value for key, value in route.items() if key != "aliases"}
         result.append(public)
     return result
+
+
+def get_official_route(record_id: str) -> dict[str, Any] | None:
+    """Return a public route record without internal matching aliases."""
+    for route in OFFICIAL_ROUTES:
+        if route["id"] == record_id:
+            public = {key: value for key, value in route.items() if key != "aliases"}
+            public["last_verified"] = route.get("source_checked_on")
+            public["status"] = route.get("guide_status", "official_portal_route_only")
+            return public
+    return None
