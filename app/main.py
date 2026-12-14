@@ -44,11 +44,14 @@ with (ROOT / "data" / "schemes.json").open(encoding="utf-8") as file:
     SEED_SCHEMES = json.load(file)
 with (ROOT / "data" / "national_services_seed.json").open(encoding="utf-8") as file:
     SEED_NATIONAL_SERVICES = json.load(file)
+with (ROOT / "data" / "national_schemes_seed.json").open(encoding="utf-8") as file:
+    SEED_NATIONAL_SCHEMES = json.load(file)
 
 initialize_database(SEED_SCHEMES)
 initialize_national_catalog()
 bootstrap_legacy_schemes(list_schemes())
 bootstrap_curated_records(SEED_NATIONAL_SERVICES)
+bootstrap_curated_records(SEED_NATIONAL_SCHEMES)
 expire_stale_national_records(review_after_days=90)
 initialize_ingestion()
 SCHEMES = list_schemes()
