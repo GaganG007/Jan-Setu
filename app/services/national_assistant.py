@@ -18,6 +18,15 @@ STOP_WORDS = {
     "application", "process", "tell", "please", "about", "need", "want", "required",
 }
 LANGUAGE_NAMES = {"en": "English", "kn": "Kannada", "hi": "Hindi"}
+RESPONSE_LABELS = {
+    "en": {"coverage":"Coverage","about":"About","eligibility":"Eligibility","documents":"Documents","steps":"Application steps","benefits":"Benefits","fees":"Fees","time":"Processing time","apply":"Apply / official portal","info":"Official information"},
+    "kn": {"coverage":"ವ್ಯಾಪ್ತಿ","about":"ವಿವರ","eligibility":"ಅರ್ಹತೆ","documents":"ಅಗತ್ಯ ದಾಖಲೆಗಳು","steps":"ಅರ್ಜಿ ಸಲ್ಲಿಸುವ ಹಂತಗಳು","benefits":"ಪ್ರಯೋಜನಗಳು","fees":"ಶುಲ್ಕ","time":"ಪ್ರಕ್ರಿಯೆ ಸಮಯ","apply":"ಅರ್ಜಿ / ಅಧಿಕೃತ ಪೋರ್ಟಲ್","info":"ಅಧಿಕೃತ ಮಾಹಿತಿ"},
+    "hi": {"coverage":"क्षेत्र","about":"विवरण","eligibility":"पात्रता","documents":"आवश्यक दस्तावेज़","steps":"आवेदन के चरण","benefits":"लाभ","fees":"शुल्क","time":"प्रक्रिया का समय","apply":"आवेदन / आधिकारिक पोर्टल","info":"आधिकारिक जानकारी"},
+}
+TRANSLATION_NOTES = {
+    "kn":"ಸೂಚನೆ: ಪರಿಶೀಲಿತ ಕನ್ನಡ ಅನುವಾದ ಲಭ್ಯವಿಲ್ಲದಿದ್ದಲ್ಲಿ, ಅಧಿಕೃತ ಮೂಲದ ಪದಗಳನ್ನು ಬದಲಿಸದೆ ತೋರಿಸಲಾಗಿದೆ.",
+    "hi":"नोट: जहाँ सत्यापित हिंदी अनुवाद उपलब्ध नहीं है, वहाँ आधिकारिक स्रोत की मूल भाषा दिखाई गई है।",
+}
 
 SERVICE_INTENT = re.compile(
     r"\b(driving\s+licen[cs]e|driver'?s?\s+licen[cs]e|learner'?s?\s+licen[cs]e|"
@@ -109,48 +118,50 @@ def _format_items(items: list[Any]) -> str:
 
 
 def _fallback_answer(record: dict[str, Any], language: str) -> str:
+    labels = RESPONSE_LABELS.get(language, RESPONSE_LABELS["en"])
     title = record.get("title", "Government record")
     region = REGION_BY_ID.get(record.get("region_id"), {}).get("name", "All India")
     lines = [
         f"{title}",
-        f"Coverage: {region} ({record.get('scope', 'not specified')})",
-        f"About: {record.get('summary') or 'Not specified in the verified record.'}",
-        "Eligibility:",
+        f"{labels['coverage']}: {region} ({record.get('scope', 'not specified')})",
+        f"{labels['about']}: {record.get('summary') or 'Not specified in the verified record.'}",
+        f"{labels['eligibility']}:",
         _format_items(record.get("eligibility", [])),
-        "Documents:",
+        f"{labels['documents']}:",
         _format_items(record.get("documents", [])),
-        "Application steps:",
+        f"{labels['steps']}:",
         _format_items(record.get("steps", [])),
-        f"Benefits: {record.get('benefits') or 'Not specified in the verified record.'}",
-        f"Fees: {record.get('fees') or 'Not specified in the verified record.'}",
-        f"Processing time: {record.get('processing_time') or 'Not specified in the verified record.'}",
+        f"{labels['benefits']}: {record.get('benefits') or 'Not specified in the verified record.'}",
+        f"{labels['fees']}: {record.get('fees') or 'Not specified in the verified record.'}",
+        f"{labels['time']}: {record.get('processing_time') or 'Not specified in the verified record.'}",
     ]
     if record.get("application_url"):
-        lines.append(f"Apply / official portal: {record['application_url']}")
+        lines.append(f"{labels['apply']}: {record['application_url']}")
     elif record.get("official_url"):
-        lines.append(f"Official information: {record['official_url']}")
+        lines.append(f"{labels['info']}: {record['official_url']}")
     lines.append("This is guidance from a verified source record, not an official approval or eligibility decision.")
     if language != "en":
-        lines.append("Note: This record currently has no reviewed translation for the selected language; the source wording is shown.")
+        lines.append(TRANSLATION_NOTES[language])
     return "\n\n".join(lines)
 
 
-def _route_answer(route: dict[str, Any]) -> str:
+def _route_answer(route: dict[str, Any], language: str = "en") -> str:
+    labels = RESPONSE_LABELS.get(language, RESPONSE_LABELS["en"])
     region = REGION_BY_ID.get(route.get("region_id"), {}).get("name", "All India")
     lines = [
         route.get("title", "Government service"),
-        f"Coverage: {region} ({route.get('scope', 'not specified')})",
+        f"{labels['coverage']}: {region} ({route.get('scope', 'not specified')})",
         route.get("summary", ""),
         "",
-        "Eligibility — confirm on the official portal:",
+        f"{labels['eligibility']} — confirm on the official portal:",
         _format_items(route.get("eligibility", [])),
-        "Documents — use the service-specific checklist on the official portal:",
+        f"{labels['documents']} — use the service-specific checklist on the official portal:",
         _format_items(route.get("documents", [])),
-        "Suggested navigation:",
+        f"{labels['steps']}:",
         _format_items(route.get("steps", [])),
     ]
     if route.get("application_url"):
-        lines.append(f"Official application portal: {route['application_url']}")
+        lines.append(f"{labels['apply']}: {route['application_url']}")
     if route.get("portal_note"):
         lines.append(route["portal_note"])
     lines.append(
@@ -158,6 +169,8 @@ def _route_answer(route: dict[str, Any]) -> str:
         "service-rule guide. Confirm current eligibility, accepted documents, fees and "
         "appointments with the responsible authority before applying."
     )
+    if language != "en":
+        lines.append(TRANSLATION_NOTES[language])
     return "\n\n".join(part for part in lines if part is not None)
 
 
@@ -187,6 +200,14 @@ def answer_national_question(
         return _clarification("Please describe the scheme or government service you need help with.")
 
     intent = _intent(query)
+    if intent == "service" and not region_id and re.search(
+        r"\b(driving\s+licen[cs]e|driver'?s?\s+licen[cs]e|learner'?s?\s+licen[cs]e|\bdl\b|sarathi)\b",
+        query, re.IGNORECASE,
+    ):
+        return _clarification(
+            "Driving-licence steps and available transactions depend on the State/UT and RTO. Which State or Union Territory will you apply in?",
+            [{"id": key, "name": value["name"]} for key, value in sorted(REGION_BY_ID.items())],
+        )
     candidates = verified_national_records(region_id=region_id, limit=10000)
     if intent:
         candidates = [record for record in candidates if record.get("record_type") == intent]
@@ -312,7 +333,7 @@ def answer_national_question(
                 if regional:
                     route = regional[0]
             return {
-                "answer": _route_answer(route),
+                "answer": _route_answer(route, language),
                 "sources": route.get("sources", []),
                 "records": [{"id": route["id"], "title": route["title"], "record_type": "service"}],
                 "mode": "official_portal_route",

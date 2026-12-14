@@ -89,7 +89,7 @@ def test_unknown_service_never_falls_back_to_unrelated_schemes(monkeypatch):
     )
 
     result = national_assistant.answer_national_question(
-        "How do I get a birth certificate in Karnataka?"
+        "How do I get a vehicle fitness certificate in Karnataka?"
     )
 
     assert result["mode"] == "catalogue_gap"

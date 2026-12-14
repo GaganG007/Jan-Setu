@@ -288,6 +288,14 @@ async def schemes_page(request: Request):
         "Explore published scheme information by topic and region. Each public listing is drawn from records that have passed the catalogue's verification workflow.",
         "DISCOVER / GOVERNMENT SCHEMES")
 
+@app.get("/applications", response_class=HTMLResponse)
+async def applications_page(request: Request):
+    return _public_page(request, "applications", "My Application Journeys",
+        "Save and manage multiple independent government scheme and service application journeys on this device.",
+        "Keep every application on track.",
+        "Create separate journeys, retain document and step checklists, update your own progress and export a backup. This tool does not submit applications or verify external portal status.",
+        "JANSETU / APPLICATION MANAGER")
+
 @app.get("/documents", response_class=HTMLResponse)
 async def documents_page(request: Request):
     return _public_page(request, "documents", "Government Documents and Services",

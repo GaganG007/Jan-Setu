@@ -22,5 +22,6 @@ jobs:
       - run: node --check app/static/voice.js
       - run: node --check app/static/admin.js
       - run: node --check app/static/site.js
+      - run: node --check app/static/applications.js
       - run: python -m py_compile app/main.py
       - run: pytest -q
