@@ -97,32 +97,46 @@
         esc(source.title || source.publisher || "Official source") + " ↗</a>" : "";
     }).join("");
     const official = safeUrl(record.official_url), application = safeUrl(record.application_url);
+    const verified = record.status === "verified";
     const scope = ({central:"Central Government",state:"State Government",union_territory:"Union Territory",district:"District-specific",local_body:"Local government"})[record.scope] || record.scope;
     const place = record.region_id === "india" ? "All India" : (regionNames[record.region_id] || record.region_id) +
       (record.district_name ? " · " + record.district_name : "");
-    const items = (list, tag) => "<" + tag + ">" + (list || []).map(item =>
-      "<li>" + esc(typeof item === "string" ? item : JSON.stringify(item)) + "</li>").join("") + "</" + tag + ">";
-    return "<article class='national-record-card'><div class='national-record-meta'><span class='pill'>" +
-      esc(record.record_type === "scheme" ? "Government scheme" : "Citizen service") +
-      "</span><span class='verified-label'>✓ Verified record</span></div><h3>" + esc(record.title) +
-      "</h3><p class='national-record-summary'>" + esc(record.summary || "") + "</p><p class='field-hint'>" +
-      esc(scope) + " · " + esc(place) + " · " + esc(record.department || "") + "</p>" +
-      (record.benefits ? "<p><b>Benefits:</b> " + esc(record.benefits) + "</p>" : "") +
-      "<details><summary>Eligibility, documents and application steps</summary><h4>Eligibility</h4>" +
+    const sourceDate = (record.sources || []).map(source => source.source_date || source.checked_on).filter(Boolean).join(" · ");
+    const statusBadge = verified
+      ? "<span class='verified-label'>✓ Verified record</span>"
+      : "<span class='preliminary-label'>◌ Preliminary listing · review pending</span>";
+    const verifiedDetails = "<details><summary>Eligibility, documents and application steps</summary><h4>Eligibility</h4>" +
       items(record.eligibility,"ul") + "<h4>Required documents</h4>" + items(record.documents,"ul") +
       "<h4>Application steps</h4>" + items(record.steps,"ol") +
       "<p><b>Fees:</b> " + esc(record.fees || "Not specified in the verified record.") + "</p>" +
       "<p><b>Processing time:</b> " + esc(record.processing_time || "Not specified in the verified record.") + "</p>" +
-      "<p><b>Validity:</b> " + esc(record.validity || "Not specified in the verified record.") + "</p></details>" +
+      "<p><b>Validity:</b> " + esc(record.validity || "Not specified in the verified record.") + "</p></details>";
+    const preliminaryDetails = "<details><summary>About this preliminary listing</summary>" +
+      "<p class='preliminary-note'>Discovery listing only. JanSetu has not yet verified this individual scheme's current eligibility, benefits, documents, fees, active status or application route. Do not rely on this entry to decide eligibility or prepare an application.</p>" +
+      (sourceDate ? "<p class='field-hint'><b>Source page note:</b> " + esc(sourceDate) + "</p>" : "") +
+      "<p class='field-hint'>Check the official department source for the current scheme notification and application instructions.</p></details>";
+    return "<article class='national-record-card'><div class='national-record-meta'><span class='pill'>" +
+      esc(record.record_type === "scheme" ? "Government scheme" : "Citizen service") +
+      "</span>" + statusBadge + "</div><h3>" + esc(record.title) +
+      "</h3><p class='national-record-summary'>" + esc(record.summary || "") + "</p><p class='field-hint'>" +
+      esc(scope) + " · " + esc(place) + " · " + esc(record.department || "") + "</p>" +
+      (verified && record.benefits ? "<p><b>Benefits:</b> " + esc(record.benefits) + "</p>" : "") +
+      (verified ? verifiedDetails : preliminaryDetails) +
       "<div class='national-record-actions'>" +
-      (application ? "<a class='button small' target='_blank' rel='noopener noreferrer' href='" + esc(application) + "'>Apply / portal ↗</a>" : "") +
+      (verified && application ? "<a class='button small' target='_blank' rel='noopener noreferrer' href='" + esc(application) + "'>Apply / portal ↗</a>" : "") +
       (official ? "<a class='source' target='_blank' rel='noopener noreferrer' href='" + esc(official) + "'>Official information ↗</a>" : "") +
       sourceLinks + "</div></article>";
+
+    function items(list, tag) {
+      return "<" + tag + ">" + (list || []).map(item =>
+        "<li>" + esc(typeof item === "string" ? item : JSON.stringify(item)) + "</li>").join("") + "</" + tag + ">";
+    }
   }
   async function search(append = false) {
     const requestId = ++requestNumber;
-    if (!append) { offset = 0; records = []; recordsBox.innerHTML = "<p>Searching verified records…</p>"; }
+    if (!append) { offset = 0; records = []; recordsBox.innerHTML = "<p>Searching scheme and service listings…</p>"; }
     const params = new URLSearchParams({limit:String(pageSize),offset:String(offset)});
+    params.set("include_review", "true");
     if (type.value) params.set("type", type.value);
     if (region.value) params.set("region", region.value);
     if (district.value) params.set("district", district.value);
@@ -132,8 +146,8 @@
       if (requestId !== requestNumber) return;
       total = data.total || 0; records = append ? records.concat(data.records || []) : (data.records || []);
       recordsBox.innerHTML = records.length ? records.map(recordCard).join("") :
-        "<div class='empty-icon'>✳</div><h3>No verified records found.</h3><p>Try another term or a broader location. Unverified entries remain hidden until reviewed.</p>";
-      countBox.textContent = "Showing " + records.length + " of " + total + " verified records.";
+        "<div class='empty-icon'>✳</div><h3>No listings found.</h3><p>Try another term or a broader location. Preliminary entries are shown separately from verified guidance.</p>";
+      countBox.textContent = "Showing " + records.length + " of " + total + " listings. Preliminary entries are marked as review pending.";
       more.hidden = records.length >= total;
     } catch (error) {
       recordsBox.innerHTML = "<p class='admin-error'>" + esc(error.message) + "</p>";

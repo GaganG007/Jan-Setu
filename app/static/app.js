@@ -668,16 +668,24 @@ readinessContent.addEventListener("click", event => {
   updateReadinessProgress();
 });
 
+const themeColorMeta = document.querySelector('meta[name="theme-color"]');
+function syncDocumentTheme(isDark) {
+  // Keep the document canvas in sync with the body so exposed corner areas
+  // and browser chrome never retain the light-mode background in dark mode.
+  document.documentElement.classList.toggle("dark", isDark);
+  if (themeColorMeta) themeColorMeta.setAttribute("content", isDark ? "#050507" : "#ffffff");
+}
 document.querySelector("#theme").addEventListener("click", event => {
   document.body.classList.toggle("dark");
   const isDark = document.body.classList.contains("dark");
   localStorage.setItem("jansethu-theme", isDark ? "dark" : "light");
   event.currentTarget.setAttribute("aria-pressed", String(isDark));
+  syncDocumentTheme(isDark);
 });
-if (localStorage.getItem("jansethu-theme") === "dark") {
-  document.body.classList.add("dark");
-  document.querySelector("#theme").setAttribute("aria-pressed", "true");
-}
+const initialDarkTheme = localStorage.getItem("jansethu-theme") === "dark";
+if (initialDarkTheme) document.body.classList.add("dark");
+document.querySelector("#theme").setAttribute("aria-pressed", String(initialDarkTheme));
+syncDocumentTheme(initialDarkTheme);
 languageSelect.addEventListener("change", () => applyLanguage(languageSelect.value));
 occupationSelect.addEventListener("change", renderConditionalFields);
 document.querySelectorAll('input[name="secondary_categories"]').forEach(input => input.addEventListener("change", renderConditionalFields));
